@@ -56,7 +56,6 @@
 //!   collection from the function's return type.
 //! - The `_` pattern inside a tuple means "any value", which makes the `match` exhaustive.
 // @solution-end
-
 pub struct Solution;
 
 impl Solution {
