@@ -9,7 +9,9 @@ fn main() {
     // check_lifetime_impl();
     // check_lifetime_static();
     // ex2();
-    ex3();
+    // ex3();
+    // ex5();
+    ex6();
 }
 
 fn largest_i32(list: &[i32]) -> &i32 {
@@ -359,4 +361,72 @@ pub fn ex3() {
 
     println!("Số từ: {}", stats.word_count());
     println!("Từ dài nhất: {}", stats.longest_word());
+}
+
+pub fn ex4() {
+    struct TextStats<'a> {
+        text: &'a str,
+    }
+
+    impl<'a> TextStats<'a> {
+        fn word_count(&self) -> usize {
+            self.text.split_whitespace().count()
+        }
+    }
+
+    let text = String::from("ownership makes Rust safe and fast");
+    let stats = TextStats { text: &text };
+    drop(text);
+    // println!("Số từ: {}", stats.word_count());
+}
+
+pub fn ex5() {
+    trait Summary {
+        fn summarize(&self) -> String;
+    }
+
+    struct Article;
+    struct Tweet;
+
+    impl Summary for Article {
+        fn summarize(&self) -> String {
+            String::from("bài báo")
+        }
+    }
+
+    impl Summary for Tweet {
+        fn summarize(&self) -> String {
+            String::from("tweet")
+        }
+    }
+
+    fn compare<T: Summary>(a: &T, b: &T) {
+        println!("{} và {}", a.summarize(), b.summarize());
+    }
+
+    compare(&Article, &Article);
+}
+
+pub fn ex6() {
+    trait Duplicate {
+        fn duplicate(&self) -> Box<dyn Duplicate>;
+    }
+
+    struct Dog;
+    struct Cet;
+
+    impl Duplicate for Dog {
+        fn duplicate(&self) -> Self {
+            Dog
+        }
+    }
+
+    impl Duplicate for Cet {
+        fn duplicate(&self) -> Self {
+            Cet
+        }
+    }
+
+    let _d: Box<dyn Duplicate> = Box::new(Dog);
+    let _d: Box<dyn Duplicate> = Box::new(Cet);
 }
