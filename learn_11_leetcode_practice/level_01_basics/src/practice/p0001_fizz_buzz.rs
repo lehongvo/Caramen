@@ -50,27 +50,14 @@ pub struct Solution;
 
 impl Solution {
     pub fn fizz_buzz(n: i32) -> Vec<String> {
-        let mut resuts = Vec::new();
-        for i in 1..=n {
-            if i % 3 == 0 && i % 5 == 0 {
-                resuts.push(String::from("FizzBuzz"));
-                continue;
-            }
-
-            if i % 3 == 0 && i % 5 != 0 {
-                resuts.push(String::from("Fizz"));
-                continue;
-            }
-
-            if i % 3 != 0 && i % 5 == 0 {
-                resuts.push(String::from("Buzz"));
-                continue;
-            }
-
-            resuts.push(i.to_string());
-        }
-
-        resuts
+        (1..=n)
+            .map(|i| match (i % 3, i % 5) {
+                (0, 0) => String::from("FizzBuzz"),
+                (0, _) => String::from("Fizz"),
+                (_, 0) => String::from("Buzz"),
+                _ => i.to_string(),
+            })
+            .collect()
     }
 }
 
