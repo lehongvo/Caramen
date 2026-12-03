@@ -45,11 +45,11 @@
 //! 2. Every integer type has the methods `div_euclid` and `rem_euclid`.
 
 pub fn truncating_div_rem(a: i32, b: i32) -> (i32, i32) {
-    todo!("Write your solution here")
+    (a / b, a % b)
 }
 
 pub fn euclidean_div_rem(a: i32, b: i32) -> (i32, i32) {
-    todo!("Write your solution here")
+    (a.div_euclid(b), a.rem_euclid(b))
 }
 
 #[cfg(test)]
