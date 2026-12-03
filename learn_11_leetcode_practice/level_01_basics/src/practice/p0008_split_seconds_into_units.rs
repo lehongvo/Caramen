@@ -41,8 +41,16 @@
 //! 2. The remainder `3661 % 3600 == 61` is what is left over for the smaller units.
 //! 3. Constants are declared with `const NAME: Type = value;` and may use other constants in their value.
 
+const SECONDS_PER_MINUTE: u64 = 60;
+const SECONDS_PER_HOUR: u64 = SECONDS_PER_MINUTE * 60;
+const SECONDS_PER_DAY: u64 = SECONDS_PER_HOUR * 24;
+
 pub fn split_seconds(total: u64) -> (u64, u64, u64, u64) {
-    todo!("Write your solution here")
+    let days = total / SECONDS_PER_DAY;
+    let hours = (total % SECONDS_PER_DAY) / SECONDS_PER_HOUR;
+    let minutes = (total % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE;
+    let seconds = total % SECONDS_PER_MINUTE;
+    (days, hours, minutes, seconds)
 }
 
 #[cfg(test)]

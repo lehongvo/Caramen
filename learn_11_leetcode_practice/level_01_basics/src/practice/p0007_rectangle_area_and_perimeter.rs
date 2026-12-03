@@ -42,11 +42,13 @@
 //! 2. A pattern can unpack a tuple directly in the parameter list: `fn f((w, h): (u32, u32))`.
 
 pub fn area_and_perimeter(width: u32, height: u32) -> (u32, u32) {
-    todo!("Write your solution here")
+    let area = width * height;
+    let perimeter = (width * height) * 2;
+    (area, perimeter)
 }
 
 pub fn is_square(size: (u32, u32)) -> bool {
-    todo!("Write your solution here")
+    size.0 == size.1
 }
 
 #[cfg(test)]

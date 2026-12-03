@@ -42,7 +42,10 @@ pub struct Solution;
 
 impl Solution {
     pub fn smallest_even_multiple(n: i32) -> i32 {
-        todo!("Write your solution here")
+        if n % 2 == 0 {
+            return n;
+        }
+        n * 2
     }
 }
 
