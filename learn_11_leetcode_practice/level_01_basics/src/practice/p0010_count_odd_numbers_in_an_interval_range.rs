@@ -42,7 +42,13 @@ pub struct Solution;
 
 impl Solution {
     pub fn count_odds(low: i32, high: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut count = 0;
+        for i in low..=high {
+            if i % 2 == 1 {
+                count += 1;
+            }
+        }
+        count
     }
 }
 
