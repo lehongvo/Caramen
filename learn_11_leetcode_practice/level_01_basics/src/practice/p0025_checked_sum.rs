@@ -43,11 +43,14 @@
 //! 3. For `exact_sum`, convert each element with `i64::from(x)` before adding.
 
 pub fn checked_sum(nums: &[i32]) -> Option<i32> {
-    todo!("Write your solution here")
+    let total = nums
+        .iter()
+        .try_fold(0 as i32, |acc, &x| acc.checked_add(x))?;
+    Some(total)
 }
 
 pub fn exact_sum(nums: &[i32]) -> i64 {
-    todo!("Write your solution here")
+    nums.iter().fold(0, |acc, &x| acc + i64::from(x))
 }
 
 #[cfg(test)]
