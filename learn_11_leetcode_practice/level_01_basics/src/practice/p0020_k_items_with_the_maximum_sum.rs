@@ -54,7 +54,13 @@ impl Solution {
         num_neg_ones: i32,
         k: i32,
     ) -> i32 {
-        todo!("Write your solution here")
+        if k <= num_ones {
+            k
+        } else if k <= num_ones + num_zeros {
+            num_ones
+        } else {
+            num_ones - (k - num_ones - num_zeros)
+        }
     }
 }
 

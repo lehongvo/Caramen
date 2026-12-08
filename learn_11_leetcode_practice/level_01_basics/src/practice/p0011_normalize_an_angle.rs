@@ -48,7 +48,10 @@
 //! 3. Normalize after every turn so the running heading stays small.
 
 pub fn normalize_angle(degrees: i64) -> u16 {
-    todo!("Write your solution here")
+    if degrees >= 0 {
+        return (degrees % 360) as u16;
+    }
+    return (360 - (-degrees % 360)) as u16;
 }
 
 pub fn final_heading(start: u16, turns: &[i64]) -> u16 {
