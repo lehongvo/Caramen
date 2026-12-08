@@ -57,7 +57,20 @@ pub struct Solution;
 
 impl Solution {
     pub fn categorize_box(length: i32, width: i32, height: i32, mass: i32) -> String {
-        todo!("Write your solution here")
+        let bulky = length >= 10_000
+            || width >= 10_000
+            || height >= 10_000
+            || length as i64 * width as i64 * height as i64 >= 1_000_000_000;
+        let heavy = mass >= 100;
+        if bulky && heavy {
+            "Both".to_string()
+        } else if bulky {
+            "Bulky".to_string()
+        } else if heavy {
+            "Heavy".to_string()
+        } else {
+            "Neither".to_string()
+        }
     }
 }
 
