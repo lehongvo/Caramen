@@ -50,12 +50,36 @@
 //! 3. For the unsigned version an `if` / `else if` chain of `x <= ...` comparisons is enough,
 //!    because every range starts at 0.
 
+const I8_MIN: i64 = i8::MIN as i64;
+const I8_MAX: i64 = i8::MAX as i64;
+const I16_MIN: i64 = i16::MIN as i64;
+const I16_MAX: i64 = i16::MAX as i64;
+const I32_MIN: i64 = i32::MIN as i64;
+const I32_MAX: i64 = i32::MAX as i64;
+const I64_MIN: i64 = i64::MIN;
+const I64_MAX: i64 = i64::MAX;
+
+const U8_MAX: u64 = u8::MAX as u64;
+const U16_MAX: u64 = u16::MAX as u64;
+const U32_MAX: u64 = u32::MAX as u64;
+const U64_MAX: u64 = u64::MAX;
+
 pub fn smallest_signed_type(x: i64) -> &'static str {
-    todo!("Write your solution here")
+    match x {
+        x if x >= I8_MIN && x <= I8_MAX => "i8",
+        x if x >= I16_MIN && x <= I16_MAX => "i16",
+        x if x >= I32_MIN && x <= I32_MAX => "i32",
+        _ => "i64",
+    }
 }
 
 pub fn smallest_unsigned_type(x: u64) -> &'static str {
-    todo!("Write your solution here")
+    match x {
+        x if x <= U8_MAX => "u8",
+        x if x <= U16_MAX => "u16",
+        x if x <= U32_MAX => "u32",
+        _ => "u64",
+    }
 }
 
 #[cfg(test)]
