@@ -47,7 +47,14 @@ pub struct Solution;
 
 impl Solution {
     pub fn num_identical_pairs(nums: Vec<i32>) -> i32 {
-        todo!("Write your solution here")
+        let mut seen = [0; 101];
+        let mut pair = 0;
+        for &x in &nums {
+            let v = x as usize;
+            pair += seen[v];
+            seen[v] += 1;
+        }
+        pair
     }
 }
 
