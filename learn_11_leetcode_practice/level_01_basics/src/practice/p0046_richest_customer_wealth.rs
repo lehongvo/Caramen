@@ -47,7 +47,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn maximum_wealth(accounts: Vec<Vec<i32>>) -> i32 {
-        todo!("Write your solution here")
+        let mut max_value = 0;
+        for row in &accounts {
+            let mut temp_value = 0;
+            for &value in row {
+                temp_value += value;
+            }
+            max_value = max_value.max(temp_value);
+        }
+
+        max_value
     }
 }
 
