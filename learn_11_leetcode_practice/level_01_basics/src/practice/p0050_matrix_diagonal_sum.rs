@@ -55,7 +55,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn diagonal_sum(mat: Vec<Vec<i32>>) -> i32 {
-        todo!("Write your solution here")
+        let n = mat.len();
+        let mut sum = 0;
+        for (i, row) in mat.iter().enumerate() {
+            let j = n - 1 - i;
+            sum += row[i];
+            if j != i {
+                sum += row[j]
+            }
+        }
+        sum
     }
 }
 
