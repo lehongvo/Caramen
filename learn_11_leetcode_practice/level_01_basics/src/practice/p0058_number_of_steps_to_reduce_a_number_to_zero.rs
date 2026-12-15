@@ -49,7 +49,17 @@ pub struct Solution;
 
 impl Solution {
     pub fn number_of_steps(num: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut n = num;
+        let mut steps = 0;
+        while n != 0 {
+            if n % 2 == 0 {
+                n /= 2;
+            } else {
+                n -= 1;
+            }
+            steps += 1;
+        }
+        steps
     }
 }
 
