@@ -44,7 +44,17 @@ pub struct Solution;
 
 impl Solution {
     pub fn find_max_consecutive_ones(nums: Vec<i32>) -> i32 {
-        todo!("Write your solution here")
+        let mut max = 0;
+        let mut temp = 0;
+        for value in nums {
+            if value == 1 {
+                temp += 1;
+                max = max.max(temp)
+            } else {
+                temp = 0;
+            }
+        }
+        max
     }
 }
 
