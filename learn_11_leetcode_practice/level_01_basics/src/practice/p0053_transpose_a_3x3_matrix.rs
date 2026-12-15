@@ -46,15 +46,27 @@
 //! 2. Arrays implement `==`, so `transpose(*m) == *m` compares all nine elements.
 
 pub fn transpose(m: [[i32; 3]; 3]) -> [[i32; 3]; 3] {
-    todo!("Write your solution here")
+    // @solution-start
+    let mut t = [[0; 3]; 3];
+    for (r, row) in m.iter().enumerate() {
+        for (c, &value) in row.iter().enumerate() {
+            t[c][r] = value;
+        }
+    }
+    t
+    // @solution-end
 }
 
 pub fn trace(m: &[[i32; 3]; 3]) -> i32 {
-    todo!("Write your solution here")
+    // @solution-start
+    m[0][0] + m[1][1] + m[2][2]
+    // @solution-end
 }
 
 pub fn is_symmetric(m: &[[i32; 3]; 3]) -> bool {
-    todo!("Write your solution here")
+    // @solution-start
+    transpose(*m) == *m
+    // @solution-end
 }
 
 #[cfg(test)]
