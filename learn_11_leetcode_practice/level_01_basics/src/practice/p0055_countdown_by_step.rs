@@ -47,11 +47,16 @@
 //! 3. `.collect()` turns the iterator into a `Vec`, or push inside a `for` loop.
 
 pub fn countdown(start: u32, step: usize) -> Vec<u32> {
-    todo!("Write your solution here")
+    let mut out = Vec::new();
+    for n in (0..=start).rev().step_by(step) {
+        out.push(n);
+    }
+    out
 }
 
 pub fn multiples_in_range(lo: u32, hi: u32, k: u32) -> Vec<u32> {
-    todo!("Write your solution here")
+    let first = lo.div_ceil(k) * k;
+    (first..=hi).step_by(k as usize).collect()
 }
 
 #[cfg(test)]
