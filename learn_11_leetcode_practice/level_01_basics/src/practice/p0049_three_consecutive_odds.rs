@@ -45,8 +45,20 @@
 pub struct Solution;
 
 impl Solution {
+    pub fn odd_number(value: i32) -> bool {
+        value % 2 == 1
+    }
     pub fn three_consecutive_odds(arr: Vec<i32>) -> bool {
-        todo!("Write your solution here")
+        for i in 2..arr.len() {
+            if Self::odd_number(arr[i - 2])
+                && Self::odd_number(arr[i - 1])
+                && Self::odd_number(arr[i])
+            {
+                return true;
+            }
+        }
+
+        false
     }
 }
 
