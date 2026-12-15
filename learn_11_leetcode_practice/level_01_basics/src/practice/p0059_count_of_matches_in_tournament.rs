@@ -49,7 +49,15 @@ pub struct Solution;
 
 impl Solution {
     pub fn number_of_matches(n: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut teams = n;
+        let mut matches = 0;
+
+        while teams > 1 {
+            let played = teams / 2;
+            matches += played;
+            teams -= played;
+        }
+        matches
     }
 }
 
