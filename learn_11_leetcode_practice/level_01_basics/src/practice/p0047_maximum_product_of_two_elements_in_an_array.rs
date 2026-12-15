@@ -46,7 +46,17 @@ pub struct Solution;
 
 impl Solution {
     pub fn max_product(nums: Vec<i32>) -> i32 {
-        todo!("Write your solution here")
+        let mut first = 0; // số lớn nhất
+        let mut second = 0;
+        for &value in &nums {
+            if value > first {
+                second = first;
+                first = value;
+            } else if value > second {
+                second = value
+            }
+        }
+        (first - 1) * (second - 1)
     }
 }
 
