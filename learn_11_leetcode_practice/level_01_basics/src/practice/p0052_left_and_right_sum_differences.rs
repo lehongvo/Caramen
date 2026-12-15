@@ -42,11 +42,21 @@
 //! 1. Recomputing both sums for every index is `O(n^2)`. Can you get `right[i]` from the total?
 //! 2. `right[i] = total - left[i] - nums[i]`.
 
+use std::fmt::Alignment::Right;
+
 pub struct Solution;
 
 impl Solution {
     pub fn left_right_difference(nums: Vec<i32>) -> Vec<i32> {
-        todo!("Write your solution here")
+        let mut total: i32 = nums.iter().sum();
+        let mut left = 0;
+        let mut answer = Vec::with_capacity(nums.len());
+        for &x in &nums {
+            let mut right: i32 = total - left - x;
+            answer.push((left - right).abs());
+            left += x;
+        }
+        answer
     }
 }
 
