@@ -48,7 +48,14 @@ pub struct Solution;
 
 impl Solution {
     pub fn kids_with_candies(candies: Vec<i32>, extra_candies: i32) -> Vec<bool> {
-        todo!("Write your solution here")
+        let max_value = *candies.iter().max().unwrap();
+
+        let mut result = Vec::with_capacity(candies.len());
+        for value in candies {
+            let bool_value = extra_candies + value >= max_value;
+            result.push(bool_value);
+        }
+        result
     }
 }
 
