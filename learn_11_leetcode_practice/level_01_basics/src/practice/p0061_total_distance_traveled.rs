@@ -47,7 +47,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn distance_traveled(main_tank: i32, additional_tank: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut main = main_tank;
+        let mut extra = additional_tank;
+        let mut distance = 0;
+        while main >= 5 && extra > 0 {
+            main -= 5;
+            distance += 50;
+            main += 1;
+            extra -= 1;
+        }
+        distance + main * 10
     }
 }
 
