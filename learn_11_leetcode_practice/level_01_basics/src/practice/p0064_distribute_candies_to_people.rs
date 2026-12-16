@@ -49,7 +49,22 @@ pub struct Solution;
 
 impl Solution {
     pub fn distribute_candies(candies: i32, num_people: i32) -> Vec<i32> {
-        todo!("Write your solution here")
+        let n = num_people as usize;
+        let mut result = vec![0; n];
+        let mut remaining = candies;
+        let mut turn: usize = 0;
+
+        loop {
+            let amount = (turn as i32 + 1).min(remaining);
+            result[turn % n] += amount;
+            remaining -= amount;
+            if remaining == 0 {
+                break;
+            }
+            turn += 1;
+        }
+
+        result
     }
 }
 

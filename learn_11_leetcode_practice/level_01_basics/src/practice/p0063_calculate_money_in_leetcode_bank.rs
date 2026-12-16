@@ -49,7 +49,13 @@ pub struct Solution;
 
 impl Solution {
     pub fn total_money(n: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut total = 0;
+        for day in 0..n {
+            let week = day / 7;
+            let weekday = day % 7;
+            total += week + weekday + 1;
+        }
+        total
     }
 }
 
