@@ -47,11 +47,33 @@
 //! 3. For `floor_log2`, count how many times you can halve `n` before it becomes 1.
 
 pub fn next_power_of_two(n: u32) -> Option<u32> {
-    todo!("Write your solution here")
+    let mut p: u32 = 1;
+    loop {
+        if p >= n {
+            break Some(p);
+        }
+        match p.checked_mul(2) {
+            Some(next) => p = next,
+            None => break None,
+        }
+    }
 }
 
 pub fn floor_log2(n: u32) -> Option<u32> {
-    todo!("Write your solution here")
+    // @solution-start
+    if n == 0 {
+        return None;
+    }
+    let mut rest: u32 = n;
+    let mut k = 0;
+    let exponent = loop {
+        if rest == 1 {
+            break k;
+        }
+        rest /= 2;
+        k += 1;
+    };
+    Some(exponent)
 }
 
 #[cfg(test)]
