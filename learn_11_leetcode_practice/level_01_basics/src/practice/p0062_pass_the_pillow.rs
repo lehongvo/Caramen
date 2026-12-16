@@ -47,7 +47,8 @@ pub struct Solution;
 
 impl Solution {
     pub fn pass_the_pillow(n: i32, time: i32) -> i32 {
-        todo!("Write your solution here")
+        let t = time % (2 * (n - 1));
+        if t < n - 1 { t + 1 } else { 2 * n - 1 - t }
     }
 }
 
