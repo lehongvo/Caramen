@@ -48,11 +48,39 @@
 //! 3. For the second function, keep the best `(start, steps)` in `mut` variables and update it only on a strictly larger count.
 
 pub fn collatz_steps(n: u64) -> Option<u32> {
-    todo!("Write your solution here")
+    if n == 0 {
+        return None;
+    }
+
+    let mut x = n;
+    let mut count = 0;
+    let steps = loop {
+        if x == 1 {
+            break count;
+        }
+        x = if x % 2 == 0 {
+            x / 2
+        } else {
+            x.checked_mul(3)?.checked_add(1)?
+        };
+        count += 1;
+    };
+    Some(steps)
 }
 
 pub fn longest_chain_below(limit: u64) -> (u64, u32) {
-    todo!("Write your solution here")
+    // @solution-start
+    let mut best_start = 1;
+    let mut best_steps = 0;
+    for start in 1..limit {
+        let steps = collatz_steps(start).unwrap_or(0);
+        if steps > best_steps {
+            best_start = start;
+            best_steps = steps;
+        }
+    }
+    (best_start, best_steps)
+    // @solution-end
 }
 
 #[cfg(test)]
