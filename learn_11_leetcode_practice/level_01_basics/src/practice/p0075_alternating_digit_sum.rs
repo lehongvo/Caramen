@@ -46,7 +46,19 @@ pub struct Solution;
 
 impl Solution {
     pub fn alternate_digit_sum(n: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut x = n;
+        let mut sum = 0;
+        let mut sign = 1;
+        while x > 0 {
+            sum += sign * (x % 10);
+            sign = -sign;
+            x /= 10;
+        }
+        // After the loop, `sign` is the sign a further digit would get.
+        // If that is +1, the leftmost digit received -1: flip everything.
+        if sign == 1 { -sum } else { sum }
+        // @solution-end
     }
 }
 

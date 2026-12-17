@@ -41,7 +41,19 @@ pub struct Solution;
 
 impl Solution {
     pub fn add_digits(num: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut x = num;
+        while x >= 10 {
+            let mut sum = 0;
+            let mut rest = x;
+            while rest > 0 {
+                sum += rest % 10;
+                rest /= 10;
+            }
+            x = sum;
+        }
+        x
+        // @solution-end
     }
 }
 
