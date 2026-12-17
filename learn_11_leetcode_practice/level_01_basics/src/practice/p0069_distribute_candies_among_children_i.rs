@@ -44,7 +44,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn distribute_candies(n: i32, limit: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut ways = 0;
+        for a in 0..=limit {
+            for b in 0..=limit {
+                let c = n - a - b;
+                if (0..=limit).contains(&c) {
+                    ways += 1;
+                }
+            }
+        }
+        ways
     }
 }
 
