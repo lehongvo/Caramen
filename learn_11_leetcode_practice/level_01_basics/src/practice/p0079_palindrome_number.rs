@@ -46,7 +46,18 @@ pub struct Solution;
 
 impl Solution {
     pub fn is_palindrome(x: i32) -> bool {
-        todo!("Write your solution here")
+        if x < 0 || (x % 10 == 0 && x != 0) {
+            return false;
+        }
+
+        let mut left = x;
+        let mut rev = 0;
+        while left > rev {
+            rev = rev * 10 + left % 10;
+            left /= 10;
+        }
+
+        left == rev || left == rev / 10
     }
 }
 
