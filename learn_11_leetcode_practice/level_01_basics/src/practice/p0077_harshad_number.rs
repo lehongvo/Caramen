@@ -41,8 +41,21 @@
 pub struct Solution;
 
 impl Solution {
+    fn digit_sum(n: i32) -> i32 {
+        let mut rest = n;
+        let mut sum = 0;
+        while rest > 0 {
+            sum += rest % 10;
+            rest /= 10;
+        }
+        sum
+    }
+
     pub fn sum_of_the_digits_of_harshad_number(x: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let sum = Self::digit_sum(x);
+        if x % sum == 0 { sum } else { -1 }
+        // @solution-end
     }
 }
 
