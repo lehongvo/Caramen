@@ -44,7 +44,17 @@ pub struct Solution;
 
 impl Solution {
     pub fn count_triples(n: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut count = 0;
+        for a in 1..=n {
+            for b in 1..=n {
+                let s = a * a + b * b;
+                let c = (s as f64).sqrt().round() as i32;
+                if c <= n && c * c == s {
+                    count += 1;
+                }
+            }
+        }
+        count
     }
 }
 
