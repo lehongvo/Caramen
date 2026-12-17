@@ -48,7 +48,19 @@ pub struct Solution;
 
 impl Solution {
     pub fn maximum69_number(num: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut rest = num;
+        let mut place = 1;
+        let mut leftmost_six = 0;
+        while rest > 0 {
+            if rest % 10 == 6 {
+                leftmost_six = place;
+            }
+            rest /= 10;
+            place *= 10;
+        }
+        num + 3 * leftmost_six
+        // @solution-end
     }
 }
 
