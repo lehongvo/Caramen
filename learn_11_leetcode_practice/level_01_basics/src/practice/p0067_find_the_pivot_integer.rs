@@ -45,7 +45,18 @@ pub struct Solution;
 
 impl Solution {
     pub fn pivot_integer(n: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let total = n * (n + 1) / 2;
+        let mut left = 0;
+        for x in 1..=n {
+            left += x;
+            let right = total - left + x;
+            if left == right {
+                return x;
+            }
+        }
+        -1
+        // @solution-end
     }
 }
 
