@@ -42,7 +42,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn subtract_product_and_sum(n: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut x = n;
+        let mut product = 1;
+        let mut sum = 0;
+        while x > 0 {
+            let d = x % 10;
+            product *= d;
+            sum += d;
+            x /= 10;
+        }
+        product - sum
     }
 }
 
