@@ -40,8 +40,26 @@
 pub struct Solution;
 
 impl Solution {
+    pub fn digit_sum(mut x: i32) -> Vec<i32> {
+        let mut values = Vec::new();
+        while x > 0 {
+            let sum = x % 10;
+            values.push(sum);
+            x /= 10;
+        }
+        values.reverse();
+        values
+    }
+
     pub fn separate_digits(nums: Vec<i32>) -> Vec<i32> {
-        todo!("Write your solution here")
+        let mut values = Vec::new();
+        for &x in &nums {
+            let mul_values = Self::digit_sum(x);
+            for value in mul_values {
+                values.push(value);
+            }
+        }
+        values
     }
 }
 
