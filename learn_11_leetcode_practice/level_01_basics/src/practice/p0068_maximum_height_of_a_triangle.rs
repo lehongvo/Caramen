@@ -53,7 +53,20 @@ pub struct Solution;
 
 impl Solution {
     pub fn max_height_of_triangle(red: i32, blue: i32) -> i32 {
-        todo!("Write your solution here")
+        Self::build(red, blue).max(Self::build(blue, red))
+    }
+
+    fn build(first: i32, second: i32) -> i32 {
+        let (mut current, mut other) = (first, second);
+        let mut row = 1;
+        loop {
+            if current < row {
+                break row - 1;
+            }
+            current -= row;
+            (current, other) = (other, current);
+            row += 1;
+        }
     }
 }
 
