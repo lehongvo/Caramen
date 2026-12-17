@@ -49,11 +49,29 @@
 //! 2. Labels start with a single quote: `'rows: for (r, row) in grid.iter().enumerate() { ... }`.
 
 pub fn find_first(grid: &[[i32; 4]; 3], target: i32) -> Option<(usize, usize)> {
-    todo!("Write your solution here")
+    let mut found = None;
+    'rows: for (r, row) in grid.iter().enumerate() {
+        for (c, &value) in row.iter().enumerate() {
+            if value == target {
+                found = Some((r, c));
+                break 'rows;
+            }
+        }
+    }
+    found
 }
 
 pub fn rows_containing(grid: &[[i32; 4]; 3], target: i32) -> usize {
-    todo!("Write your solution here")
+    let mut count = 0;
+    'rows: for row in grid {
+        for &value in row {
+            if value == target {
+                count += 1;
+                continue 'rows;
+            }
+        }
+    }
+    count
 }
 
 #[cfg(test)]
