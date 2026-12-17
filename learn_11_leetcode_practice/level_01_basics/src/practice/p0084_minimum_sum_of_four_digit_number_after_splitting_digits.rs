@@ -44,7 +44,14 @@ pub struct Solution;
 
 impl Solution {
     pub fn minimum_sum(num: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut digits = [0; 4];
+        let mut rest = num;
+        for slot in digits.iter_mut() {
+            *slot = rest % 10;
+            rest /= 10;
+        }
+        digits.sort();
+        10 * (digits[0] + digits[1]) + digits[2] + digits[3]
     }
 }
 
