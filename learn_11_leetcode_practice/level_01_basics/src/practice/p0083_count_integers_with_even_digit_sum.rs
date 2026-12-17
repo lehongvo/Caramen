@@ -42,7 +42,23 @@ pub struct Solution;
 
 impl Solution {
     pub fn count_even(num: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        fn digit_sum(mut x: i32) -> i32 {
+            let mut sum = 0;
+            while x > 0 {
+                sum += x % 10;
+                x /= 10;
+            }
+            sum
+        }
+        let mut count = 0;
+        for x in 1..=num {
+            if digit_sum(x) % 2 == 0 {
+                count += 1;
+            }
+        }
+        count
+        // @solution-end
     }
 }
 
