@@ -42,8 +42,23 @@
 pub struct Solution;
 
 impl Solution {
+    pub fn digits(mut x: i32) -> u32 {
+        let mut count = 0;
+        while x > 0 {
+            count += 1;
+            x /= 10;
+        }
+        count
+    }
+
     pub fn find_numbers(nums: Vec<i32>) -> i32 {
-        todo!("Write your solution here")
+        let mut result = 0;
+        for &x in &nums {
+            if Self::digits(x) % 2 == 0 {
+                result += 1;
+            }
+        }
+        result
     }
 }
 
