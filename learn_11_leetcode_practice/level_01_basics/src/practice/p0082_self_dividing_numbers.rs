@@ -44,8 +44,30 @@ pub struct Solution;
 
 impl Solution {
     pub fn self_dividing_numbers(left: i32, right: i32) -> Vec<i32> {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut result = Vec::new();
+        for n in left..=right {
+            if Self::is_self_dividing(n) {
+                result.push(n);
+            }
+        }
+        result
+        // @solution-end
     }
+
+    // @solution-start remove
+    fn is_self_dividing(n: i32) -> bool {
+        let mut rest = n;
+        while rest > 0 {
+            let d = rest % 10;
+            if d == 0 || n % d != 0 {
+                return false;
+            }
+            rest /= 10;
+        }
+        true
+    }
+    // @solution-end
 }
 
 #[cfg(test)]
