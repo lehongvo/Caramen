@@ -39,7 +39,17 @@
 //! 3. To leave two loops **with a value**, wrap them in a labeled block: `'search: { ... }`.
 
 pub fn pythagorean_triplet(sum: u32) -> Option<(u32, u32, u32)> {
-    todo!("Write your solution here")
+    'search: {
+        for a in 1..=sum / 3 {
+            for b in a + 1..=(sum - a - 1) / 2 {
+                let c = sum - a - b;
+                if a * a + b * b == c * c {
+                    break 'search Some((a, b, c));
+                }
+            }
+        }
+        None
+    }
 }
 
 #[cfg(test)]
