@@ -48,7 +48,9 @@ pub struct Solution;
 
 impl Solution {
     pub fn is_same_after_reversals(num: i32) -> bool {
-        todo!("Write your solution here")
+        // @solution-start
+        num == 0 || num % 10 != 0
+        // @solution-end
     }
 }
 
