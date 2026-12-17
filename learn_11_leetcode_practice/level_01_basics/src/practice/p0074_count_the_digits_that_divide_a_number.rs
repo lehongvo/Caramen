@@ -45,7 +45,16 @@ pub struct Solution;
 
 impl Solution {
     pub fn count_digits(num: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut x = num;
+        let mut count = 0;
+        while x > 0 {
+            let d = x % 10;
+            if num % d == 0 {
+                count += 1;
+            }
+            x /= 10
+        }
+        count
     }
 }
 
