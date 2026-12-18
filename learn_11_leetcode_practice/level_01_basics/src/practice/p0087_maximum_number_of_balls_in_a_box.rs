@@ -48,8 +48,24 @@
 pub struct Solution;
 
 impl Solution {
+    pub fn digit_sum(mut x: i32) -> Vec<i32> {
+        let mut values = Vec::new();
+        while x > 0 {
+            let sum = x % 10;
+            values.push(sum);
+            x /= 10;
+        }
+        values.reverse();
+        values
+    }
+
     pub fn count_balls(low_limit: i32, high_limit: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut boxes = [0; 46];
+        for value in low_limit..=high_limit {
+            let box_number: i32 = Self::digit_sum(value).iter().sum();
+            boxes[box_number as usize] += 1;
+        }
+        *boxes.iter().max().unwrap()
     }
 }
 
