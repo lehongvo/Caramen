@@ -41,6 +41,7 @@
 //!    its multiples.
 //! 3. Crossing out can start at `p * p`: smaller multiples were already crossed out by smaller primes.
 //!    And you only need primes with `p * p < n`.
+pub struct Solution;
 
 impl Solution {
     pub fn count_primes(n: i32) -> i32 {
