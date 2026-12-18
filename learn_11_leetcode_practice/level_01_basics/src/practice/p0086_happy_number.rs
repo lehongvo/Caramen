@@ -45,9 +45,38 @@
 
 pub struct Solution;
 
+pub const ZERO_VALUE: i32 = 1;
+
 impl Solution {
+    pub fn digit_sum(mut x: i32) -> (bool, i32) {
+        let mut numbers = Vec::new();
+        while x > 0 {
+            let temp_value = x % 10;
+            numbers.push(temp_value);
+            x /= 10;
+        }
+        let mut totals = 0;
+        for &value in &numbers {
+            totals += value * value;
+        }
+
+        (totals == ZERO_VALUE, totals)
+    }
     pub fn is_happy(n: i32) -> bool {
-        todo!("Write your solution here")
+        let mut current_number = n;
+        let mut seen: Vec<i32> = Vec::new();
+        loop {
+            let (is_ok, next) = Self::digit_sum(current_number);
+            if is_ok {
+                break true;
+            }
+
+            if seen.contains(&next) {
+                break false;
+            }
+            seen.push(next);
+            current_number = next;
+        }
     }
 }
 
