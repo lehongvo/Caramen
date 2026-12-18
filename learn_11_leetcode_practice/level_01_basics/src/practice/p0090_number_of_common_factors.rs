@@ -42,7 +42,13 @@ pub struct Solution;
 
 impl Solution {
     pub fn common_factors(a: i32, b: i32) -> i32 {
-        todo!("Write your solution here")
+        let mut count = 0;
+        for x in 1..=a.min(b) {
+            if a % x == 0 && b % x == 0 {
+                count += 1;
+            }
+        }
+        count
     }
 }
 
