@@ -44,11 +44,37 @@
 //! 3. `d * d <= n` can overflow for huge `n`; the equivalent test `d <= n / d` cannot.
 
 pub fn is_prime(n: u64) -> bool {
-    todo!("Write your solution here")
+    if n < 2 {
+        return false;
+    }
+    let mut d = 2;
+    while d <= n / d {
+        if n % d == 0 {
+            return false;
+        }
+        d += 1;
+    }
+    true
 }
 
 pub fn prime_factors(n: u64) -> Vec<u64> {
-    todo!("Write your solution here")
+    let mut n = n;
+    let mut factors = Vec::new();
+    if n < 2 {
+        return factors;
+    }
+    let mut d = 2;
+    while d <= n / d {
+        while n % d == 0 {
+            factors.push(d);
+            n /= d;
+        }
+        d += 1;
+    }
+    if n > 1 {
+        factors.push(n);
+    }
+    factors
 }
 
 #[cfg(test)]
