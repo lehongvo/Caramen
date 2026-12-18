@@ -45,7 +45,18 @@ pub struct Solution;
 
 impl Solution {
     pub fn is_three(n: i32) -> bool {
-        todo!("Write your solution here")
+        let mut count = 0;
+        let mut d = 1;
+        while d * d <= n {
+            if n % d == 0 {
+                count += if d * d == n { 1 } else { 2 };
+                if count > 3 {
+                    return false;
+                }
+            }
+            d += 1;
+        }
+        count == 3
     }
 }
 
