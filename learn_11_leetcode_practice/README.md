@@ -1,24 +1,25 @@
-# Rust Practice: 1000 Problems from Easy to Hard
+# Rust Practice: 550 Problems for Rust Blockchain & Backend Jobs
 
-> Lesson 11 of this repository: 1000 practice problems in 10 levels that cover the Rust language from the
-> first `let` to macros, `unsafe` and async. Many problems are LeetCode problems solved with LeetCode's
-> exact Rust signature; the rest are original problems that practise a specific Rust feature.
-> Every problem has a detailed statement, starter code, tests and a full, tested answer.
+> Lesson 11 of this repository. Level 1 (100 problems) covers the language basics. Levels 2-10
+> (50 problems each) are built from real job descriptions and interview questions for Rust
+> blockchain (Solana, EVM) and Rust backend roles. Every problem in levels 2-10 starts with a
+> **Real-world context** section that quotes the job requirement it trains and links the posting.
+> Every problem has a statement, starter code, tests and a full, tested answer.
 
 ## Levels
 
 | Level | Problems | Focus |
 | ----- | -------- | ----- |
 | [1. Basics](level_01_basics/README.md) | 0001-0100 | variables, scalar types, operators, control flow, loops, functions |
-| [2. Ownership & Strings](level_02_ownership_strings/README.md) | 0101-0200 | ownership, borrowing, slices, `String` vs `&str` |
-| [3. Structs, Enums & Pattern Matching](level_03_structs_enums_match/README.md) | 0201-0300 | structs, methods, enums, `match`, `Option` |
-| [4. Collections](level_04_collections/README.md) | 0301-0400 | `Vec`, `HashMap`, `HashSet`, `BTreeMap`, `VecDeque`, `BinaryHeap` |
-| [5. Errors, Closures & Iterators](level_05_errors_closures_iterators/README.md) | 0401-0500 | `Result`, `?`, custom errors, closures, iterators |
-| [6. Generics, Traits & Lifetimes](level_06_generics_traits_lifetimes/README.md) | 0501-0600 | generics, traits, trait objects, operator overloading, lifetimes |
-| [7. Smart Pointers, Linked Lists & Trees](level_07_smart_pointers_lists_trees/README.md) | 0601-0700 | `Box`, `Rc`, `RefCell`, `Weak`, linked lists, binary trees |
-| [8. Algorithm Techniques](level_08_algorithms/README.md) | 0701-0800 | two pointers, sliding window, binary search, BFS/DFS, backtracking, greedy |
-| [9. Dynamic Programming, Graphs & Concurrency](level_09_dp_graphs_concurrency/README.md) | 0801-0900 | DP, graph algorithms, threads, `Arc`, `Mutex`, channels |
-| [10. Advanced](level_10_advanced/README.md) | 0901-1000 | hard problems, advanced data structures, macros, `unsafe`, async |
+| [2. Ownership & Memory Management](level_02_ownership_memory/README.md) | 0101-0150 | moves, borrowing, slices, lifetimes, `Drop`/RAII, `Box`, `Rc`, `RefCell`, `Weak`, `Cow` |
+| [3. Types, Traits & Domain Modeling](level_03_types_traits_modeling/README.md) | 0201-0250 | newtypes, enums as state machines, traits, generics, invalid states made unrepresentable |
+| [4. Errors, Collections & Iterators](level_04_errors_collections_iterators/README.md) | 0301-0350 | custom errors, `?`, collections, iterator pipelines, the payment-engine take-home, interview DSA |
+| [5. Concurrency & Thread Safety](level_05_concurrency/README.md) | 0401-0450 | threads, `Arc`, `Mutex`, `RwLock`, channels, atomics, `Send`/`Sync`, worker pools |
+| [6. Async Rust & Backend Services](level_06_async_backend/README.md) | 0501-0550 | futures, Tokio, Axum, rate limiting, caching, retries, indexers |
+| [7. Blockchain Core & Cryptography](level_07_blockchain_core/README.md) | 0601-0650 | encodings, SHA-256, Merkle trees, mempool, fee markets, consensus, write-ahead logs |
+| [8. EVM & Solidity](level_08_evm_solidity/README.md) | 0701-0750 | ABI, storage slots, keccak, an EVM stack machine in Rust; Solidity contracts with Foundry |
+| [9. Solana Program Development](level_09_solana_programs/README.md) | 0801-0850 | accounts, PDAs, CPI, security checks, SPL tokens, Anchor + LiteSVM |
+| [10. Performance, Systems & Trading Engines](level_10_performance_trading/README.md) | 0901-0950 | benchmarks, memory layout, `unsafe`, lock-free queues, FIX, order books, matching engines |
 
 ## How to practise
 
@@ -60,7 +61,14 @@ LeetCode: paste the `impl Solution { ... }` block (for design problems, the stru
 `pub struct Solution;` or LeetCode's own types (`ListNode`, `TreeNode`, `NestedInteger`). Problems marked **Adapted from LC** keep the idea
 but use a different API (for example because LeetCode has no Rust template for them).
 
-Requirements: Rust 1.87 or newer (edition 2024). No external crates are used.
+Requirements: Rust 1.99 or newer (edition 2024). Most levels use only the standard library. The exceptions
+(each level's README has the details):
+
+- Level 6 uses Tokio, Axum, Tower and Serde: the first `cargo test` downloads them.
+- Level 8, problems 0726-0750, are Solidity contracts tested with [Foundry](https://getfoundry.sh/introduction/installation)
+  (`forge`); `forge-std` is included in `level_08_evm_solidity/solidity/lib/`.
+- Level 9 has 33 Anchor programs in `level_09_solana_programs/anchor/`, built with `cargo build-sbf` from the
+  [Solana (Agave) tools](https://docs.anza.xyz/cli/install) and tested with LiteSVM.
 
 ## For authors
 

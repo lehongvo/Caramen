@@ -17,7 +17,7 @@ learn_11_leetcode_practice/
 │   ├── generate.py              # generates exercises/*.md, src/practice/ and the README table from src/solutions/
 │   └── check.py                 # automated checks
 └── level_NN_name/               # one independent Cargo package per level
-    ├── Cargo.toml               # NO dependencies (standard library only)
+    ├── Cargo.toml               # standard library only (level 6: tokio, axum, tower, serde, serde_json)
     ├── README.md                # level introduction + problem table (the table is generated)
     ├── exercises/               # GENERATED: the Markdown exercise files (statement, starter code, tests, answer)
     │   └── pNNNN_name.md
@@ -30,7 +30,11 @@ learn_11_leetcode_practice/
         └── practice/            # GENERATED: starter code with todo!() where learners write and test code
 ```
 
-- Level `k` holds exactly 100 problems numbered `(k-1)*100+1` to `k*100`, always 4 digits (`0001`...`1000`).
+- Level 1 holds 100 problems (`0001`-`0100`). Levels 2-10 hold exactly 50 problems each, numbered
+  `(k-1)*100+1` to `(k-1)*100+50` (level 2: `0101`-`0150`, ..., level 10: `0901`-`0950`). Always 4 digits.
+- Levels 2-10 are job-aligned. Their problem list (number, name, what to build) is fixed by the design
+  spec `docs/superpowers/specs/2026-12-18-job-aligned-rust-curriculum-design.md` (section 5) at the
+  repository root. Do not add, rename or renumber problems without updating the spec.
 - File name: `pNNNN_<snake_case_name>.rs`, e.g. `p0001_fizz_buzz.rs`. For LeetCode problems derive the
   name from the slug (`-` becomes `_`).
 
@@ -58,13 +62,19 @@ In this order:
    them with `tools/.cache/leetcode_index.csv`). Never use Premium problems. A direct LeetCode problem must
    state LeetCode's own difficulty.
 
-2. **`//! ## Problem`**: the statement **in your own words**. Never copy LeetCode's text verbatim.
+2. **`//! ## Real-world context`** (levels 2-10 only, right before `## Problem`). It starts with one
+   of `**From job descriptions:**`, `**From interviews:**` or `**From security reviews:**`, followed
+   by the requirement as the source states it and a Markdown link to the source. Put only the source's
+   own words in quotes. Then 1-2 sentences on where this exact code shows up at work (the system,
+   the task, the interview round). Statements use real domain data (accounts, orders, transactions,
+   log lines), not textbook examples. `tools/check.py` checks the section, the lead-in and the link.
+3. **`//! ## Problem`**: the statement **in your own words**. Never copy LeetCode's text verbatim.
    State the inputs, the output, the exact function/method signature to implement, and every rule
    (output order, what to return for empty input, ...).
-3. **`//! ## Examples`**: at least 2 examples in a ` ```text ` block, with a short explanation when useful.
-4. **`//! ## Constraints`**: input limits (original problems may say "No special constraints.").
-5. **`//! ## Hints`**: 1-3 progressive hints that do not give the whole solution away.
-6. **The explanation**, wrapped in `// @solution-start remove` ... `// @solution-end`:
+4. **`//! ## Examples`**: at least 2 examples in a ` ```text ` block, with a short explanation when useful.
+5. **`//! ## Constraints`**: input limits (original problems may say "No special constraints.").
+6. **`//! ## Hints`**: 1-3 progressive hints that do not give the whole solution away.
+7. **The explanation**, wrapped in `// @solution-start remove` ... `// @solution-end`:
    ```
    // @solution-start remove
    //!
@@ -78,8 +88,8 @@ In this order:
    //! - ...
    // @solution-end
    ```
-7. **Code**: types, signatures, bodies. Solution bodies are wrapped in marker regions.
-8. **Tests**: `#[cfg(test)] mod tests { use super::*; ... }` with at least **3** tests
+8. **Code**: types, signatures, bodies. Solution bodies are wrapped in marker regions.
+9. **Tests**: `#[cfg(test)] mod tests { use super::*; ... }` with at least **3** tests
    (the examples + edge cases + a large/tricky case when it makes sense). Descriptive snake_case names.
 
 ## 3. Solution markers
@@ -106,6 +116,9 @@ before the learner does any work:
   Never stub with something that silently works (e.g. `std::iter::empty()`), or tests may pass.
   For macros use `replace:` with a temporary arm such as `($($t:tt)*) => { todo!() };`.
 - A test using `#[should_panic]` must have `expected = "..."` (otherwise `todo!()` would pass it).
+- Never put `todo!()` in a `Drop::drop` body: a panic while a failing test is already unwinding
+  aborts the whole test binary. Use `// @solution-start replace: let _ = &self.field;` (a no-op) so
+  the tests fail cleanly.
 - `#[ignore]` is not allowed.
 
 ## 4. Quality bar
@@ -117,8 +130,8 @@ before the learner does any work:
   teach `unsafe` (level 10).
 - **Clean**: `cargo clippy --lib --tests` with zero warnings and `cargo fmt --check` clean. If LeetCode's
   mandated signature triggers a clippy lint, add `#[allow(clippy::lint_name)]` right there with a comment.
-- **Toolchain**: the machine runs **Rust 1.87.0** (edition 2024). Do not use newer features
-  (for example `if let ... && ...` "let chains" need 1.88). `tools/check.py` catches compile errors.
+- **Toolchain**: the machine runs **Rust 1.99.1** (edition 2024). Features stable in 1.99 are allowed
+  (for example let chains). `tools/check.py` catches compile errors and runs that toolchain's clippy.
 - **Standard library only.** No crates.
 - **Concurrency**: tests must be **deterministic** (use `join`, channels, `Barrier`, ...; never rely on `sleep`).
 - **Difficulty**: within a level, problems go from easier to harder. No LeetCode problem twice in one level.
@@ -126,6 +139,9 @@ before the learner does any work:
   technique and say so in the statement.
 - **Links**: only real URLs (doc.rust-lang.org/book, /std, /reference, /rust-by-example, /nomicon, ...).
   If unsure, verify on the web first (`tools/check.py --links` verifies doc.rust-lang.org links).
+- **Borrow-checker "fix" problems** (interview style): show the broken code in a ` ```text ` block in
+  `## Problem`, with the error code it produces (for example E0502). The starter code itself must
+  compile: it contains the fixed signature with `todo!()`, and the tests check behaviour.
 
 ## 5. Workflow
 
@@ -161,3 +177,37 @@ by hand. `tools/progress.py` counts solved problems and updates the table in the
 
 So write statements and explanations as proper Markdown inside `//!`. Comments inside solution bodies are
 shown in the Answer section, so keep them helpful and in English.
+
+## 8. Solidity (level 8) and Anchor (level 9) problems
+
+Some problems are not plain Rust files. `generate.py` and `check.py` handle both kinds with the same markers and
+the same statement format (`//!` lines, `## Real-world context`, `## Solution` in a `// @solution-start remove`
+region; the Solution section of a Solidity file uses **Solidity concepts:**).
+
+**Solidity, `level_08_evm_solidity/solidity/`** (a Foundry project: forge, solc 0.8.33, forge-std vendored in
+`lib/forge-std`):
+
+- One file per problem: `src/solutions/pNNNN_name.sol`, holding the statement, the contracts with markers and,
+  after them, the test contracts (`contract XTest is Test`). The starter is `src/practice/pNNNN_name.sol`, where
+  a plain solution region becomes `revert("Write your solution here");`.
+- Contract names are unique across the level (suffix helper contracts with the problem number).
+- In a modifier keep `_;` outside the solution region (solc rejects a modifier without `_`).
+- Assert exact custom errors (`vm.expectRevert(abi.encodeWithSelector(...))`); a bare `vm.expectRevert()` would
+  pass on the starter's revert. Every starter test must fail.
+- Check: `forge test --match-path 'src/solutions/*'` passes, `forge test --match-path 'src/practice/*'` has no
+  passing test, `forge fmt --check src/solutions` is clean (all run by `check.py`).
+
+**Anchor, `level_09_solana_programs/anchor/`** (a Cargo workspace, edition 2021, Anchor 0.32, LiteSVM 0.7):
+
+- One crate per problem: `solutions/pNNNN_name/` (`Cargo.toml` + `src/lib.rs`). The generated starter crate is
+  `practice/pNNNN_name/`, package `pNNNN_name_practice`. Every program has a fixed id:
+  base58(sha256("learn_11_leetcode_practice/pNNNN_name")).
+- Tests run the compiled program in LiteSVM through `test-utils` (`setup!`, `send`, `custom_error`,
+  `put_account`, ...). Build first, then test:
+  `cargo build-sbf --manifest-path solutions/pNNNN_name/Cargo.toml && cargo test -p pNNNN_name`.
+- `cargo build-sbf` compiles with the Solana platform tools (Rust/Cargo 1.84). `Cargo.lock` is resolved for
+  `rust-version = "1.84"` (resolver 3) and pins `blake3` 1.8.2, so every dependency still parses with Cargo
+  1.84. Never run `cargo update` without re-checking `cargo build-sbf`; do not add dependencies.
+- Every test must reach a solution region (a `todo!()` in a handler or a helper it calls), so every starter
+  test fails. `test_id`, generated by `declare_id!`, is ignored by the checks.
+- Problems 0801-0810, 0823-0825, 0834, 0836, 0837 and 0848 are plain Rust in the level's normal `src/`.

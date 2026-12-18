@@ -3,6 +3,9 @@
 
 A problem counts as SOLVED when every test of your file in `src/practice/` passes.
 A problem counts as STARTED when you edited its practice file but not all tests pass yet.
+Level 8's Solidity problems (`solidity/src/practice/*.sol`) run with `forge test`, and level 9's Anchor
+programs (`anchor/practice/<problem>/`) are built with `cargo build-sbf` and tested; only the starters you
+edited are built and tested there, because an untouched starter cannot pass.
 
 Usage (from anywhere):
 
@@ -36,15 +39,15 @@ _spec2.loader.exec_module(chk)
 
 TITLES = {
     1: "Basics",
-    2: "Ownership & Strings",
-    3: "Structs, Enums & Pattern Matching",
-    4: "Collections",
-    5: "Errors, Closures & Iterators",
-    6: "Generics, Traits & Lifetimes",
-    7: "Smart Pointers, Linked Lists & Trees",
-    8: "Algorithm Techniques",
-    9: "DP, Graphs & Concurrency",
-    10: "Advanced",
+    2: "Ownership & Memory Management",
+    3: "Types, Traits & Domain Modeling",
+    4: "Errors, Collections & Iterators",
+    5: "Concurrency & Thread Safety",
+    6: "Async Rust & Backend Services",
+    7: "Blockchain Core & Cryptography",
+    8: "EVM & Solidity",
+    9: "Solana Program Development",
+    10: "Performance, Systems & Trading Engines",
 }
 
 
@@ -53,6 +56,48 @@ def bar(done: int, total: int, width: int = 10) -> str:
         return "░" * width + "   0%"
     filled = round(width * done / total)
     return "█" * filled + "░" * (width - filled) + f" {round(100 * done / total):3d}%"
+
+
+TEST_ATTR = re.compile(r"^\s*#\[(?:test|tokio::test(?:\(.*\))?)\]", re.M)
+
+
+def solidity_progress(level_dir: Path) -> tuple[list[str], list[str], list[str]]:
+    """(problems, solved, started) for the Foundry problems of a level; ([], [], []) if it has none."""
+    modules = gen.sol_modules(level_dir)
+    practice_dir = level_dir / gen.SOL_DIR / "src" / "practice"
+    manifest = gen.read_manifest(practice_dir)
+    edited = [m for m in modules if gen.is_learner_modified(practice_dir, f"{m}.sol", manifest)]
+    if not edited:
+        return modules, [], []
+    r = subprocess.run([chk.forge_bin(), "test", "--match-path", "src/practice/*"],
+                       cwd=level_dir / gen.SOL_DIR, capture_output=True, text=True)
+    results = chk.forge_results(r.stdout)
+    solved = []
+    for m in edited:
+        mine = [ok for f, _, ok in results if Path(f).stem == m]
+        if mine and all(mine):
+            solved.append(m)
+    return modules, solved, [m for m in edited if m not in solved]
+
+
+def anchor_progress(level_dir: Path) -> tuple[list[str], list[str], list[str]]:
+    """(problems, solved, started) for the Anchor programs of a level; ([], [], []) if it has none."""
+    modules = gen.anchor_modules(level_dir)
+    ws = level_dir / gen.ANCHOR_DIR
+    practice_dir = ws / "practice"
+    manifest = gen.read_manifest(practice_dir)
+    edited = [m for m in modules if gen.is_learner_modified(practice_dir, f"{m}/src/lib.rs", manifest)]
+    solved = []
+    for m in edited:
+        build = subprocess.run(["cargo", "build-sbf", "--manifest-path", f"practice/{m}/Cargo.toml"],
+                               cwd=ws, capture_output=True, text=True)
+        if build.returncode != 0:
+            continue
+        r = subprocess.run(["cargo", "test", "-p", f"{m}_practice"], cwd=ws, capture_output=True, text=True)
+        results = [ok for _, name, ok in chk.cargo_test_results(r.stdout) if name != "test_id"]
+        if results and all(results):
+            solved.append(m)
+    return modules, solved, [m for m in edited if m not in solved]
 
 
 def level_progress(level: int) -> dict:
@@ -69,7 +114,7 @@ def level_progress(level: int) -> dict:
     test_counts = {}
     for m in modules:
         text = (level_dir / "src" / "solutions" / f"{m}.rs").read_text(encoding="utf-8")
-        test_counts[m] = len(re.findall(r"^\s*#\[test\]", text, re.M))
+        test_counts[m] = len(TEST_ATTR.findall(text))
 
     practice_dir = level_dir / "src" / "practice"
     manifest = gen.read_manifest(practice_dir)
@@ -92,8 +137,14 @@ def level_progress(level: int) -> dict:
                 passed[module] = passed.get(module, 0) + 1
         info["solved"] = [m for m in modules if test_counts[m] > 0 and passed.get(m, 0) == test_counts[m]]
         info["started"] = [m for m in modules if m in edited and m not in info["solved"]]
+    for extra in (solidity_progress, anchor_progress):
+        more, more_solved, more_started = extra(level_dir)
+        info["total"] += len(more)
+        info["solved"] += more_solved
+        info["started"] += more_started
+        modules = modules + more
     solved = set(info["solved"])
-    info["next"] = next((m for m in modules if m not in solved), None)
+    info["next"] = next((m for m in sorted(modules) if m not in solved), None)
     return info
 
 
@@ -125,7 +176,8 @@ def render(rows: list[dict]) -> str:
         else:
             nxt = "✅ level complete"
         lines.append(f"| {name} | {solved}/{total} | `{bar(solved, total)}` | {started} | {nxt} |")
-    lines.append(f"| **Total** | **{total_solved}/1000** | `{bar(total_solved, 1000)}` | | |")
+    grand_total = sum(chk.PROBLEMS_PER_LEVEL.values())
+    lines.append(f"| **Total** | **{total_solved}/{grand_total}** | `{bar(total_solved, grand_total)}` | | |")
     return "\n".join(lines)
 
 

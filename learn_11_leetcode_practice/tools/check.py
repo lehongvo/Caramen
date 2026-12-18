@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import importlib.util
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -28,16 +29,18 @@ INDEX_URL = "https://huggingface.co/datasets/kaysss/leetcode-problem-set/raw/mai
 
 LEVELS = {
     1: "level_01_basics",
-    2: "level_02_ownership_strings",
-    3: "level_03_structs_enums_match",
-    4: "level_04_collections",
-    5: "level_05_errors_closures_iterators",
-    6: "level_06_generics_traits_lifetimes",
-    7: "level_07_smart_pointers_lists_trees",
-    8: "level_08_algorithms",
-    9: "level_09_dp_graphs_concurrency",
-    10: "level_10_advanced",
+    2: "level_02_ownership_memory",
+    3: "level_03_types_traits_modeling",
+    4: "level_04_errors_collections_iterators",
+    5: "level_05_concurrency",
+    6: "level_06_async_backend",
+    7: "level_07_blockchain_core",
+    8: "level_08_evm_solidity",
+    9: "level_09_solana_programs",
+    10: "level_10_performance_trading",
 }
+# Level 1 keeps its original 100 problems; the job-aligned levels 2-10 have 50 each.
+PROBLEMS_PER_LEVEL = {1: 100, **{k: 50 for k in range(2, 11)}}
 
 DIFFICULTIES = {"Easy", "Medium", "Hard"}
 # LeetCode problems WITHOUT a Rust template (special Node types, node identity, concurrency...).
@@ -48,6 +51,9 @@ NO_RUST = {
 }
 EXCLUDED_TAGS = {"Database", "Shell", "Concurrency"}
 REQUIRED_SECTIONS = ("## Problem", "## Examples", "## Constraints", "## Hints", "## Solution")
+# Levels 2-10 are job-aligned: every statement says which job requirement it trains, with a source link.
+JOB_SECTION = "## Real-world context"
+JOB_LEAD = re.compile(r"\*\*From (?:job descriptions|interviews|security reviews):\*\*")
 
 # Load the generator from the same directory without relying on sys.path (works with python3 -I).
 _spec = importlib.util.spec_from_file_location("generate", Path(__file__).resolve().parent / "generate.py")
@@ -99,7 +105,9 @@ def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
 def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -> tuple[int | None, int]:
     """Check the format of one solution file. Return (LeetCode number if referenced, number of tests)."""
     text = path.read_text(encoding="utf-8")
-    name = path.name
+    anchor = path.name == "lib.rs"  # an Anchor program: <level>/anchor/solutions/<module>/src/lib.rs
+    module = path.parent.parent.name if anchor else path.stem
+    name = f"{module}/src/lib.rs" if anchor else path.name
     lc_num = None
 
     title = gen.TITLE.search(text)
@@ -148,25 +156,40 @@ def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -
                 if not adapted and "impl Solution" not in text and not re.search(r"\bfn new\(", text):
                     rep.warn(f"{name}: a direct LeetCode problem should use `impl Solution` with LeetCode's exact Rust signature")
 
-    for section in REQUIRED_SECTIONS:
+    sections = REQUIRED_SECTIONS + ((JOB_SECTION,) if expected > 100 else ())
+    for section in sections:
         if f"//! {section}" not in text:
             rep.err(f"{name}: missing section '{section}'")
+    if expected > 100 and f"//! {JOB_SECTION}" in text:
+        after = text.split(f"//! {JOB_SECTION}", 1)[1]
+        if "//! ## Problem" not in after:
+            rep.err(f"{name}: '{JOB_SECTION}' must come right before '## Problem'")
+        else:
+            context = after.split("//! ## Problem", 1)[0]
+            if not JOB_LEAD.search(context):
+                rep.err(f"{name}: '{JOB_SECTION}' must start with **From job descriptions:**, "
+                        "**From interviews:** or **From security reviews:**")
+            if "](https://" not in context:
+                rep.err(f"{name}: '{JOB_SECTION}' must link the job posting or interview source")
     if "//! ## Solution" in text:
         after = text.split("//! ## Solution", 1)[1]
         if "**Idea:**" not in after:
             rep.err(f"{name}: the Solution section needs '**Idea:**'")
-        if "**Rust concepts:**" not in after:
-            rep.err(f"{name}: the Solution section needs '**Rust concepts:**'")
+        concepts = "**Solidity concepts:**" if path.suffix == ".sol" else "**Rust concepts:**"
+        if concepts not in after:
+            rep.err(f"{name}: the Solution section needs '{concepts}'")
         if lc_num is not None and "**Complexity:**" not in after:
             rep.err(f"{name}: LeetCode-based problems need '**Complexity:**' in the Solution section")
 
+    solidity = path.suffix == ".sol"
     try:
-        practice = gen.to_practice(text, name, path.stem)
+        practice = gen.to_practice(text, name, module, "solidity" if solidity else "anchor" if anchor else "rust")
         if "## Solution" in practice:
             rep.err(f"{name}: the '## Solution' section must be inside a '// @solution-start remove' region")
         code_lines = [d for d in practice.splitlines() if not d.lstrip().startswith("//")]
-        if not any("todo!(" in d or "unimplemented!(" in d for d in code_lines):
-            rep.warn(f"{name}: the starter code has no todo!(); are the solution regions marked?")
+        stubs = (gen.SOL_TODO_TEXT,) if solidity else ("todo!(", "unimplemented!(")
+        if not any(s in d for d in code_lines for s in stubs):
+            rep.warn(f"{name}: the starter code has no {stubs[0]}; are the solution regions marked?")
     except gen.FormatError as e:
         rep.err(str(e))
 
@@ -188,7 +211,16 @@ def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -
     if vi:
         rep.err(f"{name}: contains Vietnamese text ({vi.group(0)!r}); problems must be written in English")
 
-    tests = len(re.findall(r"^\s*#\[test\]", text, re.M))
+    if solidity:
+        tests = len(re.findall(r"^\s*function (?:test|invariant_)\w*\(", text, re.M))
+        if not any(gen.SOL_TEST_START.match(line) for line in text.splitlines()):
+            rep.err(f"{name}: missing the test contract ('contract XTest is Test')")
+        if tests < 3:
+            rep.err(f"{name}: needs at least 3 test functions, found {tests}")
+        if re.search(r"vm\.expectRevert\(\s*\)", text):
+            rep.err(f"{name}: bare vm.expectRevert() also accepts the starter's revert; expect a specific error")
+        return lc_num, tests
+    tests = len(re.findall(r"^\s*#\[(?:test|tokio::test(?:\(.*\))?)\]", text, re.M))
     if "#[cfg(test)]" not in text:
         rep.err(f"{name}: missing the #[cfg(test)] test module")
     if tests < 3:
@@ -201,6 +233,134 @@ def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -
     return lc_num, tests
 
 
+def forge_bin() -> str:
+    """`forge` from PATH, else the default Foundry install location."""
+    return shutil.which("forge") or str(Path.home() / ".foundry" / "bin" / "forge")
+
+
+def forge_results(output: str) -> list[tuple[str, str, bool]]:
+    """Parse `forge test` output into (file, test name, passed) tuples."""
+    results, current = [], ""
+    for line in output.splitlines():
+        m = re.match(r"^Ran \d+ tests? for (\S+?):\S+", line)
+        if m:
+            current = m.group(1)
+            continue
+        m = re.match(r"^\[(PASS|FAIL)[^\]]*\] (\w+)\(", line)
+        if m:
+            results.append((current, m.group(2), m.group(1) == "PASS"))
+    return results
+
+
+def check_solidity(level_dir: Path, modules: list[str], n_tests: int, learner_files: set[str], quick: bool, rep: Report) -> None:
+    """Build and test the Foundry project in <level>/solidity: solutions pass, starter tests all fail."""
+    sol = level_dir / gen.SOL_DIR
+    forge = forge_bin()
+    if not (sol / "lib" / "forge-std" / "src" / "Test.sol").exists():
+        rep.err(f"{gen.SOL_DIR}/lib/forge-std is missing: run `forge install --no-git foundry-rs/forge-std` inside {gen.SOL_DIR}/")
+        return
+    r = run([forge, "build", "--force"], sol)
+    out = r.stdout + r.stderr
+    if r.returncode != 0:
+        broken_by_learner = any(f.endswith(".sol") for f in learner_files) and "src/solutions/" not in out.split("Error", 1)[-1][:400]
+        (rep.warn if broken_by_learner else rep.err)("forge build failed: " + out[-800:])
+        return
+    warned = sorted(set(re.findall(r"Warning \(\d+\): [^\n]+\n\s*--> (src/solutions/[^:]+)", out)))
+    if warned:
+        rep.err(f"solc warnings in solution files: {warned[:5]}")
+
+    r = run([forge, "test", "--match-path", "src/solutions/*"], sol)
+    results = forge_results(r.stdout)
+    failed = [f"{Path(f).stem}::{t}" for f, t, ok in results if not ok]
+    if r.returncode != 0 or failed or not results:
+        rep.err(f"forge test (solutions) failed: {failed[:10] or (r.stdout + r.stderr)[-500:]}")
+    else:
+        print(f"  {level_dir.name}/{gen.SOL_DIR}: {len(modules)} problems, all {len(results)} solution tests pass")
+        if len(results) != n_tests:
+            rep.warn(f"forge ran {len(results)} solution tests but the files contain {n_tests} test functions")
+
+    if quick:
+        return
+    r = run([forge, "test", "--match-path", "src/practice/*"], sol)
+    results = forge_results(r.stdout)
+    passing = [f"{Path(f).stem}::{t}" for f, t, ok in results if ok and Path(f).name not in learner_files]
+    if passing:
+        rep.err(f"{len(passing)} Solidity starter tests PASS before any work (solution leaked or test checks nothing): {passing[:10]}")
+    ran = {Path(f).stem for f, _, _ in results}
+    missing = [m for m in modules if m not in ran and f"{m}.sol" not in learner_files]
+    if missing:
+        rep.err(f"no Solidity starter tests ran for {missing[:5]}")
+    r = run([forge, "fmt", "--check", "src/solutions"], sol)
+    if r.returncode != 0:
+        files = sorted(set(re.findall(r"(src/solutions/\S+?\.sol)", r.stdout + r.stderr)))
+        rep.err(f"forge fmt --check is not clean for {files[:5] or 'the solutions'}: run `forge fmt src/solutions` in {gen.SOL_DIR}/")
+
+
+def cargo_test_results(output: str) -> list[tuple[str, str, bool]]:
+    """(package, test name, passed) for every test in `cargo test` output (workspace runs)."""
+    results = []
+    package = "?"
+    for line in output.splitlines():
+        m = re.match(r"\s*Running unittests src/lib\.rs \(target/debug/deps/(\w+)-[0-9a-f]+\)", line)
+        if m:
+            package = m.group(1)
+        m = re.match(r"^test (\S+) \.\.\. (ok|FAILED)$", line)
+        if m:
+            results.append((package, m.group(1), m.group(2) == "ok"))
+    return results
+
+
+def check_anchor(level_dir: Path, modules: list[str], n_tests: int, learner_files: set[str], quick: bool, rep: Report) -> None:
+    """Build the Anchor workspace in <level>/anchor (cargo build-sbf) and run the LiteSVM tests: every solution
+    test passes and every starter test fails. `test_id` (generated by declare_id!) is ignored."""
+    ws = level_dir / gen.ANCHOR_DIR
+    learner_pkgs = {f"{n.split('/')[0]}_practice" for n in learner_files if n.endswith("/src/lib.rs")}
+    # One program at a time: `--workspace` would also try to build test-utils (host-only) for SBF.
+    for group in ("solutions",) if quick else ("solutions", "practice"):
+        for m in modules:
+            r = run(["cargo", "build-sbf", "--manifest-path", f"{group}/{m}/Cargo.toml"], ws)
+            if r.returncode != 0:
+                by_learner = group == "practice" and f"{m}_practice" in learner_pkgs
+                (rep.warn if by_learner else rep.err)(f"cargo build-sbf failed for {group}/{m}: {(r.stdout + r.stderr)[-600:]}")
+                if not by_learner:
+                    return
+    # cargo prints "Running <binary>" on stderr and the test lines on stdout: merge them to keep the order.
+    r = subprocess.run(["cargo", "test", "--no-fail-fast", *[a for m in modules for a in ("-p", m)]], cwd=ws,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    results = [x for x in cargo_test_results(r.stdout) if x[1] != "test_id"]
+    failed = [f"{pkg}::{name}" for pkg, name, ok in results if not ok]
+    if failed or not results or "error[" in r.stdout:
+        errors = [d for d in r.stdout.splitlines() if d.startswith("error")][:10]
+        rep.err(f"anchor solution tests failed: {failed[:10]} {errors}")
+    else:
+        print(f"  {level_dir.name}/{gen.ANCHOR_DIR}: {len(modules)} programs, all {len(results)} solution tests pass")
+        if len(results) != n_tests:
+            rep.warn(f"cargo test ran {len(results)} anchor solution tests but the files contain {n_tests} #[test]")
+    if quick:
+        return
+    r = subprocess.run(["cargo", "test", "--no-fail-fast", *[a for m in modules for a in ("-p", f"{m}_practice")]],
+                       cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    results = [x for x in cargo_test_results(r.stdout) if x[1] != "test_id"]
+    passing = [f"{pkg}::{name}" for pkg, name, ok in results if ok and pkg not in learner_pkgs]
+    if passing:
+        rep.err(f"{len(passing)} Anchor starter tests PASS before any work (solution leaked or test checks nothing): {passing[:10]}")
+    ran = {pkg for pkg, _, _ in results}
+    missing = [m for m in modules if f"{m}_practice" not in ran and f"{m}_practice" not in learner_pkgs]
+    if missing:
+        rep.err(f"no Anchor starter tests ran for {missing[:5]}")
+    r = run(["cargo", "clippy", "--tests", "--quiet", "--message-format=short", *[a for m in modules for a in ("-p", m)]], ws)
+    lints = [d for d in r.stderr.splitlines() if re.match(r"^solutions/.*: (warning|error)", d)]
+    if lints:
+        rep.err(f"clippy reports {len(lints)} warnings/errors in the Anchor solutions, e.g. {lints[:5]}")
+    r = run(["cargo", "fmt", "--check"], ws)
+    if r.returncode != 0:
+        unformatted = sorted(set(re.findall(r"^Diff in (\S+?\.rs):\d+:", r.stdout, re.M)))
+        ours = [f for f in unformatted if not any(f.endswith(f"{n.split('/')[0]}/src/lib.rs") and "/practice/" in f
+                                                   for n in learner_files if n.endswith("/src/lib.rs"))]
+        if ours or not unformatted:
+            rep.err(f"cargo fmt --check is not clean in {gen.ANCHOR_DIR}/: {ours[:5] or r.stdout[:300]}")
+
+
 def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) -> tuple[Report, dict[int, list[str]]]:
     level_dir = ROOT / LEVELS[level]
     rep = Report(LEVELS[level])
@@ -209,7 +369,8 @@ def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) ->
         rep.err("level directory does not exist")
         return rep, lc_used
 
-    first, last = (level - 1) * 100 + 1, level * 100
+    first = (level - 1) * 100 + 1
+    last = first + PROBLEMS_PER_LEVEL[level] - 1
     try:
         modules = gen.read_modules(level_dir)
     except gen.FormatError as e:
@@ -219,8 +380,12 @@ def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) ->
     numbers = [int(m[1:5]) for m in modules]
     if numbers != sorted(numbers):
         rep.err("src/solutions/mod.rs: problems must be listed in increasing order")
+    sol_modules = gen.sol_modules(level_dir)  # Solidity problems (level 8 only)
+    numbers += [int(m[1:5]) for m in sol_modules]
+    anchor_modules = gen.anchor_modules(level_dir)  # Anchor programs (level 9 only)
+    numbers += [int(m[1:5]) for m in anchor_modules]
     if len(set(numbers)) != len(numbers):
-        rep.err("src/solutions/mod.rs: duplicate problem numbers")
+        rep.err("duplicate problem numbers (src/solutions/mod.rs, solidity/src/solutions and anchor/solutions)")
     outside = [n for n in numbers if not first <= n <= last]
     if outside:
         rep.err(f"problems outside {first:04d}-{last:04d}: {outside}")
@@ -243,6 +408,18 @@ def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) ->
         if lc_num is not None:
             lc_used[lc_num].append(module)
         doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
+    sol_tests = 0
+    for module in sol_modules:
+        f = level_dir / gen.SOL_DIR / "src" / "solutions" / f"{module}.sol"
+        _, n_tests = check_file(f, int(module[1:5]), index, rep)
+        sol_tests += n_tests
+        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
+    anchor_tests = 0
+    for module in anchor_modules:
+        f = level_dir / gen.ANCHOR_DIR / "solutions" / module / "src" / "lib.rs"
+        _, n_tests = check_file(f, int(module[1:5]), index, rep)
+        anchor_tests += n_tests
+        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
     for num, mods in lc_used.items():
         if len(mods) > 1:
             rep.err(f"LeetCode {num} is used more than once in this level: {mods}")
@@ -264,20 +441,33 @@ def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) ->
             rep.err(str(e))
 
     practice_dir = level_dir / "src" / "practice"
-    manifest = gen.read_manifest(practice_dir)
+    sol_practice_dir = level_dir / gen.SOL_DIR / "src" / "practice"
     learner_files: set[str] = set()
     try:
         practice, markdown = gen.generate(level_dir)
-        for sub, expected_files, ext in ((practice_dir, practice, "rs"), (level_dir / "exercises", markdown, "md")):
+        sol_practice, sol_markdown = gen.generate_solidity(level_dir)
+        anchor_practice, anchor_markdown = gen.generate_anchor(level_dir)
+        targets = [(practice_dir, practice, "rs"),
+                   (level_dir / "exercises", {**markdown, **sol_markdown, **anchor_markdown}, "md")]
+        if sol_practice:
+            targets.append((sol_practice_dir, sol_practice, "sol"))
+        if anchor_practice:
+            targets.append((level_dir / gen.ANCHOR_DIR / "practice", anchor_practice, "anchor"))
+        for sub, expected_files, ext in targets:
             stale = [n for n, c in expected_files.items() if not (sub / n).exists() or (sub / n).read_text(encoding="utf-8") != c]
-            if ext == "rs":
-                learner_files = {n for n in stale if n != "mod.rs" and gen.is_learner_modified(sub, n, manifest)}
-                stale = [n for n in stale if n not in learner_files]
-                if learner_files:
-                    rep.warn(f"{len(learner_files)} practice files contain the learner's own code and were not checked against the generator")
+            if ext in ("rs", "sol", "anchor"):
+                manifest = gen.read_manifest(sub)
+                edited = {n for n in stale if n != "mod.rs" and gen.is_learner_modified(sub, n, manifest)}
+                learner_files |= edited
+                stale = [n for n in stale if n not in edited]
+                if edited:
+                    rep.warn(f"{len(edited)} practice files in {sub.relative_to(level_dir)} contain the learner's own code "
+                             "and were not checked against the generator")
             if stale:
                 rep.err(f"{len(stale)} files in {sub.relative_to(level_dir)} are not regenerated (e.g. {stale[:3]}); run tools/generate.py --force")
-            extra = [f.name for f in sub.glob(f"p[0-9]*.{ext}") if f.name not in expected_files]
+            globs = gen.ANCHOR_PRACTICE_GLOBS if ext == "anchor" else (f"p[0-9]*.{ext}",)
+            extra = [f.relative_to(sub).as_posix() for g in globs for f in sub.glob(g)
+                     if f.relative_to(sub).as_posix() not in expected_files]
             if extra:
                 rep.err(f"extra files in {sub.relative_to(level_dir)}: {extra[:5]}")
     except gen.FormatError as e:
@@ -318,6 +508,11 @@ def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) ->
             if ours or not unformatted:
                 rep.err(f"cargo fmt --check is not clean: {ours[:5] or r.stdout[:300]}")
 
+    if sol_modules:
+        check_solidity(level_dir, sol_modules, sol_tests, learner_files, quick, rep)
+    if anchor_modules:
+        check_anchor(level_dir, anchor_modules, anchor_tests, learner_files, quick, rep)
+
     if links:
         for url in sorted(doc_links):
             base = url.split("#", 1)[0]
@@ -336,7 +531,10 @@ def main(argv: list[str]) -> int:
     args = [a for a in argv if not a.startswith("--")]
     index = load_index()
     if all_levels:
-        targets = list(LEVELS)
+        targets = [k for k, v in LEVELS.items() if (ROOT / v).exists()]
+        not_created = [v for k, v in LEVELS.items() if k not in targets]
+        if not_created:
+            print(f"Not created yet, skipped: {', '.join(not_created)}")
     elif len(args) == 1:
         name = Path(args[0]).resolve().name
         targets = [k for k, v in LEVELS.items() if v == name]

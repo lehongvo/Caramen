@@ -1,9 +1,3 @@
-// ==================================================================
-// PRACTICE 0097: replace every `todo!(...)` with your code; keep the tests unchanged.
-// Full problem statement: exercises/p0097_climbing_stairs.md
-// Run the tests:          cargo test practice::p0097
-// ==================================================================
-
 //! # Problem 0097: Climbing Stairs
 //!
 //! - **Difficulty:** Easy
@@ -37,24 +31,39 @@
 //!
 //! 1. Look at the **last** move: it is either a 1-step from step `n - 1` or a 2-step from step `n - 2`.
 //! 2. So `ways(n) = ways(n - 1) + ways(n - 2)`. Which sequence is that?
+// @solution-start remove
+//!
+//! ## Solution
+//!
+//! **Idea:** with `ways(0) = 1` (one way to stay at the bottom) and `ways(1) = 1`, the recurrence
+//! `ways(n) = ways(n - 1) + ways(n - 2)` gives the Fibonacci numbers shifted by one:
+//! `ways(n) = F(n + 1)`. Iterate with two variables as in problem 0096.
+//!
+//! **Complexity:** `O(n)` time, `O(1)` space.
+//!
+//! **Rust concepts:**
+//! - The same `(a, b) = (b, a + b)` loop as problem 0096, with different starting values.
+//! - `ways(45) = 1_836_311_903` is just below `i32::MAX = 2_147_483_647`, which is why the
+//!   constraint stops at 45. `ways(46)` would overflow, so the loop runs `n - 1` times (`1..n`) and
+//!   returns `b = ways(n)`; a loop that computed one value "too far" would panic for `n = 45` in a
+//!   debug build.
+// @solution-end
 
 pub struct Solution;
 
 impl Solution {
-    pub fn my_sqrt(x: i32) -> i32 {
-        let x = i64::from(x);
-        let (mut lo, mut hi) = (0_i64, x);
-        while lo < hi {
-            let mid = lo + (hi - lo + 1) / 2;
-            if mid * mid <= x {
-                lo = mid;
-            } else {
-                hi = mid - 1;
-            }
+    pub fn climb_stairs(n: i32) -> i32 {
+        // @solution-start
+        // (a, b) = (ways(k - 1), ways(k)), starting at k = 1.
+        let (mut a, mut b) = (1, 1);
+        for _ in 1..n {
+            (a, b) = (b, a + b);
         }
-        lo as i32
+        b
+        // @solution-end
     }
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;

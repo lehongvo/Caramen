@@ -1,0 +1,109 @@
+// ==================================================================
+// PRACTICE 0128: replace every `todo!(...)` with your code; keep the tests unchanged.
+// Full problem statement: exercises/p0128_fix_closure_capture_conflict.md
+// Run the tests:          cargo test practice::p0128
+// ==================================================================
+
+//! # Problem 0128: Fix: Closure Capture Conflict
+//!
+//! - **Difficulty:** Medium
+//! - **Topics:** borrow checker, E0502, closures, capture by reference, shared mutable state
+//! - **Source:** Original · [E0502](https://doc.rust-lang.org/error_codes/E0502.html)
+//!
+//! ## Real-world context
+//!
+//! **From interviews:** fixing code the borrow checker rejects, such as pushing to a `Vec` while
+//! iterating it or returning `&str` to a local
+//! ([techinterview.org: How Rust interviews really go](https://www.techinterview.org/post/3233477224/rust-interview-questions-autonomy-systems/)).
+//!
+//! Event handlers and callbacks often share state: one updates a balance, another reads it. When
+//! both closures capture the same variable, the result is an E0502 like the one below.
+//!
+//! ## Problem
+//!
+//! An account starts at balance 0 and receives a list of signed deltas (deposits are positive,
+//! withdrawals negative). This function was meant to apply them through two closures and report
+//! when the account first went overdrawn, but the compiler rejects it:
+//!
+//! ```text
+//! fn replay(deltas: &[i64]) -> (i64, Option<usize>) {
+//!     let mut balance = 0i64;
+//!     let mut apply = |d: i64| balance += d;
+//!     let is_overdrawn = || balance < 0;   // error[E0502]: cannot borrow `balance` as immutable because it is also borrowed as mutable
+//!     let mut first_overdrawn = None;
+//!     for (i, d) in deltas.iter().enumerate() {
+//!         apply(*d);
+//!         if first_overdrawn.is_none() && is_overdrawn() {
+//!             first_overdrawn = Some(i);
+//!         }
+//!     }
+//!     (balance, first_overdrawn)
+//! }
+//! ```
+//!
+//! The rule that is broken: a closure borrows each variable it uses, in the weakest way that works.
+//! `apply` changes `balance`, so it holds a **mutable** borrow, and `is_overdrawn` only reads it, so
+//! it wants a **shared** borrow. Both closures are alive at the same time (`apply` is used again
+//! inside the loop), so a mutable and a shared borrow of `balance` overlap.
+//!
+//! Write a version that compiles and does what the broken code meant to do. Implement
+//! `replay(deltas: &[i64]) -> (i64, Option<usize>)`:
+//!
+//! - Apply the deltas in order, starting from a balance of 0.
+//! - Return the final balance and the index of the first delta after which the balance is
+//!   negative (`None` if it never is).
+//!
+//! ## Examples
+//!
+//! ```text
+//! Input:  [10, -5, -10, 20]
+//! Output: (15, Some(2))      (balances 10, 5, -5, 15: first negative after index 2)
+//!
+//! Input:  [5, -5]
+//! Output: (0, None)          (zero is not negative)
+//!
+//! Input:  [-1, -1]
+//! Output: (-2, Some(0))      (only the first index is reported)
+//! ```
+//!
+//! ## Constraints
+//!
+//! - `deltas` may be empty.
+//! - The running balance always fits in an `i64`.
+//!
+//! ## Hints
+//!
+//! 1. Does the loop really need closures? A direct read of `balance` is a short-lived borrow.
+//! 2. If you want to keep callbacks, pass the state in as a parameter instead of capturing it.
+//! 3. After your tests pass, read the full E0502 message of the broken version. It points at both
+//!    closures and at the later use of `apply` that keeps the mutable borrow alive.
+pub fn replay(deltas: &[i64]) -> (i64, Option<usize>) {
+    todo!("Write your solution here")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn example_overdrawn_then_recovered() {
+        assert_eq!(replay(&[10, -5, -10, 20]), (15, Some(2)));
+    }
+
+    #[test]
+    fn never_overdrawn() {
+        assert_eq!(replay(&[]), (0, None));
+        assert_eq!(replay(&[5, -5]), (0, None));
+    }
+
+    #[test]
+    fn only_the_first_index_is_reported() {
+        assert_eq!(replay(&[-1]), (-1, Some(0)));
+        assert_eq!(replay(&[-1, -1]), (-2, Some(0))); // first index only
+    }
+
+    #[test]
+    fn later_dips_do_not_replace_the_first_one() {
+        assert_eq!(replay(&[5, -10, 10, -10]), (-5, Some(1)));
+    }
+}

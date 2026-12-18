@@ -15,6 +15,16 @@ Solution code is marked with a pair of comments:
     ...
     // @solution-end
 
+Solidity problems (level 8) live in `solidity/src/solutions/pNNNN_name.sol` inside the level directory, use
+the same `//!` statement lines and markers, and generate `solidity/src/practice/pNNNN_name.sol` (a plain
+`// @solution-start` region becomes `revert("Write your solution here");`) plus `exercises/pNNNN_name.md`.
+Their tests are the contracts after the first `contract X is ... Test` line, run with `forge test`.
+
+Anchor problems (level 9) are Solana programs in the Cargo workspace `anchor/` of the level directory:
+`anchor/solutions/pNNNN_name/src/lib.rs` (statement, program and LiteSVM tests) with its `Cargo.toml`. They
+generate `anchor/practice/pNNNN_name/` (same files; the package is renamed `pNNNN_name_practice`) plus
+`exercises/pNNNN_name.md`. Build with `cargo build-sbf`, test with `cargo test -p <package>` inside `anchor/`.
+
 Usage (run from the learn_11_leetcode_practice directory):
 
     python3 -I tools/generate.py level_01_basics            # refresh exercises/, src/practice/ and the README table
@@ -40,6 +50,11 @@ START = re.compile(r"^(?P<indent>[ \t]*)// @solution-start(?:[ \t]+(?P<mode>remo
 END = re.compile(r"^[ \t]*// @solution-end[ \t]*$")
 MOD_LINE = re.compile(r"^pub mod (p\d{4}_[a-z0-9_]+);\s*$")
 TODO_TEXT = 'todo!("Write your solution here")'
+SOL_TODO_TEXT = 'revert("Write your solution here");'
+SOL_DIR = "solidity"  # Foundry project inside a level directory (level 8)
+SOL_TEST_START = re.compile(r"^contract \w+ is [^{]*\bTest\b")
+ANCHOR_DIR = "anchor"  # Cargo workspace of Anchor programs inside a level directory (level 9)
+ANCHOR_PRACTICE_GLOBS = ("p[0-9]*/src/lib.rs", "p[0-9]*/Cargo.toml")
 
 TITLE = re.compile(r"^//! # Problem (\d{4}): (.+?)\s*$", re.M)
 DIFFICULTY = re.compile(r"^//! - \*\*Difficulty:\*\* (.+?)\s*$", re.M)
@@ -72,8 +87,9 @@ class ProblemInfo:
 # ---------------------------------------------------------------- practice starter code (src/practice)
 
 
-def to_practice(content: str, file_name: str, module: str) -> str:
+def to_practice(content: str, file_name: str, module: str, lang: str = "rust") -> str:
     """Strip the marked solution regions and return the starter code (before rustfmt)."""
+    todo_text = SOL_TODO_TEXT if lang == "solidity" else TODO_TEXT
     out: list[str] = []
     inside = False
     start_line = 0
@@ -85,7 +101,7 @@ def to_practice(content: str, file_name: str, module: str) -> str:
             inside, start_line = True, line_no
             mode, indent = m.group("mode"), m.group("indent")
             if mode is None:
-                out.append(f"{indent}{TODO_TEXT}")
+                out.append(f"{indent}{todo_text}")
             elif mode == "replace:":
                 text = (m.group("text") or "").strip()
                 if not text:
@@ -105,13 +121,31 @@ def to_practice(content: str, file_name: str, module: str) -> str:
         raise FormatError(f"{file_name}:{start_line}: @solution-start is never closed with @solution-end")
 
     number = module[1:5]
-    header = [
-        "// ==================================================================",
-        f"// PRACTICE {number}: replace every `todo!(...)` with your code; keep the tests unchanged.",
-        f"// Full problem statement: exercises/{module}.md",
-        f"// Run the tests:          cargo test practice::p{number}",
-        "// ==================================================================",
-    ]
+    if lang == "solidity":
+        header = [
+            "// ==================================================================",
+            f"// PRACTICE {number}: replace every `{SOL_TODO_TEXT}` with your code; keep the tests unchanged.",
+            f"// Full problem statement: exercises/{module}.md (in the level directory)",
+            f"// Run the tests (inside solidity/): forge test --match-path src/practice/{module}.sol",
+            "// ==================================================================",
+        ]
+    elif lang == "anchor":
+        header = [
+            "// ==================================================================",
+            f"// PRACTICE {number}: replace every `todo!(...)` with your code; keep the tests unchanged.",
+            f"// Full problem statement: exercises/{module}.md (in the level directory)",
+            f"// Build, then test (inside {ANCHOR_DIR}/): cargo build-sbf --manifest-path practice/{module}/Cargo.toml"
+            f" && cargo test -p {module}_practice",
+            "// ==================================================================",
+        ]
+    else:
+        header = [
+            "// ==================================================================",
+            f"// PRACTICE {number}: replace every `todo!(...)` with your code; keep the tests unchanged.",
+            f"// Full problem statement: exercises/{module}.md",
+            f"// Run the tests:          cargo test practice::p{number}",
+            "// ==================================================================",
+        ]
     assert len(header) + 1 == PRACTICE_HEADER_LINES
     return "\n".join(header + [""] + out) + "\n"
 
@@ -127,8 +161,11 @@ def _trim(lines: list[str]) -> list[str]:
     return lines
 
 
-def _split_doc_and_code(content: str) -> tuple[list[str], list[str], list[str]]:
-    """Return (markdown doc lines, code lines before #[cfg(test)], test code lines). Marker lines are dropped."""
+def _split_doc_and_code(content: str, lang: str = "rust") -> tuple[list[str], list[str], list[str]]:
+    """Return (markdown doc lines, code lines before the tests, test code lines). Marker lines are dropped.
+
+    Rust tests start at `#[cfg(test)]`; Solidity tests start at the first `contract X is ... Test` line.
+    """
     doc, code = [], []
     for line in content.splitlines():
         s = line.lstrip()
@@ -139,20 +176,39 @@ def _split_doc_and_code(content: str) -> tuple[list[str], list[str], list[str]]:
             continue
         else:
             code.append(line)
-    test_at = next((i for i, d in enumerate(code) if d.strip() == "#[cfg(test)]"), len(code))
+    if lang == "solidity":
+        test_at = next((i for i, d in enumerate(code) if SOL_TEST_START.match(d)), len(code))
+    else:
+        test_at = next((i for i, d in enumerate(code) if d.strip() == "#[cfg(test)]"), len(code))
     return doc, _trim(code[:test_at]), _trim(code[test_at:])
 
 
-def to_markdown(solution: str, practice: str, module: str) -> str:
-    doc, solution_code, test_code = _split_doc_and_code(solution)
+def to_markdown(solution: str, practice: str, module: str, lang: str = "rust") -> str:
+    doc, solution_code, test_code = _split_doc_and_code(solution, lang)
     if "## Solution" in doc:
         i = doc.index("## Solution")
         statement, explanation = _trim(doc[:i]), _trim(doc[i + 1 :])
     else:
         statement, explanation = _trim(doc), []
     practice_lines = practice.splitlines()[PRACTICE_HEADER_LINES:]
-    _, starter_code, _ = _split_doc_and_code("\n".join(practice_lines))
+    _, starter_code, _ = _split_doc_and_code("\n".join(practice_lines), lang)
     number = module[1:5]
+    if lang == "solidity":
+        fence, solution_path = "solidity", f"{SOL_DIR}/src/solutions/{module}.sol"
+        how = [f"Write your code in [`{SOL_DIR}/src/practice/{module}.sol`](../{SOL_DIR}/src/practice/{module}.sol) "
+               f"(replace every `{SOL_TODO_TEXT}`, keep the tests unchanged), then run:",
+               "", "```bash", f"cd {SOL_DIR}", f"forge test --match-path src/practice/{module}.sol -vv", "```"]
+    elif lang == "anchor":
+        fence, solution_path = "rust", f"{ANCHOR_DIR}/solutions/{module}/src/lib.rs"
+        how = [f"Write your code in [`{ANCHOR_DIR}/practice/{module}/src/lib.rs`](../{ANCHOR_DIR}/practice/{module}/src/lib.rs) "
+               "(replace every `todo!(...)`, keep the tests unchanged), then build the program and run its tests:",
+               "", "```bash", f"cd {ANCHOR_DIR}", f"cargo build-sbf --manifest-path practice/{module}/Cargo.toml",
+               f"cargo test -p {module}_practice", "```"]
+    else:
+        fence, solution_path = "rust", f"src/solutions/{module}.rs"
+        how = [f"Write your code in [`src/practice/{module}.rs`](../src/practice/{module}.rs) "
+               "(replace every `todo!(...)`, keep the tests unchanged), then run:",
+               "", "```bash", f"cargo test practice::p{number}", "```"]
 
     md: list[str] = []
     md += statement
@@ -160,14 +216,9 @@ def to_markdown(solution: str, practice: str, module: str) -> str:
         "",
         "## Starter code",
         "",
-        f"Write your code in [`src/practice/{module}.rs`](../src/practice/{module}.rs) "
-        "(replace every `todo!(...)`, keep the tests unchanged), then run:",
+        *how,
         "",
-        "```bash",
-        f"cargo test practice::p{number}",
-        "```",
-        "",
-        "```rust",
+        f"```{fence}",
         *starter_code,
         "```",
         "",
@@ -176,7 +227,7 @@ def to_markdown(solution: str, practice: str, module: str) -> str:
         "<details>",
         "<summary>Show the tests used to check your solution</summary>",
         "",
-        "```rust",
+        f"```{fence}",
         *test_code,
         "```",
         "",
@@ -189,11 +240,11 @@ def to_markdown(solution: str, practice: str, module: str) -> str:
         "",
         *explanation,
         "",
-        "```rust",
+        f"```{fence}",
         *solution_code,
         "```",
         "",
-        f"Full tested solution: [`src/solutions/{module}.rs`](../src/solutions/{module}.rs)",
+        f"Full tested solution: [`{solution_path}`](../{solution_path})",
         "",
         "</details>",
     ]
@@ -225,9 +276,9 @@ def practice_mod_rs(modules: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def rustfmt(files: list[Path]) -> None:
+def rustfmt(files: list[Path], edition: str = "2024") -> None:
     for i in range(0, len(files), 100):
-        r = subprocess.run(["rustfmt", "--edition", "2024", *[str(f) for f in files[i : i + 100]]], capture_output=True, text=True)
+        r = subprocess.run(["rustfmt", "--edition", edition, *[str(f) for f in files[i : i + 100]]], capture_output=True, text=True)
         if r.returncode != 0:
             raise FormatError("rustfmt failed:\n" + r.stderr)
 
@@ -256,6 +307,63 @@ def generate(level_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
     return practice, markdown
 
 
+def sol_modules(level_dir: Path) -> list[str]:
+    """Solidity problems of a level (file stems in solidity/src/solutions), in order; [] if none."""
+    return sorted(f.stem for f in (level_dir / SOL_DIR / "src" / "solutions").glob("p[0-9]*.sol"))
+
+
+def generate_solidity(level_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Return ({file name in solidity/src/practice: content}, {file name in exercises: markdown})."""
+    practice: dict[str, str] = {}
+    markdown: dict[str, str] = {}
+    for module in sol_modules(level_dir):
+        src = level_dir / SOL_DIR / "src" / "solutions" / f"{module}.sol"
+        solution = src.read_text(encoding="utf-8")
+        text = to_practice(solution, str(src), module, "solidity")
+        practice[f"{module}.sol"] = text
+        markdown[f"{module}.md"] = to_markdown(solution, text, module, "solidity")
+    return practice, markdown
+
+
+def anchor_modules(level_dir: Path) -> list[str]:
+    """Anchor problems of a level (directory names in anchor/solutions), in order; [] if none."""
+    return sorted(d.parent.parent.name for d in (level_dir / ANCHOR_DIR / "solutions").glob("p[0-9]*/src/lib.rs"))
+
+
+def practice_cargo_toml(text: str, module: str, path: str) -> str:
+    """The solution package's Cargo.toml with the package renamed to `<module>_practice`."""
+    old = f'name = "{module}"'
+    if text.count(old) != 1:
+        raise FormatError(f"{path}: the [package] section must contain exactly one line `{old}`")
+    return text.replace(old, f'name = "{module}_practice"')
+
+
+def generate_anchor(level_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Return ({path in anchor/practice: content}, {file name in exercises: markdown})."""
+    practice: dict[str, str] = {}
+    markdown: dict[str, str] = {}
+    modules = anchor_modules(level_dir)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        files = []
+        for module in modules:
+            src = level_dir / ANCHOR_DIR / "solutions" / module / "src" / "lib.rs"
+            dst = tmp_dir / f"{module}.rs"
+            dst.write_text(to_practice(src.read_text(encoding="utf-8"), str(src), module, "anchor"), encoding="utf-8")
+            files.append(dst)
+        if files:
+            rustfmt(files, "2021")
+        for module in modules:
+            sol_dir = level_dir / ANCHOR_DIR / "solutions" / module
+            text = (tmp_dir / f"{module}.rs").read_text(encoding="utf-8")
+            cargo = (sol_dir / "Cargo.toml").read_text(encoding="utf-8")
+            practice[f"{module}/Cargo.toml"] = practice_cargo_toml(cargo, module, str(sol_dir / "Cargo.toml"))
+            practice[f"{module}/src/lib.rs"] = text
+            solution = (sol_dir / "src" / "lib.rs").read_text(encoding="utf-8")
+            markdown[f"{module}.md"] = to_markdown(solution, text, module, "anchor")
+    return practice, markdown
+
+
 def join_wrapped_metadata(text: str) -> str:
     """Join metadata lines such as Topics that continue on indented `//!   ` lines."""
     return re.sub(r"(^//! - \*\*(?:Topics|Source):\*\*[^\n]*(?:\n//!   [^\n]*)+)",
@@ -264,14 +372,16 @@ def join_wrapped_metadata(text: str) -> str:
 
 def read_problem_info(level_dir: Path) -> list[ProblemInfo]:
     out = []
-    for module in read_modules(level_dir):
-        f = level_dir / "src" / "solutions" / f"{module}.rs"
+    files = [(level_dir / "src" / "solutions" / f"{m}.rs", m) for m in read_modules(level_dir)]
+    files += [(level_dir / SOL_DIR / "src" / "solutions" / f"{m}.sol", m) for m in sol_modules(level_dir)]
+    files += [(level_dir / ANCHOR_DIR / "solutions" / m / "src" / "lib.rs", m) for m in anchor_modules(level_dir)]
+    for f, module in files:
         text = join_wrapped_metadata(f.read_text(encoding="utf-8"))
         t, d, tp, s = TITLE.search(text), DIFFICULTY.search(text), TOPICS.search(text), SOURCE.search(text)
         if not (t and d and tp and s):
             raise FormatError(f"{f}: missing a well-formed Problem title / Difficulty / Topics / Source line")
         out.append(ProblemInfo(int(t.group(1)), t.group(2), d.group(1), tp.group(1), s.group(1), module))
-    return out
+    return sorted(out, key=lambda p: p.number)
 
 
 def problem_table(problems: list[ProblemInfo]) -> str:
@@ -329,8 +439,13 @@ def is_learner_modified(practice_dir: Path, name: str, manifest: dict[str, str] 
     return manifest.get(name) != sha256(dst.read_text(encoding="utf-8"))
 
 
-def write_practice(practice_dir: Path, files: dict[str, str], reset: bool) -> tuple[int, int, int]:
-    """Write starter files, keeping every file the learner has edited (unless reset)."""
+def write_practice(practice_dir: Path, files: dict[str, str], reset: bool, ext: str = "rs",
+                   patterns: tuple[str, ...] = ()) -> tuple[int, int, int]:
+    """Write starter files, keeping every file the learner has edited (unless reset).
+
+    Names may contain `/` (Anchor packages); `patterns` are the globs of generated files that may be removed
+    (default: `p[0-9]*.<ext>`).
+    """
     practice_dir.mkdir(parents=True, exist_ok=True)
     manifest = read_manifest(practice_dir)
     new_manifest: dict[str, str] = {}
@@ -342,6 +457,7 @@ def write_practice(practice_dir: Path, files: dict[str, str], reset: bool) -> tu
             new_manifest[name] = sha256(text)
             continue
         if current is None or name == "mod.rs" or reset or not is_learner_modified(practice_dir, name, manifest):
+            dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(text, encoding="utf-8")
             new_manifest[name] = sha256(text)
             written += 1
@@ -349,10 +465,12 @@ def write_practice(practice_dir: Path, files: dict[str, str], reset: bool) -> tu
             kept += 1
             if manifest and name in manifest:
                 new_manifest[name] = manifest[name]  # still marked as "edited by the learner"
-    for f in practice_dir.glob("p[0-9]*.rs"):
-        if f.name not in files and (reset or not is_learner_modified(practice_dir, f.name, manifest)):
-            f.unlink()
-            removed += 1
+    for pattern in patterns or (f"p[0-9]*.{ext}",):
+        for f in practice_dir.glob(pattern):
+            name = f.relative_to(practice_dir).as_posix()
+            if name not in files and (reset or not is_learner_modified(practice_dir, name, manifest)):
+                f.unlink()
+                removed += 1
     (practice_dir / MANIFEST).write_text("".join(f"{h} {n}\n" for n, h in sorted(new_manifest.items())), encoding="utf-8")
     return written, kept, removed
 
@@ -388,17 +506,26 @@ def main(argv: list[str]) -> int:
     level_dir = Path(args[0]).resolve()
     try:
         practice, markdown = generate(level_dir)
+        sol_practice, sol_markdown = generate_solidity(level_dir)
+        anchor_practice, anchor_markdown = generate_anchor(level_dir)
         readme = updated_readme(level_dir)
     except FormatError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
     a = write_practice(level_dir / "src" / "practice", practice, reset)
-    b = write_dir(level_dir / "exercises", markdown, True)
+    b = write_dir(level_dir / "exercises", {**markdown, **sol_markdown, **anchor_markdown}, True)
     (level_dir / "README.md").write_text(readme, encoding="utf-8")
     print(
         f"{level_dir.name}: exercises/*.md written {b[0]}, removed {b[2]}; "
         f"src/practice written {a[0]}, kept {a[1]} edited by you, removed {a[2]}; README table updated."
     )
+    if sol_practice:
+        s = write_practice(level_dir / SOL_DIR / "src" / "practice", sol_practice, reset, "sol")
+        print(f"{SOL_DIR}/src/practice written {s[0]}, kept {s[1]} edited by you, removed {s[2]}.")
+    if anchor_practice:
+        s = write_practice(level_dir / ANCHOR_DIR / "practice", anchor_practice, reset,
+                           patterns=ANCHOR_PRACTICE_GLOBS)
+        print(f"{ANCHOR_DIR}/practice written {s[0]}, kept {s[1]} edited by you, removed {s[2]}.")
     return 0
 
 

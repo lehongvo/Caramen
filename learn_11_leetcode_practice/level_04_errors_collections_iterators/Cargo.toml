@@ -1,0 +1,6 @@
+[package]
+name = "level_04_errors_collections_iterators"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
