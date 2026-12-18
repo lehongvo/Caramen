@@ -41,12 +41,18 @@
 pub struct Solution;
 
 impl Solution {
-    pub fn climb_stairs(n: i32) -> i32 {
-        let (mut a, mut b) = (1, 1);
-        for _ in 1..n {
-            (a, b) = (b, a + b);
+    pub fn my_sqrt(x: i32) -> i32 {
+        let x = i64::from(x);
+        let (mut lo, mut hi) = (0_i64, x);
+        while lo < hi {
+            let mid = lo + (hi - lo + 1) / 2;
+            if mid * mid <= x {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
         }
-        b
+        lo as i32
     }
 }
 #[cfg(test)]
