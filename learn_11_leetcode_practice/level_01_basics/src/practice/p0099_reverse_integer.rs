@@ -52,7 +52,19 @@ pub struct Solution;
 
 impl Solution {
     pub fn reverse(x: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut rest = x;
+        let mut rev: i32 = 0;
+        while rest != 0 {
+            let digit = rest % 10; // negative when x is negative
+            rev = match rev.checked_mul(10).and_then(|r| r.checked_add(digit)) {
+                Some(value) => value,
+                None => return 0,
+            };
+            rest /= 10;
+        }
+        rev
+        // @solution-end
     }
 }
 

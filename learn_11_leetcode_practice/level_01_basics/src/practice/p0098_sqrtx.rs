@@ -43,7 +43,19 @@ pub struct Solution;
 
 impl Solution {
     pub fn my_sqrt(x: i32) -> i32 {
-        todo!("Write your solution here")
+        // @solution-start
+        let x = i64::from(x);
+        let (mut lo, mut hi) = (0_i64, x);
+        while lo < hi {
+            let mid = lo + (hi - lo + 1) / 2;
+            if mid * mid <= x {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        lo as i32
+        // @solution-end
     }
 }
 
