@@ -45,8 +45,21 @@
 pub struct Solution;
 
 impl Solution {
+    pub fn gcd(mut a: i32, mut b: i32) -> i32 {
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        a
+    }
+
     pub fn find_gcd(nums: Vec<i32>) -> i32 {
-        todo!("Write your solution here")
+        let mut lo = i32::MAX;
+        let mut hi = i32::MIN;
+        for &x in &nums {
+            lo = lo.min(x);
+            hi = hi.max(x);
+        }
+        Self::gcd(lo, hi)
     }
 }
 
