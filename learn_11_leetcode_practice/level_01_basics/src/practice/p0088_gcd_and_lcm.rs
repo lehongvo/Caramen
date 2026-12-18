@@ -43,11 +43,17 @@
 //! 3. The multiplication can still overflow: use `checked_mul`.
 
 pub fn gcd(mut a: u64, mut b: u64) -> u64 {
-    todo!("Write your solution here")
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
 }
 
 pub fn lcm(a: u64, b: u64) -> Option<u64> {
-    todo!("Write your solution here")
+    if a == 0 || b == 0 {
+        return Some(0);
+    }
+    (a / gcd(a, b)).checked_mul(b)
 }
 
 #[cfg(test)]
