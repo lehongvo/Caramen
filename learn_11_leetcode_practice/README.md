@@ -1,8 +1,9 @@
-# Rust Practice: 550 Problems for Rust Blockchain & Backend Jobs
+# Rust Practice: 600 Problems for Rust Blockchain & Backend Jobs
 
 > Lesson 11 of this repository. Level 1 (100 problems) covers the language basics. Levels 2-10
 > (50 problems each) are built from real job descriptions and interview questions for Rust
-> blockchain (Solana, EVM) and Rust backend roles. Every problem in levels 2-10 starts with a
+> blockchain (Solana, EVM) and Rust backend roles. Level 11 (50 problems) is interview practice:
+> real take-homes, live-coding rounds and code reviews. Every problem in levels 2-11 starts with a
 > **Real-world context** section that quotes the job requirement it trains and links the posting.
 > Every problem has a statement, starter code, tests and a full, tested answer.
 
@@ -16,10 +17,11 @@
 | [4. Errors, Collections & Iterators](level_04_errors_collections_iterators/README.md) | 0301-0350 | custom errors, `?`, collections, iterator pipelines, the payment-engine take-home, interview DSA |
 | [5. Concurrency & Thread Safety](level_05_concurrency/README.md) | 0401-0450 | threads, `Arc`, `Mutex`, `RwLock`, channels, atomics, `Send`/`Sync`, worker pools |
 | [6. Async Rust & Backend Services](level_06_async_backend/README.md) | 0501-0550 | futures, Tokio, Axum, rate limiting, caching, retries, indexers |
-| [7. Blockchain Core & Cryptography](level_07_blockchain_core/README.md) | 0601-0650 | encodings, SHA-256, Merkle trees, mempool, fee markets, consensus, write-ahead logs |
-| [8. EVM & Solidity](level_08_evm_solidity/README.md) | 0701-0750 | ABI, storage slots, keccak, an EVM stack machine in Rust; Solidity contracts with Foundry |
-| [9. Solana Program Development](level_09_solana_programs/README.md) | 0801-0850 | accounts, PDAs, CPI, security checks, SPL tokens, Anchor + LiteSVM |
-| [10. Performance, Systems & Trading Engines](level_10_performance_trading/README.md) | 0901-0950 | benchmarks, memory layout, `unsafe`, lock-free queues, FIX, order books, matching engines |
+| [7. Blockchain Core & Cryptography](level_07_blockchain_core/README.md) | 0601-0650 | encodings, SHA-256, Merkle trees, Schnorr and threshold signatures, finite fields, hash-based signatures, mempool, consensus, write-ahead logs |
+| [8. EVM & Solidity](level_08_evm_solidity/README.md) | 0701-0750 | ABI, storage slots, keccak, typed transactions and EIP-7702, an EVM stack machine in Rust; Solidity contracts with Foundry (tokens, RWA, intents, proxies, DeFi) |
+| [9. Solana Program Development](level_09_solana_programs/README.md) | 0801-0850 | accounts, raw entrypoint input, v0 transactions, PDAs, CPI, security checks, SPL tokens and Token-2022, Anchor + LiteSVM |
+| [10. Performance, Systems & Trading Engines](level_10_performance_trading/README.md) | 0901-0950 | benchmarks, memory layout, `unsafe`, lock-free queues, FIX, order books, matching engines, perpetual funding and ADL |
+| [11. Interview Practice](level_11_interview_prep/README.md) | 1001-1050 | live coding, DSA at crypto firms, async rounds, take-homes, code review, Solana/EVM rounds, system design |
 
 ## How to practise
 
@@ -64,7 +66,7 @@ but use a different API (for example because LeetCode has no Rust template for t
 Requirements: Rust 1.99 or newer (edition 2024). Most levels use only the standard library. The exceptions
 (each level's README has the details):
 
-- Level 6 uses Tokio, Axum, Tower and Serde: the first `cargo test` downloads them.
+- Levels 6 and 11 use Tokio, Axum, Tower and Serde: the first `cargo test` downloads them.
 - Level 8, problems 0726-0750, are Solidity contracts tested with [Foundry](https://getfoundry.sh/introduction/installation)
   (`forge`); `forge-std` is included in `level_08_evm_solidity/solidity/lib/`.
 - Level 9 has 33 Anchor programs in `level_09_solana_programs/anchor/`, built with `cargo build-sbf` from the

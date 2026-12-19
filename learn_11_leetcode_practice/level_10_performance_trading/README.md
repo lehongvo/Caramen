@@ -2,13 +2,14 @@
 
 > Focus: benchmarks and latency percentiles, memory layout (`#[repr(C)]`, cache lines), arenas and
 > pools, `unsafe` and FFI, lock-free queues (`UnsafeCell`, atomics), `macro_rules!`, zero-copy
-> FIX and binary parsing, order books, matching, risk checks, journals and replay.
+> FIX and binary parsing, order books, matching, risk checks, perpetual futures (funding rate,
+> mark price, auto-deleveraging), journals and replay.
 
 Low-latency and exchange teams ask for systems skills that go beyond safe application code. A
 trading-execution posting asks for "lock-free queues, memory layout, zero-copy message handling" ([Blockchain.com](https://standout.work/jobs/low-latency-back-end-engineer-trading-execution-at-blockchain-com)),
 and an on-chain exchange role is about building an "on-chain order book and matching engine in Rust" ([Startale](https://startale.com/en/career/4922565008?gh_jid=4922565008)).
 All 50 problems are original and use data from that domain: nanosecond timings, FIX and binary
-market-data messages, order flow, fills and price ticks. Each problem's **Real-world context**
+market-data messages, order flow, fills, price ticks and perpetual positions. Each problem's **Real-world context**
 section names the job requirement it trains.
 
 ## Prerequisites
@@ -49,6 +50,10 @@ section names the job requirement it trains.
 - Declarative macros with repetition and item generation:
   [Book 20.5](https://doc.rust-lang.org/book/ch20-05-macros.html),
   [Reference: macros by example](https://doc.rust-lang.org/reference/macros-by-example.html).
+- Perpetual futures: funding rate from the premium index, a mark price that survives a thin book,
+  and the auto-deleveraging queue once the insurance fund is spent:
+  [`i128`](https://doc.rust-lang.org/std/primitive.i128.html),
+  [`i128::div_euclid`](https://doc.rust-lang.org/std/primitive.i128.html#method.div_euclid).
 - Zero-copy FIX and binary frame parsing, then order books and matching engines:
   [`str::split_once`](https://doc.rust-lang.org/std/primitive.str.html#method.split_once),
   [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455),
@@ -60,8 +65,8 @@ section names the job requirement it trains.
 | -------- | ----- |
 | 0901-0904 | Measuring: benchmark harness, latency histogram, tail percentiles, allocation-free hot paths |
 | 0905-0912 | Memory layout and allocators: SoA vs AoS, `repr(C)` padding, false sharing, bump arena, allocator, object pool, inline string, const generics |
-| 0913-0922 | `unsafe`, FFI and queues: raw pointers, `split_at_mut`, `MaybeUninit`, a tiny `Vec`, `extern "C"`, ring buffer, lock-free SPSC queue, seqlock |
-| 0923-0927 | Declarative macros: basics, repetition, newtype generator, instruction dispatch, `require!` |
+| 0913-0922 | `unsafe`, FFI and queues: raw pointers, `split_at_mut`, `MaybeUninit`, a tiny `Vec`, `extern "C"`, ring buffer, lock-free SPSC queue, seqlock; then the perpetual funding rate |
+| 0923-0927 | Declarative macros and perpetual risk: macro basics, mark price, auto-deleveraging queue, instruction dispatch, `require!` |
 | 0928-0936 | Zero-copy parsing and market data: message views, FIX, binary frames, sequence gaps, WebSocket header, L2 deltas, price ticks |
 | 0937-0942 | Order book and matching: price levels, price-time priority, limit and market orders, O(1) cancel, IOC / FOK / post-only |
 | 0943-0950 | Exchange core: self-trade prevention, risk checks, margin, depth snapshots, replay, market maker quotes, throughput benchmark, capstone |
@@ -108,10 +113,10 @@ cargo test --release practice::p0949   # the benchmark-style problem, with optim
 | 0919 | [A Ring Buffer on `UnsafeCell`](exercises/p0919_unsafe_cell_ring_buffer.md) | Medium | `UnsafeCell`, `MaybeUninit`, interior mutability, ring buffer, invariants, `Drop` for raw storage | Original |
 | 0920 | [A Lock-Free SPSC Queue](exercises/p0920_lock_free_spsc_queue.md) | Hard | atomics, `Ordering::{Acquire, Release, Relaxed}`, single-producer single-consumer, `unsafe impl Sync`, `UnsafeCell`, `MaybeUninit` | Original |
 | 0921 | [A Seqlock for Fast Readers](exercises/p0921_seqlock.md) | Hard | seqlock, `AtomicU64`, `fence`, `Ordering::{Acquire, Release, Relaxed}`, single writer, const generics | Original |
-| 0922 | [Design Circular Queue](exercises/p0922_design_circular_queue.md) | Medium | ring buffer, head index plus length, modular arithmetic, fixed capacity, class design | [LC 622](https://leetcode.com/problems/design-circular-queue/) |
+| 0922 | [Perpetual Funding Rate](exercises/p0922_perp_funding_rate.md) | Medium | perpetual futures, funding rate, premium index, fixed-point `i64`/`i128`, `clamp`, rounding direction, checked arithmetic | Original |
 | 0923 | [First `macro_rules!` Macros](exercises/p0923_macro_rules_basics.md) | Easy | `macro_rules!`, fragment specifiers `expr` and `ident`, `stringify!`, hygiene, several arms | Original |
-| 0924 | [Macro Repetition](exercises/p0924_macro_repetition.md) | Medium | `$(...),*` repetition, trailing separators `$(,)?`, several arms, internal `@` rules, identifiers as path segments | Original |
-| 0925 | [A Macro That Generates Amount Newtypes](exercises/p0925_macro_newtype_generator.md) | Hard | `macro_rules!`, nested repetition, `ty`/`ident`/`literal`/`meta` fragments, item-generating macros, newtype pattern, `Display`, `FromStr` | Original |
+| 0924 | [Mark Price from the Index](exercises/p0924_mark_price_from_index.md) | Medium | perpetual futures, mark price, median, moving average of the basis, stale feeds, fixed-point `i128`, `div_euclid` | Original |
+| 0925 | [Auto-Deleveraging Queue](exercises/p0925_auto_deleveraging_queue.md) | Hard | perpetual futures, auto-deleveraging (ADL), insurance fund waterfall, exact fraction comparison, `u128`, checked arithmetic, `sort_by` | Original |
 | 0926 | [An Anchor-Style Instruction Dispatch Macro](exercises/p0926_macro_instruction_dispatch.md) | Medium | `macro_rules!`, repetition `$(...),+`, fragment specifiers, `stringify!`, discriminators, slice patterns | Original |
 | 0927 | [The `require!` Macro](exercises/p0927_macro_require.md) | Medium | `macro_rules!`, early `return` from a macro, `Into`, evaluating macro arguments once, `Result` | Original |
 | 0928 | [A Zero-Copy Order Message View](exercises/p0928_zero_copy_message_view.md) | Medium | zero-copy parsing, lifetimes, `from_le_bytes`, fixed layouts, unaligned fields, `as_chunks` | Original |

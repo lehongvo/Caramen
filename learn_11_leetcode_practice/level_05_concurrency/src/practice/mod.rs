@@ -39,7 +39,7 @@ pub mod p0435_thread_event_bus;
 pub mod p0436_parallel_signature_checks;
 pub mod p0437_sealevel_style_scheduler;
 pub mod p0438_read_write_set_conflicts;
-pub mod p0439_parallel_log_word_count;
+pub mod p0439_optimistic_parallel_execution;
 pub mod p0440_parallel_leaf_hashing;
 pub mod p0441_rolling_metrics_aggregator;
 pub mod p0442_anomaly_stream_processor;

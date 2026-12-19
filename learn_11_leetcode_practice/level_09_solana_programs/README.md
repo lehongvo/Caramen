@@ -40,7 +40,8 @@ section names the job requirement it trains.
   [borsh.io](https://borsh.io/),
   [`slice::split_first_chunk`](https://doc.rust-lang.org/std/primitive.slice.html#method.split_first_chunk),
   [`u64::from_le_bytes`](https://doc.rust-lang.org/std/primitive.u64.html#method.from_le_bytes).
-- Transaction wire formats: compact-u16 lengths, message headers, account keys, instructions and address lookup tables
+- Transaction wire formats: compact-u16 lengths, message headers, account keys, instructions, v0 messages with
+  address lookup tables and the 1232-byte packet limit
   (the [versioned transactions](https://docs.anza.xyz/proposals/versioned-transactions) design shows the layout).
 - Anchor account validation, the checks that audits look for: signer, owner, writable, `has_one`, type cosplay,
   re-initialization, closing, duplicate mutable accounts, `remaining_accounts`:
@@ -53,7 +54,8 @@ section names the job requirement it trains.
   [Anchor PDAs](https://www.anchor-lang.com/docs/basics/pda),
   [`Pubkey::find_program_address`](https://docs.rs/solana-pubkey/latest/solana_pubkey/struct.Pubkey.html),
   [`CpiContext`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/context/struct.CpiContext.html).
-- SPL Token, associated token accounts and the Token-2022 transfer-fee extension:
+- SPL Token, associated token accounts and Token-2022 extensions: the TLV account layout, transfer fees and
+  default-frozen accounts for a KYC-gated (permissioned) mint:
   [`anchor_spl::token`](https://docs.rs/anchor-spl/0.31.1/anchor_spl/token/index.html),
   [`anchor_spl::token_2022`](https://docs.rs/anchor-spl/0.31.1/anchor_spl/token_2022/index.html),
   [`transfer_fee`](https://docs.rs/spl-token-2022/latest/spl_token_2022/extension/transfer_fee/index.html).
@@ -71,12 +73,12 @@ section names the job requirement it trains.
 
 | Problems | Theme |
 | -------- | ----- |
-| 0801-0804 | Plain Rust: the account model, checked lamport transfers, Borsh encoding of primitives and composite types |
-| 0805-0810 | Plain Rust: instruction dispatch, Anchor discriminators, compact-u16, parsing transaction messages, resolving accounts, rebuilding a CPI call tree from logs |
+| 0801-0804 | Plain Rust: the account model, checked lamport transfers, Borsh encoding, Token-2022 extensions read from raw account bytes |
+| 0805-0810 | Plain Rust: instruction dispatch, Anchor discriminators, compact-u16, parsing transaction messages, resolving accounts, v0 messages with address lookup tables |
 | 0811-0822 | Anchor: the security checks (owner, signer, writable, `has_one`, type cosplay, re-initialization, closing, duplicate accounts, `remaining_accounts`, sysvars, checked math) and a full counter program |
 | 0823-0830 | PDAs and CPI: bump search, canonical bumps and seed collisions (plain Rust 0823-0825), then Anchor vaults, arbitrary CPI, `invoke_signed`, stale data after CPI, re-entrancy |
 | 0831-0837 | SPL Token: mint, delegates, burn and freeze, Token-2022 transfer fees (Anchor 0831-0833, 0835); associated token addresses, zero-copy account views and transfers decoded from a transaction (plain Rust 0834, 0836, 0837) |
-| 0838-0847 | Anchor DeFi programs: escrow, staking rewards, vesting, constant-product swap, LP tokens, slippage guards, lending and liquidation, two-step authority, session keys, subscriptions |
+| 0838-0847 | Anchor DeFi programs: escrow, staking rewards, vesting, constant-product swap, a KYC-gated Token-2022 mint, slippage guards, lending and liquidation, two-step authority, session keys, subscriptions |
 | 0848-0850 | Compute budget estimation (plain Rust), then the capstones: audit a program with six planted vulnerabilities and build an on-chain order book |
 
 ## How to work on a problem
@@ -129,13 +131,13 @@ cargo test -p p0811_owner_check                                          # run i
 | 0801 | [Account Fields and Rent](exercises/p0801_account_fields_and_rent.md) | Easy | Solana account model, lamports, rent-exempt minimum, `enum`, `saturating_sub`, `match` | Original |
 | 0802 | [Checked Lamport Transfer](exercises/p0802_checked_lamport_transfer.md) | Medium | `checked_sub`, `checked_add`, `Result`, atomic updates, rent-state transitions, Solana lamports | Original |
 | 0803 | [Borsh Primitives](exercises/p0803_borsh_primitives.md) | Medium | Borsh, little-endian integers, traits, const generics, slice cursor (`&mut &[u8]`), UTF-8, hostile input | Original |
-| 0804 | [Borsh Struct, Vec, Option and Enum](exercises/p0804_borsh_struct_vec_option_enum.md) | Medium | Borsh, generics with trait bounds, const generics, enums with data, `Vec::with_capacity`, hostile input | Original |
+| 0804 | [Token-2022 Extension TLV](exercises/p0804_token2022_extension_tlv.md) | Medium | zero-copy parsing, TLV encoding, memory layout, lifetimes, iterators, untrusted lengths, Token-2022 extensions | Original |
 | 0805 | [Instruction Dispatch](exercises/p0805_instruction_dispatch.md) | Medium | instruction data, tag byte, `split_first`, `match`, `map_err`, error priority, atomic state updates | Original |
 | 0806 | [Anchor Discriminators](exercises/p0806_anchor_discriminator.md) | Easy | SHA-256 prefixes, `[u8; 8]`, `split_first_chunk`, instruction routing, type cosplay | Original |
 | 0807 | [Compact-u16 Length Prefixes](exercises/p0807_compact_u16_shortvec.md) | Medium | variable-length integers, bit manipulation, length-prefixed framing, `chunks`, error priority | Original |
 | 0808 | [Parse a Legacy Transaction Message](exercises/p0808_transaction_message_parse.md) | Medium | binary parsing, cursor pattern, `split_first_chunk`, `as_chunks`, `From` for errors, wire formats | Original |
 | 0809 | [Resolve Instruction Accounts](exercises/p0809_resolve_instruction_accounts.md) | Medium | account model, signer and writable privileges, index validation, `Result` collection, `Iterator::any` | Original |
-| 0810 | [Rebuild the CPI Call Tree from Program Logs](exercises/p0810_program_logs_call_tree.md) | Hard | stack-based parsing, trees, slice patterns on `split(' ')`, `Vec::pop_if`, recursion, log formats | Original |
+| 0810 | [v0 Messages and Address Lookup Tables](exercises/p0810_v0_message_lookup_tables.md) | Medium | binary parsing, versioned wire formats, address lookup tables, account ordering, packet-size limits, `HashMap`, `HashSet` | Original |
 | 0811 | [Owner Check on a Price Feed](exercises/p0811_owner_check.md) | Medium | Anchor, account owner check, `UncheckedAccount`, `AccountDeserialize`, custom errors, LiteSVM | Original |
 | 0812 | [Signer Check on a Treasury Withdrawal](exercises/p0812_signer_check.md) | Easy | Anchor, `Signer`, missing signer check, `has_one`, direct lamport transfer, rent-exempt minimum, LiteSVM | Original |
 | 0813 | [Writable Check on a Credit Transfer](exercises/p0813_writable_check.md) | Easy | Anchor, `#[account(mut)]`, writable accounts, `ConstraintMut`, checked arithmetic, LiteSVM | Original |
@@ -167,7 +169,7 @@ cargo test -p p0811_owner_check                                          # run i
 | 0839 | [Staking Rewards Per Share](exercises/p0839_staking_rewards_per_share.md) | Medium | Anchor, reward accumulator, fixed-point `u128` math, rounding, checked arithmetic, lamports of a program-owned account, LiteSVM | Original |
 | 0840 | [Vesting Claims](exercises/p0840_vesting_claims.md) | Medium | Anchor, token vesting, cliff + linear unlock, `Clock` sysvar, PDA vault, SPL token CPI, checked math, LiteSVM | Original |
 | 0841 | [Constant-Product Swap](exercises/p0841_constant_product_swap.md) | Medium | Anchor, AMM, x*y=k, swap fee in basis points, rounding direction, `u128` math, PDA signer, SPL token CPI, LiteSVM | Original |
-| 0842 | [LP Token Liquidity](exercises/p0842_lp_token_liquidity.md) | Hard | Anchor, AMM liquidity provision, LP token mint/burn, proportional deposits, `isqrt`, minimum liquidity lock, rounding, PDA mint authority, LiteSVM | Original |
+| 0842 | [KYC-Gated Token-2022 Mint](exercises/p0842_kyc_gated_token2022_mint.md) | Hard | Anchor, Token-2022, `DefaultAccountState` extension, freeze and thaw, PDA as freeze authority, `invoke_signed`, `seeds` and `has_one` constraints, LiteSVM | Original |
 | 0843 | [Slippage and Frontrun Guard](exercises/p0843_slippage_frontrun_guard.md) | Hard | Anchor, sandwich attack, slippage limit (`min_out`), expected-price check, basis-point tolerance, `u128` math, LiteSVM | Original |
 | 0844 | [Lending Health, Oracle Staleness and Liquidation](exercises/p0844_lending_health_and_liquidation.md) | Hard | Anchor, oracle freshness, health factor, liquidation, `has_one`, `u128` math, `Clock`, LiteSVM | Original |
 | 0845 | [Two-Step Authority Transfer](exercises/p0845_upgrade_authority_two_step.md) | Medium | Anchor, `has_one`, `Signer`, `Option` state, `Clock`, PDA singleton, custom errors, LiteSVM | Original |

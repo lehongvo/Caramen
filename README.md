@@ -4,7 +4,7 @@
 
 <!-- PRACTICE_PROGRESS:START -->
 
-_Last updated: 2026-12-19 01:34. Run `python3 -I learn_11_leetcode_practice/tools/progress.py` to refresh._
+_Last updated: 2026-12-20 00:39. Run `python3 -I learn_11_leetcode_practice/tools/progress.py` to refresh._
 
 | Level | Solved | Progress | Started | Next problem |
 | ----- | ------ | -------- | ------- | ------------ |
@@ -18,6 +18,7 @@ _Last updated: 2026-12-19 01:34. Run `python3 -I learn_11_leetcode_practice/tool
 | [8. EVM & Solidity](learn_11_leetcode_practice/level_08_evm_solidity/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [0701](learn_11_leetcode_practice/level_08_evm_solidity/exercises/p0701_keccak256_from_scratch.md) |
 | [9. Solana Program Development](learn_11_leetcode_practice/level_09_solana_programs/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [0801](learn_11_leetcode_practice/level_09_solana_programs/exercises/p0801_account_fields_and_rent.md) |
 | [10. Performance, Systems & Trading Engines](learn_11_leetcode_practice/level_10_performance_trading/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [0901](learn_11_leetcode_practice/level_10_performance_trading/exercises/p0901_benchmark_harness.md) |
-| **Total** | **69/550** | `█░░░░░░░░░  13%` | | |
+| [11. Interview Practice](learn_11_leetcode_practice/level_11_interview_prep/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [1001](learn_11_leetcode_practice/level_11_interview_prep/exercises/p1001_move_borrow_or_clone.md) |
+| **Total** | **69/600** | `█░░░░░░░░░  12%` | | |
 
 <!-- PRACTICE_PROGRESS:END -->

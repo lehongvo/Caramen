@@ -39,7 +39,7 @@ pub mod p0335_reconcile_two_ledgers;
 pub mod p0336_match_fills_to_orders;
 pub mod p0337_time_based_key_value_store;
 pub mod p0338_snapshot_array;
-pub mod p0339_simple_bank_system;
+pub mod p0339_stablecoin_reserve_ledger;
 pub mod p0340_accounts_merge;
 pub mod p0341_k_closest_points_to_origin;
 pub mod p0342_meeting_rooms_iii;

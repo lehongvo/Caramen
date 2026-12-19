@@ -8,8 +8,8 @@ Rust services that touch money and untrusted input must fail with an error and n
 Senior Rust Systems Engineer posting calls the no-panic rule "non-negotiable" ([Parry Labs](https://www.theladders.com/job/senior-rust-systems-engineer-parry-labs-llc-alexandria-va_86467073)),
 and data roles ask you to "Parse and transform Solana transaction and account data from Geyser gRPC feeds" ([Keel](https://jobs.solana.com/companies/keel-2-223619e8-bc7d-4566-961e-25fbf15295e3/jobs/60575554-defi-data-engineer)).
 That work is `Result`, checked arithmetic, iterators and the standard collections. The problems use
-decimal amounts, CSV payment rows, trades, order books, signatures, slots and candles; eleven of
-them (0337-0347) are LeetCode problems, linked in the table. Each problem's **Real-world context**
+decimal amounts, CSV payment rows, a stablecoin reserve ledger, trades, order books, signatures, slots
+and candles; ten of them (in 0337-0347) are LeetCode problems, linked in the table. Each problem's **Real-world context**
 section names the job requirement it trains.
 
 ## Prerequisites
@@ -62,7 +62,7 @@ section names the job requirement it trains.
 | 0313-0325 | Iterators and collections: adapters, `HashMap`/`entry`, `BTreeMap`, `HashSet`, `VecDeque`, `BinaryHeap`, `fold`/`scan`, `windows`, `flat_map`, multi-key sort, `partition_point` |
 | 0326-0331 | Custom iterators and closures: pagination, `Peekable`, batching, lazy input, `Fn`/`FnMut`/`FnOnce`, `sort_by_cached_key` |
 | 0332-0336 | Take-home style tasks: payment engine, CSV rows with line errors, ledger reconciliation, matching fills to orders |
-| 0337-0347 | LeetCode design and heap problems: time-based store, snapshot array, bank, accounts merge, top-k, meeting rooms, TTL, LRU and LFU caches, order backlog |
+| 0337-0347 | LeetCode design and heap problems: time-based store, snapshot array, a stablecoin reserve ledger (original), accounts merge, top-k, meeting rooms, TTL, LRU and LFU caches, order backlog |
 | 0348-0350 | Original designs: leaderboard, signature index by account, OHLCV candles |
 
 ## How to work on a problem
@@ -123,7 +123,7 @@ cargo test solutions::p0301     # run the tests against the reference solution
 | 0336 | [Match Fills to Orders](exercises/p0336_match_fills_to_orders.md) | Medium | `HashMap<&str, _>`, `HashSet`, `Ordering`, `get_mut`, order reconciliation, widening `u32` to `u64` | Original |
 | 0337 | [Time Based Key-Value Store](exercises/p0337_time_based_key_value_store.md) | Medium | `HashMap`, `entry().or_default()`, `Vec` of versions, `partition_point` (binary search), `Default` | [LC 981](https://leetcode.com/problems/time-based-key-value-store/) |
 | 0338 | [Snapshot Array](exercises/p0338_snapshot_array.md) | Medium | copy-on-write history, per-index `Vec` of versions, `partition_point`, `last_mut`, struct state | [LC 1146](https://leetcode.com/problems/snapshot-array/) |
-| 0339 | [Simple Bank System](exercises/p0339_simple_bank_system.md) | Medium | validated indexing, `usize::try_from`, `checked_add`, all-or-nothing updates, `let ... else` | [LC 2043](https://leetcode.com/problems/simple-bank-system/) |
+| 0339 | [Stablecoin Reserve Ledger](exercises/p0339_stablecoin_reserve_ledger.md) | Medium | `Result` for every rejection, `BTreeMap`, `VecDeque` FIFO queue, `checked_add`, `impl Iterator` return, sorting with `Reverse`, report building | Original |
 | 0340 | [Accounts Merge](exercises/p0340_accounts_merge.md) | Medium | union-find (disjoint sets), `HashMap` entry API, `BTreeSet` for sorted unique values, grouping by root | [LC 721](https://leetcode.com/problems/accounts-merge/) |
 | 0341 | [K Closest Points to Origin](exercises/p0341_k_closest_points_to_origin.md) | Medium | `BinaryHeap` as a bounded max-heap, top-k selection, squared distance, widening to `i64` | [LC 973](https://leetcode.com/problems/k-closest-points-to-origin/) |
 | 0342 | [Meeting Rooms III](exercises/p0342_meeting_rooms_iii.md) | Hard | two `BinaryHeap`s, `Reverse` for min-heaps, event simulation, sorting by start time, widening to `i64` | [LC 2402](https://leetcode.com/problems/meeting-rooms-iii/) |

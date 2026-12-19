@@ -1,8 +1,9 @@
 # Level 8: EVM & Solidity (problems 0701-0750)
 
 > Focus: Part A (Rust) rebuilds the EVM's mechanics: Keccak-256, ABI and RLP encoding, 256-bit
-> integers, storage layout, addresses and signatures, gas and call contexts. Part B (Solidity, tested
-> with Foundry) writes real contracts: tokens, access control, proxies, DeFi math, fuzz tests, audits.
+> integers, typed transactions and EIP-7702, block access lists, storage layout, addresses and signatures,
+> gas and call contexts. Part B (Solidity, tested with Foundry) writes real contracts: tokens, permissioned
+> (ERC-3643) tokens, cross-chain intents, EIP-7702 delegation, proxies, DeFi math, fuzz tests, audits.
 
 EVM work has two halves: knowing how the machine encodes, stores and prices things, and writing
 contracts that survive an attacker. A core-protocol listing at Ritual centres on "EVM internals, Geth/Reth, precompiles, consensus" ([Ritual](https://weworkremotely.com/listings/ritual-core-protocol-engineer)),
@@ -10,8 +11,8 @@ and Upwork's guide to hiring smart-contract developers tells clients to check "s
 Interview banks such as [RareSkills' Solidity questions](https://rareskills.io/post/solidity-interview-questions)
 run from Easy to Advanced over storage layout, ABI, proxies and reentrancy. Problems 0701-0725 are
 Rust, 0726-0750 are Solidity. All 50 problems are original and use data and formats from real systems:
-Keccak test vectors, ABI and RLP encodings, EIP-1967 and ERC-7201 storage slots, ERC-20/721/1155/4626
-interfaces, and the designs behind staking pools, constant-product AMMs and lending markets. Each
+Keccak test vectors, ABI and RLP encodings, EIP-7702 transactions, EIP-1967 and ERC-7201 storage slots,
+ERC-20/721/4626 and ERC-3643 interfaces, ERC-7683 cross-chain orders, and the designs behind staking pools, constant-product AMMs and lending markets. Each
 problem's **Real-world context** section names the job requirement it trains.
 
 ## Prerequisites
@@ -34,11 +35,16 @@ problem's **Real-world context** section names the job requirement it trains.
   [Solidity ABI specification](https://docs.soliditylang.org/en/latest/abi-spec.html),
   [NIST FIPS 202](https://csrc.nist.gov/pubs/fips/202/final),
   [ethereum.org: RLP](https://ethereum.org/developers/docs/data-structures-and-encoding/rlp/).
-- 256-bit integers built from `u64` limbs, with checked and wrapping arithmetic and two's complement:
+- 256-bit integers built from `u64` limbs, with checked and wrapping arithmetic:
   [`overflowing_add`](https://doc.rust-lang.org/std/primitive.u64.html#method.overflowing_add),
   [`checked_mul`](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul),
   [Book: integer overflow](https://doc.rust-lang.org/book/ch03-02-data-types.html#integer-overflow).
-- Storage layout, slot formulas and proxy slots, in Rust (0709-0715) and in Solidity proxies (0741-0743):
+- Typed transactions (EIP-2718), EIP-7702 authorizations and delegated EOAs, and block-level access
+  lists that let a client run transactions in parallel:
+  [EIP-2718](https://eips.ethereum.org/EIPS/eip-2718),
+  [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702),
+  [EIP-7928](https://eips.ethereum.org/EIPS/eip-7928).
+- Storage layout, slot formulas and proxy slots, in Rust (0709-0715) and in Solidity proxies (0741, 0743):
   [layout in storage](https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html),
   [EIP-1967](https://eips.ethereum.org/EIPS/eip-1967),
   [ERC-7201](https://eips.ethereum.org/EIPS/eip-7201).
@@ -52,10 +58,11 @@ problem's **Real-world context** section names the job requirement it trains.
   [ethereum.org: gas](https://ethereum.org/developers/docs/gas/),
   [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929).
 - Solidity contracts and token standards: visibility, modifiers, custom errors, events, `receive` and
-  `fallback`, ERC-20, ERC-721, ERC-1155, ERC-4626:
+  `fallback`, ERC-20, ERC-721, ERC-4626, and the permissioned ERC-3643 standard for real-world assets:
   [Solidity: contracts](https://docs.soliditylang.org/en/latest/contracts.html),
   [ERC-20](https://eips.ethereum.org/EIPS/eip-20),
-  [ERC-4626](https://eips.ethereum.org/EIPS/eip-4626).
+  [ERC-4626](https://eips.ethereum.org/EIPS/eip-4626),
+  [ERC-3643](https://eips.ethereum.org/EIPS/eip-3643).
 - Contract security and DeFi math: reentrancy, `tx.origin`, signature replay, vault inflation, AMM
   swaps, TWAP oracles, flash loans, lending and liquidation:
   [Solidity: security considerations](https://docs.soliditylang.org/en/latest/security-considerations.html),
@@ -70,12 +77,12 @@ problem's **Real-world context** section names the job requirement it trains.
 
 | Problems | Theme |
 | -------- | ----- |
-| 0701-0708 | Hashing and encoding in Rust: Keccak-256, selectors, ABI encode and decode, `encodePacked` collisions, `U256`, `int256` |
-| 0709-0715 | Storage and proxies in Rust: slot packing, mapping and array slots, string storage, EIP-1967, ERC-7201, collision and selector-clash detectors |
+| 0701-0708 | Hashing and encoding in Rust: Keccak-256, selectors, ABI encode and decode, `encodePacked` collisions, `U256`, block access list conflicts |
+| 0709-0715 | Storage, transactions and proxies in Rust: slot packing, mapping and array slots, typed transactions with EIP-7702 authorizations, EIP-1967, ERC-7201, collision and selector-clash detectors |
 | 0716-0720 | Serialization, addresses and signatures in Rust: RLP, CREATE and CREATE2, EIP-55, EIP-712, low-s malleability |
 | 0721-0725 | Execution simulators in Rust: stack machine, memory and storage gas, call contexts, reentrancy |
-| 0726-0734 | Solidity basics and tokens: modifiers and errors, events, `receive`/`fallback`, ERC-20, permit, ERC-721, ERC-1155, ERC-4626, roles |
-| 0735-0743 | Security and upgradeability: reentrancy and `tx.origin` fixes, commit-reveal, signed mints, Merkle airdrop, gas tuning, UUPS, transparent and minimal proxies |
+| 0726-0734 | Solidity basics and tokens: modifiers and errors, events, `receive`/`fallback`, ERC-20, permit, ERC-721, a permissioned ERC-3643 token, ERC-4626, roles |
+| 0735-0743 | Security, intents and upgradeability: reentrancy and `tx.origin` fixes, ERC-7683 intent settlement, signed mints, Merkle airdrop, gas tuning, UUPS, an EIP-7702 batch executor, minimal proxies |
 | 0744-0750 | DeFi, tests and audit: staking rewards, AMM, TWAP, flash loan, lending, fuzz and invariant suite, audit capstone |
 
 ## How to work on a problem
@@ -122,10 +129,10 @@ fails against your version and the honest-user test still passes.
 | 0705 | [ABI-Decode with Validation](exercises/p0705_abi_decode_with_validation.md) | Hard | `Result`, custom error enum, `?`, `slice::get`, `checked_mul`, untrusted input, recursion | Original |
 | 0706 | [Why `abi.encodePacked` Can Collide](exercises/p0706_encode_packed_collisions.md) | Medium | packed encoding, hash collisions, `windows`, slice patterns, `char` boundaries, `keccak256` | Original |
 | 0707 | [U256 with Checked and Wrapping Arithmetic](exercises/p0707_u256_checked_arithmetic.md) | Hard | multi-limb integers, carry and borrow, `u128` intermediates, `overflowing_*`, `Option`, `TryFrom` | Original |
-| 0708 | [`int256` and Two's Complement](exercises/p0708_int256_twos_complement.md) | Medium | two's complement, sign extension, big-endian words, byte arrays, `Option`, `bool::then_some` | Original |
+| 0708 | [Block Access List Conflicts](exercises/p0708_block_access_list_conflicts.md) | Hard | EIP-7928 block-level access lists, read/write conflict detection, dependency layering, `BTreeMap` and `BTreeSet`, checking a parallel schedule against sequential execution | Original |
 | 0709 | [Storage Packing Layout](exercises/p0709_storage_packing_layout.md) | Medium | `enum` with data, recursion, `match`, slot arithmetic, `div_ceil`, EVM storage layout | Original |
 | 0710 | [Mapping and Array Slots](exercises/p0710_mapping_and_array_slots.md) | Medium | `keccak256`, byte padding, `enum` with borrowed data, 256-bit slot arithmetic, slices | Original |
-| 0711 | [String Storage Encoding](exercises/p0711_string_storage_encoding.md) | Medium | byte slices, `BTreeMap`, 256-bit words, `u128` arithmetic, bounded decoding, `Result` | Original |
+| 0711 | [Typed Transaction Envelope and EIP-7702 Authorizations](exercises/p0711_typed_tx_envelope_eip7702.md) | Medium | EIP-2718 type byte routing, EIP-7702 authorization tuples, strict RLP field decoding, keccak signing hashes, error priority, enum with a borrowed payload | Original |
 | 0712 | [EIP-1967 Proxy Slots](exercises/p0712_eip1967_proxy_slots.md) | Medium | `keccak256`, 256-bit subtraction with borrow, `enum`, `BTreeMap`, `Result`, `Option` | Original |
 | 0713 | [ERC-7201 Namespaced Slot](exercises/p0713_erc7201_namespaced_slot.md) | Medium | `keccak256`, 256-bit masking, `str` parsing (`split_once`), hex validation, error `enum` | Original |
 | 0714 | [Storage Collision Detector](exercises/p0714_storage_collision_detector.md) | Hard | text parsing, `Result`, interval overlap, `u128` arithmetic, stable sorting, `enum` | Original |
@@ -146,17 +153,17 @@ fails against your version and the honest-user test still passes.
 | 0729 | [ERC-20 Payment Token from Scratch](exercises/p0729_erc20_from_scratch.md) | Medium | ERC-20, `mapping` of `mapping`, allowance accounting, custom errors, events, Foundry fuzz and invariant tests | Original |
 | 0730 | [Gasless Approvals with EIP-2612 permit](exercises/p0730_erc20_permit_eip2612.md) | Hard | EIP-2612 `permit`, EIP-712 domain separator and digest, `ecrecover`, nonces, deadlines, signature malleability, Foundry `vm.sign` | Original |
 | 0731 | [ERC-721 Tickets with a Safe-Transfer Receiver Check](exercises/p0731_erc721_safe_transfer.md) | Hard | ERC-721, ERC-165, `safeTransferFrom`, `onERC721Received`, `try`/`catch`, `address.code.length`, authorization order | Original |
-| 0732 | [Game Items as an ERC-1155 Multi-Token](exercises/p0732_erc1155_multi_token.md) | Medium | ERC-1155, batch transfers, `setApprovalForAll`, receiver hooks, calldata arrays, events, Foundry `expectEmit` | Original |
+| 0732 | [Permissioned RWA Token (ERC-3643 Style)](exercises/p0732_permissioned_rwa_token.md) | Hard | ERC-3643 (T-REX) permissioned tokens, identity registry, compliance hooks, agent role, frozen wallets and partial freezes, forced transfer, invariant tests with a handler and ghost variables | Original |
 | 0733 | [ERC-4626 Vault with Virtual Shares against the First-Depositor Attack](exercises/p0733_erc4626_vault_inflation_defense.md) | Hard | ERC-4626 share maths, rounding direction, donation (inflation) attack, virtual shares and assets, Foundry fuzz tests | Original |
 | 0734 | [Two-Step Ownership and Role-Based Access for a Protocol Config](exercises/p0734_ownable2step_and_roles.md) | Medium | `modifier` with an argument, two-step ownership transfer, role-based access control, custom errors, events, Foundry `recordLogs` | Original |
 | 0735 | [Fix the Reentrancy Bank (Checks-Effects-Interactions and a Guard)](exercises/p0735_fix_reentrancy_bank.md) | Medium | reentrancy, checks-effects-interactions, `nonReentrant` modifier, low-level `call`, `try`/`catch`, Foundry exploit tests | Original |
 | 0736 | [Fix the `tx.origin` Wallet](exercises/p0736_fix_tx_origin_auth.md) | Easy | `tx.origin` vs `msg.sender`, phishing, access control, low-level `call`, Foundry `prank` with a custom origin | Original |
-| 0737 | [Rock-Paper-Scissors Without Cheating (Commit-Reveal)](exercises/p0737_commit_reveal_game.md) | Hard | commit-reveal, `keccak256` with `abi.encode`, state machine with an enum, timeouts with `block.timestamp`, pull payments, front-running and replay defences | Original |
+| 0737 | [Intent Settlement in the Style of ERC-7683](exercises/p0737_intent_settlement_erc7683.md) | Hard | intents and fillers, ERC-7683 gasless order, EIP-712 signed orders, escrow, order status state machine, exactly-once settlement, replay protection, checks-effects-interactions | Original |
 | 0738 | [Replay-Safe Signed Allowlist Mints](exercises/p0738_signature_allowlist_nonce_deadline.md) | Medium | `ecrecover`, EIP-191 digests, per-user nonces, deadlines, signature malleability, custom errors | Original |
 | 0739 | [Merkle Airdrop Claim Contract](exercises/p0739_merkle_airdrop_contract.md) | Medium | Merkle proofs, sorted-pair hashing, double-hashed leaves, claim-once bookkeeping, custom errors | Original |
 | 0740 | [Gas-Optimized Position Book](exercises/p0740_gas_optimized_storage.md) | Medium | storage packing, caching storage reads, `unchecked`, `storage` pointers, Foundry `record`/`accesses` | Original |
 | 0741 | [UUPS Upgradeable Vault with an Initializer](exercises/p0741_uups_proxy_with_initializer.md) | Hard | `delegatecall` proxies, EIP-1967 slots, UUPS, initializer vs constructor, `reinitializer`, `immutable` in proxies | Original |
-| 0742 | [Transparent Proxy with Admin Routing](exercises/p0742_transparent_proxy_admin.md) | Hard | transparent proxy, `delegatecall`, `msg.sender` routing, selector clashes, EIP-1967 admin and implementation slots, `fallback` | Original |
+| 0742 | [EIP-7702 Batch Executor for a Delegated EOA](exercises/p0742_eip7702_batch_executor.md) | Hard | EIP-7702 delegation, `address(this)` in delegated code, EIP-712 typed data with arrays, per-account nonces, ERC-7201 namespaced storage, effects before interactions, Foundry `signAndAttachDelegation` | Original |
 | 0743 | [EIP-1167 Minimal Proxy Clone Factory](exercises/p0743_minimal_proxy_clones.md) | Hard | EIP-1167 minimal proxy, `create` and `create2` in assembly, `abi.encodePacked`, predicting CREATE2 addresses, `delegatecall` | Original |
 | 0744 | [Staking Rewards with a Reward-per-Token Accumulator](exercises/p0744_staking_rewards_per_token.md) | Medium | DeFi staking, reward-per-token accumulator, fixed-point math (1e18), `modifier`, time-based emission, Foundry `warp` and fuzz tests | Original |
 | 0745 | [Constant-Product AMM Swap with Fee and Slippage Limit](exercises/p0745_constant_product_amm.md) | Medium | constant-product AMM (`x * y = k`), swap fee in basis points, rounding direction, slippage limit, sandwich attacks, checks-effects-interactions, Foundry fuzz test | Original |

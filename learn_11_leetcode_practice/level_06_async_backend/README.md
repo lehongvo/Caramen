@@ -2,7 +2,8 @@
 
 > Focus: `Future`, `Poll` and `Waker` by hand, Tokio tasks and channels, `select!`, timeouts,
 > cancellation and graceful shutdown, retries, circuit breakers, rate limiters, caches, HTTP and
-> JSON parsing, Axum routers, middleware and shared state, repositories, pools, job queues, indexers.
+> JSON parsing, JSON-RPC batches, x402 (HTTP 402) payments, Axum routers, middleware and shared
+> state, repositories, pools, job queues, indexers.
 
 Backend and infrastructure jobs run on async Rust. One backend role names its stack as "Tokio, Axum, Tonic, Hyper, Bytes, Serde, Tracing" ([Tubi](https://job-boards.greenhouse.io/tubitv/jobs/7476853)),
 and a stablecoin backend role describes a "real-time settlement engine reconciling on-chain and off-chain" ([The Crypto Recruiters](https://arc.dev/remote-jobs/j/the-crypto-recruiters-senior-backend-engineer-rust-stablecoin-platform-mwyx6bpvrx)).
@@ -58,12 +59,14 @@ names the job requirement it trains.
   [`tokio::time`](https://docs.rs/tokio/latest/tokio/time/index.html),
   [`OnceCell`](https://docs.rs/tokio/latest/tokio/sync/struct.OnceCell.html),
   [Tokio: testing](https://tokio.rs/tokio/topics/testing).
-- HTTP and JSON, then Axum: parse a request head and JSON by hand, then use `Router`, extractors,
-  `State`, middleware and `IntoResponse`:
+- HTTP and JSON, then Axum: parse a request head and JSON by hand, dispatch JSON-RPC 2.0 batches,
+  then use `Router`, extractors, `State`, middleware and `IntoResponse`, up to an x402 payment gate:
   [`axum::Router`](https://docs.rs/axum/latest/axum/routing/struct.Router.html),
   [`axum::extract`](https://docs.rs/axum/latest/axum/extract/index.html),
   [`middleware::from_fn`](https://docs.rs/axum/latest/axum/middleware/fn.from_fn.html),
-  [`serde_json::Value`](https://docs.rs/serde_json/latest/serde_json/enum.Value.html).
+  [`serde_json::Value`](https://docs.rs/serde_json/latest/serde_json/enum.Value.html),
+  [JSON-RPC 2.0](https://www.jsonrpc.org/specification),
+  [x402](https://github.com/coinbase/x402).
 - Stores, pools and queues: transactions that roll back on `Drop`, optimistic concurrency, an async
   connection pool, a job queue with a dead-letter queue:
   [`Drop`](https://doc.rust-lang.org/std/ops/trait.Drop.html),
@@ -81,7 +84,7 @@ names the job requirement it trains.
 | 0511-0517 | `select!`, timeouts, graceful shutdown, `JoinSet`, backpressure, `Mutex` across `.await`, `spawn_blocking` |
 | 0518-0522 | Resilience: retry with backoff and jitter, retryable errors, circuit breaker, reconnect with heartbeat, idempotency keys |
 | 0523-0529 | Rate limiters, TTL cache, singleflight, log batcher |
-| 0530-0538 | HTTP and JSON parsing, a cache-aside service, Axum routers, middleware, shared state, pagination and errors |
+| 0530-0538 | HTTP and JSON parsing, an x402 payment gate (HTTP 402), a JSON-RPC batch dispatcher, Axum routers, middleware, shared state, pagination and errors |
 | 0539-0550 | Repositories, connection pool, job queue, pub/sub, event sourcing, metrics, RPC failover, indexers, settlement engine |
 
 ## How to work on a problem
@@ -136,10 +139,10 @@ Most of the Tokio tests use `#[tokio::test(start_paused = true)]`: time is virtu
 | 0528 | [Singleflight, One Fetch for Many Waiters](exercises/p0528_singleflight_coalescing.md) | Hard | request coalescing, cache stampede, `tokio::sync::OnceCell`, `Arc`, cancellation safety, std `Mutex` vs `.await` | Original |
 | 0529 | [A Log Batcher That Flushes on Size or Time](exercises/p0529_log_batcher_size_or_time.md) | Medium | `tokio::select!`, `mpsc::Receiver`, `sleep_until`, batching, `std::mem::take`, paused test clock | Original |
 | 0530 | [Parse an HTTP Request Head](exercises/p0530_http_request_parse.md) | Medium | wire framing, `&[u8]`, `str::split_once`, slice patterns with `let ... else`, `eq_ignore_ascii_case`, strict parsing | Original |
-| 0531 | [A Link Redirect Service with Cache and Database Fallback](exercises/p0531_cache_aside_redirect_service.md) | Hard | `axum` `Router`, `State`, `Path`, cache-aside, `tokio::time::timeout`, `tokio::join!`, traits with async methods, in-memory fakes | Original |
+| 0531 | [HTTP 402 Payment Gate](exercises/p0531_http_402_payment_gate.md) | Hard | Axum `middleware::from_fn_with_state`, `route_layer`, HTTP 402, x402 headers, `serde` camelCase, nonce replay protection, idempotency keys, `Mutex` never held across `.await` | Original |
 | 0532 | [A JSON Tokenizer](exercises/p0532_json_tokenizer.md) | Medium | lexer, `char_indices`, `Peekable`, byte offsets, escape sequences, UTF-16 surrogate pairs, number grammar | Original |
 | 0533 | [Parse JSON into a Value Tree](exercises/p0533_json_value_parser.md) | Hard | recursive descent, `enum` trees, `BTreeMap`, `Peekable`, recursion depth limit, integer vs float numbers | Original |
-| 0534 | [Read a Value from an RPC Response by Path](exercises/p0534_json_path_get.md) | Medium | `serde_json::Value`, borrowed lookups, parsing a tiny path syntax, error enums, `let ... else` | Original |
+| 0534 | [JSON-RPC 2.0 Batch Dispatcher](exercises/p0534_json_rpc_batch_dispatcher.md) | Medium | JSON-RPC 2.0, `serde_json::Value`, absent vs `null`, batch and notification rules, error codes, `tokio::spawn`, `JoinHandle`, panic isolation | Original |
 | 0535 | [Account Routes with Path Parameters](exercises/p0535_router_with_path_params.md) | Medium | Axum `Router`, `Path` extractor, typed path parameters, route precedence, fallback, `IntoResponse` | Original |
 | 0536 | [Auth and Logging Middleware](exercises/p0536_middleware_chain.md) | Medium | Axum `middleware::from_fn`, `from_fn_with_state`, layer order, `route_layer`, request extensions, bearer tokens | Original |
 | 0537 | [Shared Ledger State in Axum Handlers](exercises/p0537_handlers_with_shared_state.md) | Medium | Axum `State`, `Arc<AppState>`, `Send` + `Sync`, `std::sync::Mutex`, `AtomicU64`, not holding a guard across `.await`, `Json` bodies | Original |

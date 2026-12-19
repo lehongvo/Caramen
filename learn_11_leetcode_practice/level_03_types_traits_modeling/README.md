@@ -1,7 +1,8 @@
 # Level 3: Types, Traits & Domain Modeling (problems 0201-0250)
 
 > Focus: newtypes, enums, state machines, typestate and builders, `Display`, `FromStr`, `From`/`TryFrom`,
-> `Ord`/`Hash`, traits, generics, `dyn Trait`, associated types, operators, `PhantomData`, error enums.
+> `Ord`/`Hash`, traits, generics, `dyn Trait`, associated types, operators, `PhantomData`, error enums,
+> and 2027 domains as types: cross-chain intents, permissioned (RWA) transfers, stablecoin issuer roles.
 
 Types are how Rust code says what a program may and may not do. Job descriptions put it in the
 same terms: a core-protocol role asks you to "make invalid states unrepresentable" ([Matter Labs](https://jobs.ashbyhq.com/matter-labs/23235c26-230f-42fe-a538-1a82dc18ca92)),
@@ -9,7 +10,8 @@ and an exchange role is about an "on-chain order book and matching engine in Rus
 a domain made of order sides, order states, price orderings and risk rules. Interview guides also
 list `impl Trait` against `dyn Trait` and `Result` with `?` ([techinterview.org](https://www.techinterview.org/post/3233474457/rust-interview-questions-2025-ownership-borrowing-lifetimes-traits-async-await-error-handling-smart-pointers-concurrency/)).
 All 50 problems are original and use data from real systems: lamports and token amounts, pubkeys,
-order books, instructions and account tags, fee schedules and risk rules. Each problem's
+order books, instructions and account tags, fee schedules and risk rules, cross-chain intents,
+permissioned tokens and stablecoin issuance. Each problem's
 **Real-world context** section names the job requirement it trains.
 
 ## Prerequisites
@@ -46,10 +48,13 @@ order books, instructions and account tags, fee schedules and risk rules. Each p
   [Book 20.2](https://doc.rust-lang.org/book/ch20-02-advanced-traits.html),
   [`std::ops`](https://doc.rust-lang.org/std/ops/index.html),
   [`PhantomData`](https://doc.rust-lang.org/std/marker/struct.PhantomData.html).
-- Error enums and the conversion traits that make `?` work, `Deref`, `AsRef`, `IntoIterator`:
+- Error enums and the conversion traits that make `?` work, and `IntoIterator`:
   [`std::error::Error`](https://doc.rust-lang.org/std/error/trait.Error.html),
-  [`Deref`](https://doc.rust-lang.org/std/ops/trait.Deref.html),
   [`IntoIterator`](https://doc.rust-lang.org/std/iter/trait.IntoIterator.html).
+- Protocol rules as types: an ERC-7683 cross-chain order, ERC-3643 transfer compliance, stablecoin
+  minter allowances, pause and blocklist:
+  [ERC-7683](https://eips.ethereum.org/EIPS/eip-7683),
+  [ERC-3643](https://eips.ethereum.org/EIPS/eip-3643).
 
 ## Roadmap
 
@@ -59,7 +64,7 @@ order books, instructions and account tags, fee schedules and risk rules. Each p
 | 0205-0210 | Enums and state: order side and status, order state machine, typestate and plain builders, instruction enum |
 | 0211-0216 | Standard traits: `Option` combinators, `Display`, `FromStr`, `From`/`TryFrom`, `Ord` for price levels and integer ticks |
 | 0217-0226 | Traits and generics: fee policies, default methods, `Page<T>`, trait objects, `impl Trait`, associated types and consts, operators, `PhantomData` |
-| 0227-0233 | Errors and std traits: error enums, iterators, `IntoIterator`, `Deref`, `AsRef`, `Default`, consistent `Eq` and `Hash` |
+| 0227-0233 | Errors, iterators and protocol types: error enums, ledger iterators, `IntoIterator`, cross-chain intents (ERC-7683), permissioned transfers (ERC-3643), `Default`, stablecoin issuer roles |
 | 0234-0241 | Patterns and domain types: match guards, destructuring, `let ... else`, versioned state, account tags, bit flags, expiring values, unit conversion |
 | 0242-0250 | Design patterns and capstones: repository and clock injection, strategy, visitor, escrow, vesting, two-step authority, composable risk rules, error-to-status mapping |
 
@@ -112,10 +117,10 @@ cargo test solutions::p0201     # run the tests against the reference solution
 | 0227 | [A Domain Error Enum](exercises/p0227_domain_error_enum.md) | Medium | error enums, `Display`, `std::error::Error`, `source()`, `From` and `?`, `Box<dyn Error>`, `downcast_ref` | Original |
 | 0228 | [A Ledger Cursor Iterator](exercises/p0228_ledger_iterator.md) | Medium | `impl Iterator`, `size_hint`, `ExactSizeIterator`, `DoubleEndedIterator`, slice cursors, `partition_point`, iterator adapters | Original |
 | 0229 | [`IntoIterator` for a Book Side](exercises/p0229_into_iterator_for_book_side.md) | Medium | `IntoIterator for &T`, associated types, `Box<dyn Iterator>`, `BTreeMap` iteration and `rev`, `flatten`, price-time priority | Original |
-| 0230 | [A Signer List That Derefs to a Slice](exercises/p0230_deref_signer_list.md) | Medium | `Deref`, deref coercion, newtype with an invariant, read-only slice view, `Result` errors, `HashSet` | Original |
-| 0231 | [A Generic API with `AsRef`](exercises/p0231_asref_generic_api.md) | Easy | `AsRef<str>`, `AsRef<[u8]>`, `impl Trait` in argument position, generic bounds, nested `impl IntoIterator<Item = impl AsRef<str>>` | Original |
+| 0230 | [Intent Order Model](exercises/p0230_intent_order_model.md) | Medium | `TryFrom`, validated constructors, typestate, `From` for error conversion, domain modeling | Original |
+| 0231 | [Permissioned Transfer Rules](exercises/p0231_permissioned_transfer_rules.md) | Medium | traits, generics vs trait objects, `Vec<Box<dyn Rule>>`, dispatch order, domain errors, ERC-3643 | Original |
 | 0232 | [`Default` and Struct Update Syntax](exercises/p0232_default_and_struct_update.md) | Easy | `Default` (derive and manual), `#[default]` on enums, struct update syntax `..Default::default()`, partial moves, `Option::unwrap_or`, `Iterator::fold` | Original |
-| 0233 | [A Case-Insensitive Symbol with Consistent `Eq`, `Hash` and `Ord`](exercises/p0233_case_insensitive_symbol_hash.md) | Medium | `PartialEq`/`Eq`, `Hash`, `Ord`, the `a == b` implies `hash(a) == hash(b)` contract, `HashMap`, `HashSet`, `BTreeSet` | Original |
+| 0233 | [Stablecoin Issuer Roles](exercises/p0233_stablecoin_issuer_roles.md) | Medium | role-based access, enums with data, `Result` and early returns, `HashMap`/`HashSet` state, check order, invariants | Original |
 | 0234 | [Classify Transactions with Match Guards](exercises/p0234_match_guards_classify_tx.md) | Easy | `match`, match guards (`if`), bindings in patterns, arm order, `Copy` enums | Original |
 | 0235 | [Destructure Nested Instruction Data](exercises/p0235_nested_destructuring.md) | Medium | nested enum and struct patterns, `..`, `@` bindings, or-patterns, slice patterns, borrowed results | Original |
 | 0236 | [Validate a Request with `let ... else`](exercises/p0236_let_else_validation.md) | Medium | `let ... else`, early returns, refutable patterns, error enums, validating untrusted input without panics | Original |

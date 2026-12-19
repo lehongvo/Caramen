@@ -48,6 +48,7 @@ TITLES = {
     8: "EVM & Solidity",
     9: "Solana Program Development",
     10: "Performance, Systems & Trading Engines",
+    11: "Interview Practice",
 }
 
 

@@ -2525,7 +2525,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "p0842_lp_token_liquidity"
+name = "p0842_kyc_gated_token2022_mint"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
@@ -2534,7 +2534,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "p0842_lp_token_liquidity_practice"
+name = "p0842_kyc_gated_token2022_mint_practice"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",

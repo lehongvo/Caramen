@@ -38,9 +38,10 @@ LEVELS = {
     8: "level_08_evm_solidity",
     9: "level_09_solana_programs",
     10: "level_10_performance_trading",
+    11: "level_11_interview_prep",
 }
-# Level 1 keeps its original 100 problems; the job-aligned levels 2-10 have 50 each.
-PROBLEMS_PER_LEVEL = {1: 100, **{k: 50 for k in range(2, 11)}}
+# Level 1 keeps its original 100 problems; the job-aligned levels 2-11 have 50 each.
+PROBLEMS_PER_LEVEL = {1: 100, **{k: 50 for k in range(2, 12)}}
 
 DIFFICULTIES = {"Easy", "Medium", "Hard"}
 # LeetCode problems WITHOUT a Rust template (special Node types, node identity, concurrency...).
@@ -51,7 +52,7 @@ NO_RUST = {
 }
 EXCLUDED_TAGS = {"Database", "Shell", "Concurrency"}
 REQUIRED_SECTIONS = ("## Problem", "## Examples", "## Constraints", "## Hints", "## Solution")
-# Levels 2-10 are job-aligned: every statement says which job requirement it trains, with a source link.
+# Levels 2-11 are job-aligned: every statement says which job requirement it trains, with a source link.
 JOB_SECTION = "## Real-world context"
 JOB_LEAD = re.compile(r"\*\*From (?:job descriptions|interviews|security reviews):\*\*")
 
@@ -188,7 +189,9 @@ def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -
             rep.err(f"{name}: the '## Solution' section must be inside a '// @solution-start remove' region")
         code_lines = [d for d in practice.splitlines() if not d.lstrip().startswith("//")]
         stubs = (gen.SOL_TODO_TEXT,) if solidity else ("todo!(", "unimplemented!(")
-        if not any(s in d for d in code_lines for s in stubs):
+        # Code-review problems (level 11) start from working-looking code with planted bugs, not todo!().
+        review_task = "//! **Review task:**" in text
+        if not review_task and not any(s in d for d in code_lines for s in stubs):
             rep.warn(f"{name}: the starter code has no {stubs[0]}; are the solution regions marked?")
     except gen.FormatError as e:
         rep.err(str(e))

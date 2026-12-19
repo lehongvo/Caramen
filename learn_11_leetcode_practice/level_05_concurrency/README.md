@@ -59,7 +59,7 @@ setting. Each problem's **Real-world context** section names the job requirement
 | 0418-0425 | `Condvar`, `Barrier`, `OnceLock` and atomics: blocking queue, phases, `Relaxed` counters, `Acquire`/`Release`, CAS loops, spin lock |
 | 0426-0430 | Classic LeetCode concurrency puzzles with `Mutex` and `Condvar`: print in order, FooBar, zero-even-odd, H2O, FizzBuzz |
 | 0431-0435 | Shared structures: thread-safe LRU cache, sharded map, connection pools, event bus |
-| 0436-0440 | Parallel work on domain data: signature checks, Sealevel-style scheduler, read/write set conflicts, log word count, Merkle leaf hashing |
+| 0436-0440 | Parallel work on domain data: signature checks, Sealevel-style scheduler, read/write set conflicts, Block-STM-style optimistic execution, Merkle leaf hashing |
 | 0441-0450 | Take-homes and designs: rolling metrics, stream processor, eight workers, SPSC ring buffer, MPMC queue, work stealing, merge by sequence number, actors, matching gateway |
 
 ## How to work on a problem
@@ -120,7 +120,7 @@ cargo test solutions::p0401     # run the tests against the reference solution
 | 0436 | [Parallel Signature Checks](exercises/p0436_parallel_signature_checks.md) | Medium | `thread::scope`, chunking a slice, `AtomicUsize::fetch_min`, early exit, injected closures | Original |
 | 0437 | [A Sealevel-Style Scheduler](exercises/p0437_sealevel_style_scheduler.md) | Medium | account locks, conflict batching, `thread::scope`, phases, `HashMap` | Original |
 | 0438 | [Read/Write Set Conflicts](exercises/p0438_read_write_set_conflicts.md) | Medium | read and write sets, pairwise comparison, strided work split, `thread::scope`, sorting results | Original |
-| 0439 | [Parallel Log Word Count](exercises/p0439_parallel_log_word_count.md) | Medium | map-reduce, `thread::scope`, `HashMap::entry`, merging partial results, `BTreeMap` | Original |
+| 0439 | [Optimistic Parallel Execution](exercises/p0439_optimistic_parallel_execution.md) | Hard | optimistic concurrency, multi-version memory, read-set validation, `thread::scope`, `Mutex` + `Condvar`, `Box<dyn Fn + Send + Sync>` | Original |
 | 0440 | [Parallel Leaf Hashing](exercises/p0440_parallel_leaf_hashing.md) | Hard | Merkle tree (RFC 6962), `thread::scope`, atomic work cursor, generics with closures, domain separation | Original |
 | 0441 | [Rolling Metrics Aggregator](exercises/p0441_rolling_metrics_aggregator.md) | Medium | ring of per-second buckets, rolling window, injected clock, `Mutex`, shared `&self` API | Original |
 | 0442 | [Anomaly Stream Processor](exercises/p0442_anomaly_stream_processor.md) | Hard | `sync_channel` backpressure, producers and one consumer, clean shutdown, rolling per-key state, `thread::scope` | Original |
