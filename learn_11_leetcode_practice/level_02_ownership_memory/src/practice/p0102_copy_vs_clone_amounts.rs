@@ -73,7 +73,7 @@ pub fn split_payment(total: Lamports, parts: u64) -> Vec<Lamports> {
 }
 
 pub fn stamp_memos(memo: &Memo, count: usize) -> Vec<Memo> {
-    (1..count)
+    (1..=count)
         .map(|n| Memo(format!("{} #{}", memo.0, n)))
         .collect()
 }
