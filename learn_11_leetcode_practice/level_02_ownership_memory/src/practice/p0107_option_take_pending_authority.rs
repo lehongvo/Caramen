@@ -74,11 +74,21 @@ pub enum AuthorityError {
 
 impl Config {
     pub fn propose(&mut self, new_authority: String) {
-        todo!("Write your solution here")
+        self.pending_authority = Some(new_authority);
     }
 
     pub fn accept(&mut self, signer: &str) -> Result<(), AuthorityError> {
-        todo!("Write your solution here")
+        match self.pending_authority.take() {
+            None => Err(AuthorityError::NoPendingAuthority),
+            Some(pending) if pending == signer => {
+                self.authority = pending;
+                Ok(())
+            }
+            Some(pending) => {
+                self.pending_authority = Some(pending);
+                Err(AuthorityError::WrongSigner)
+            }
+        }
     }
 }
 
