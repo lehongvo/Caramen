@@ -58,11 +58,26 @@ pub struct Lamports(pub u64);
 pub struct Memo(pub String);
 
 pub fn split_payment(total: Lamports, parts: u64) -> Vec<Lamports> {
-    todo!("Write your solution here")
+    if parts == 0 {
+        return Vec::new();
+    }
+
+    let share = total.0 / parts;
+    let remainder = total.0 % parts;
+
+    (0..parts)
+        .map(|i| Lamports(if i == 0 { remainder + share } else { share }))
+        .collect()
 }
 
 pub fn stamp_memos(memo: &Memo, count: usize) -> Vec<Memo> {
-    todo!("Write your solution here")
+    let mut vec_new = Vec::new();
+    for index in 0..count {
+        let message = Memo(format!("{} #{}", memo.0, index + 1));
+        vec_new.push(message);
+    }
+
+    vec_new
 }
 
 #[cfg(test)]
