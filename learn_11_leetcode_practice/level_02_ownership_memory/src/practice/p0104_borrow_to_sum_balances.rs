@@ -54,7 +54,9 @@
 //! 2. `Iterator::try_fold` stops at the first `None` and carries the running total otherwise. A
 //!    plain `for` loop works too: keep a running `total` and apply `?` to `total.checked_add(..)`.
 pub fn total_balance(balances: &[u64]) -> Option<u64> {
-    todo!("Write your solution here")
+    balances
+        .iter()
+        .try_fold(0u64, |total, &balances| total.checked_add(balances))
 }
 
 #[cfg(test)]
