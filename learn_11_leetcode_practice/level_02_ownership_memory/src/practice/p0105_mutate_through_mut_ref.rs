@@ -60,7 +60,15 @@ pub enum FeeError {
 }
 
 pub fn charge_fee(account: &mut Account, fee: u64) -> Result<(), FeeError> {
-    todo!("Write your solution here")
+    let available = account.lamports;
+    account.lamports = available
+        .checked_sub(fee)
+        .ok_or(FeeError::InsufficientFunds {
+            needed: fee,
+            available,
+        })?;
+
+    Ok(())
 }
 
 #[cfg(test)]
