@@ -51,6 +51,8 @@
 //! 2. `(1..=count).map(...)` together with `format!` builds the numbered memos.
 //! 3. After your tests pass, add `Copy` to the derive list of `Memo` and read the compiler error
 //!    (E0204). Then undo the change.
+
+use std::fmt::format;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Lamports(pub u64);
 
@@ -71,13 +73,9 @@ pub fn split_payment(total: Lamports, parts: u64) -> Vec<Lamports> {
 }
 
 pub fn stamp_memos(memo: &Memo, count: usize) -> Vec<Memo> {
-    let mut vec_new = Vec::new();
-    for index in 0..count {
-        let message = Memo(format!("{} #{}", memo.0, index + 1));
-        vec_new.push(message);
-    }
-
-    vec_new
+    (1..count)
+        .map(|n| Memo(format!("{} #{}", memo.0, n)))
+        .collect()
 }
 
 #[cfg(test)]
