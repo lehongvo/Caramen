@@ -57,12 +57,17 @@ pub struct Vault {
 
 impl Vault {
     pub fn rotate(&mut self) {
-        todo!("Write your solution here")
+        std::mem::swap(&mut self.hot, &mut self.cold)
     }
 }
 
 pub fn swap_slots(balances: &mut [u64], i: usize, j: usize) -> bool {
-    todo!("Write your solution here")
+    if i >= balances.len() || j >= balances.len() {
+        return false;
+    }
+
+    balances.swap(i, j);
+    true
 }
 
 #[cfg(test)]
