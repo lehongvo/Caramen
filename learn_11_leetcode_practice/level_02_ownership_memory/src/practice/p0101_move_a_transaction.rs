@@ -60,7 +60,12 @@ pub struct Receipt {
 }
 
 pub fn settle(tx: Transaction) -> Receipt {
-    todo!("Write your solution here")
+    let Transaction { from, to, amount } = tx;
+    let message = format!("{} -> {}: {}", from, to, amount);
+    Receipt {
+        summary: message,
+        amount,
+    }
 }
 
 #[cfg(test)]
