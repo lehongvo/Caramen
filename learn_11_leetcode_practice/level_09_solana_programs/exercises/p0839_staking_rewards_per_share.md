@@ -3,7 +3,7 @@
 - **Difficulty:** Medium
 - **Topics:** Anchor, reward accumulator, fixed-point `u128` math, rounding, checked arithmetic, lamports of a program-owned account, LiteSVM
 - **Source:** Original. Read [Anchor: account types](https://www.anchor-lang.com/docs/references/account-types),
-  [`Lamports`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.Lamports.html) and
+  [`Lamports`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.Lamports.html) and
   [`u128::checked_mul`](https://doc.rust-lang.org/std/primitive.u128.html#method.checked_mul).
 
 ## Real-world context
@@ -719,7 +719,7 @@ pub mod p0839_staking_rewards_per_share {
             .ok_or(StakingError::MathOverflow)?;
         system_program::transfer(
             CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
+                ctx.accounts.system_program.key(),
                 Transfer {
                     from: ctx.accounts.authority.to_account_info(),
                     to: ctx.accounts.pool.to_account_info(),

@@ -1,0 +1,17 @@
+{
+  "name": "evm-solidity-hardhat",
+  "private": true,
+  "type": "module",
+  "description": "Optional: run this level's Solidity tests with Hardhat 3 as well as Foundry.",
+  "scripts": {
+    "test": "hardhat test solidity",
+    "test:solutions": "VARIANT=solutions hardhat test solidity"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-viem": "5.0.7",
+    "@types/node": "26.6.12",
+    "hardhat": "3.25.0",
+    "typescript": "7.1.2",
+    "viem": "2.58.14"
+  }
+}

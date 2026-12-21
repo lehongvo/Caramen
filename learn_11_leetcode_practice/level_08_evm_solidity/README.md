@@ -116,6 +116,23 @@ Problem 0750 is an audit capstone: its starter contains the five planted bugs in
 `revert("Write your solution here");` stubs. Read the contract, then fix it until every exploit test
 fails against your version and the honest-user test still passes.
 
+### Running the Solidity tests with Hardhat 3 (optional)
+
+Job posts ask for "Foundry or Hardhat", so `solidity/` also has a Hardhat 3 setup that runs the same
+Solidity test files. You need Node.js 22 or newer. Install once, then run:
+
+```bash
+cd solidity
+npm ci                                                                # once: installs Hardhat 3 and viem
+npx hardhat test solidity src/practice/p0726_visibility_modifiers_errors.sol
+VARIANT=solutions npx hardhat test solidity                           # every reference solution
+```
+
+Foundry stays the main tool of this level. Hardhat runs every test except 0742, whose setup uses the
+Foundry-only cheatcode `signAndAttachDelegation`; run 0742 with `forge test`. Level 13 adds TypeScript
+tests with Hardhat 3 and viem. Hardhat writes `artifacts/` and `cache/`, and `npm ci` writes
+`node_modules/` (about 275 MB); all three are ignored by git and safe to delete.
+
 ## Problems
 
 <!-- PROBLEM_TABLE:START -->

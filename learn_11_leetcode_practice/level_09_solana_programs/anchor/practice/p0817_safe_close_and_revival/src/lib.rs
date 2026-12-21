@@ -9,7 +9,7 @@
 //! - **Difficulty:** Hard
 //! - **Topics:** Anchor, closing accounts, revival attack, closed-account discriminator, direct lamport transfer, `AccountDeserialize`, multi-instruction transactions, LiteSVM
 //! - **Source:** Original. Read [Anchor: account constraints (`close`)](https://www.anchor-lang.com/docs/references/account-constraints)
-//!   and [`AccountDeserialize`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.AccountDeserialize.html).
+//!   and [`AccountDeserialize`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.AccountDeserialize.html).
 //!
 //! ## Real-world context
 //!
@@ -30,7 +30,7 @@
 //! `Pool.outstanding` tracks the sum of the vouchers that are still open. `redeem()` pays the
 //! voucher amount back out of the pool to its owner and closes the voucher, refunding its rent to
 //! the owner. The voucher is passed as an `UncheckedAccount`; you write the helpers and the
-//! handler, and you must not use Anchor's `close = ...` constraint (in 0.32 it assigns the
+//! handler, and you must not use Anchor's `close = ...` constraint (in 1.x it assigns the
 //! account to the System Program and shrinks it; older versions wrote the all-`0xFF` marker you
 //! write here):
 //!
@@ -51,7 +51,7 @@
 //!    - close the voucher into the owner with `close_voucher`.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 //! program, including transactions that refund a voucher's rent between two `redeem`
 //! instructions.
 //!
@@ -105,7 +105,7 @@ pub mod p0817_safe_close_and_revival {
         require!(amount > 0, VoucherError::ZeroAmount);
         anchor_lang::system_program::transfer(
             CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
+                ctx.accounts.system_program.key(),
                 anchor_lang::system_program::Transfer {
                     from: ctx.accounts.buyer.to_account_info(),
                     to: ctx.accounts.pool.to_account_info(),

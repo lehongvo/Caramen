@@ -34,7 +34,8 @@
 //!   instruction data for **this same program** (Solana lets a program call itself); when it is not
 //!   empty, the program calls itself with that data after the claim has started and before it is booked. The
 //!   accounts of the hook call are exactly `ctx.remaining_accounts` (the given helper `forward_to_self`
-//!   performs the CPI with the same signer and writable flags). Integrators use hooks to chain actions, for
+//!   performs the CPI with the same signer and writable flags). The client ends that list with this
+//!   program's own account, because a CPI needs the account of the program it calls. Integrators use hooks to chain actions, for
 //!   example a claim that re-invests with `top_up`, or one sponsored claim triggering the next one.
 //!
 //! Without care, a hook is a re-entrancy hole: the hook may be a second `claim` on the same account,
@@ -57,7 +58,7 @@
 //!    (checked; `Overflow`) and clear `locked`.
 //!
 //! The given code creates the accounts; the tests build real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!
@@ -268,7 +269,11 @@ mod tests {
             owner: owner.pubkey(),
         }
         .to_account_metas(None);
-        accounts.extend(extra);
+        if !extra.is_empty() {
+            accounts.extend(extra);
+            // A CPI needs the account of the program it calls among the accounts it is given.
+            accounts.push(AccountMeta::new_readonly(ID, false));
+        }
         let ix = Instruction {
             program_id: ID,
             accounts,

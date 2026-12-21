@@ -10,7 +10,7 @@
 //! - **Topics:** Anchor security review, missing signer, `has_one`, owner check, type cosplay, re-initialization, duplicate mutable accounts, LiteSVM attack tests
 //! - **Source:** Original. Read [Sealevel Attacks](https://github.com/coral-xyz/sealevel-attacks),
 //!   [crytic/solana-lints](https://github.com/crytic/solana-lints) and
-//!   [`AccountDeserialize`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.AccountDeserialize.html).
+//!   [`AccountDeserialize`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.AccountDeserialize.html).
 //!
 //! ## Real-world context
 //!
@@ -29,7 +29,7 @@
 //! everything they need, but it contains **six planted vulnerabilities** in four instructions.
 //! Your job is to find and fix all six, editing the program in place. The attack tests in this
 //! file send the exploit transactions to your compiled program in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html); each one passes only when
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html); each one passes only when
 //! the exploit is rejected with the error listed below **and** honest use still works. Do not
 //! change the tests, the instruction signatures or the fields of `Config` and `Vault` (the types
 //! and constraints in the `#[derive(Accounts)]` structs are yours to change).
@@ -59,7 +59,8 @@
 //! 3. `withdraw` works only on a vault whose stored `authority` is that signer
 //!                                   -> ConstraintHasOne (2001) or ConstraintRaw (2003)
 //! 4. `transfer_between` must not accept the same vault as source and destination
-//!                                   -> DuplicateAccounts (6001) or ConstraintRaw (2003)
+//!                                   -> DuplicateAccounts (6001), ConstraintRaw (2003) or
+//!                                      ConstraintDuplicateMutableAccount (2040)
 //! 5. `set_cap` reads the config account by hand. It must be owned by this program
 //!                                   -> WrongOwner (6002) or AccountOwnedByWrongProgram (3007)
 //! 6. ... and must really be a `Config`, not another account type of this program
@@ -134,7 +135,7 @@ pub mod p0849_audit_find_the_bugs {
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
         system_program::transfer(
             CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
+                ctx.accounts.system_program.key(),
                 Transfer {
                     from: ctx.accounts.depositor.to_account_info(),
                     to: ctx.accounts.vault.to_account_info(),
@@ -230,7 +231,7 @@ pub struct Withdraw<'info> {
 pub struct TransferBetween<'info> {
     #[account(mut, has_one = authority)]
     pub from: Account<'info, Vault>,
-    #[account(mut)]
+    #[account(mut, dup)]
     pub to: Account<'info, Vault>,
     pub authority: Signer<'info>,
 }
@@ -550,6 +551,7 @@ mod tests {
             &[
                 mine(AuditError::DuplicateAccounts),
                 anchors(anchor_lang::error::ErrorCode::ConstraintRaw),
+                anchors(anchor_lang::error::ErrorCode::ConstraintDuplicateMutableAccount),
             ],
         );
         assert_eq!(vault(&w.svm, w.victim_vault).balance, 2 * SOL);

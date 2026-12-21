@@ -2,8 +2,8 @@
 
 - **Difficulty:** Medium
 - **Topics:** Anchor, sysvars, `Clock`, `UncheckedAccount`, address check, checked time arithmetic, closing accounts, LiteSVM
-- **Source:** Original. Read [`Clock`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/prelude/struct.Clock.html)
-  and [`Sysvar`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/sysvar/struct.Sysvar.html).
+- **Source:** Original. Read [`Clock`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/prelude/struct.Clock.html)
+  and [`Sysvar`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/sysvar/struct.Sysvar.html).
 
 ## Real-world context
 
@@ -40,7 +40,7 @@ programs and clients still do, so Anchor checks nothing about it. You implement 
 
 The given code creates the accounts and calls your functions; the tests build real transactions,
 move the test validator's clock and run them in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 
 ## Examples
 
@@ -66,10 +66,10 @@ attacker: passes an ordinary account that holds Clock-shaped data (a timestamp f
 
 ## Hints
 
-1. The Clock sysvar lives at a fixed address: `anchor_lang::solana_program::sysvar::clock::ID`.
-   `require_keys_eq!(a, b, err)` returns `err` when the keys differ.
-2. `Clock::from_account_info(&info)` (a method of the `SolanaSysvar` trait, already in the Anchor
-   prelude) deserializes the sysvar from the account data.
+1. The Clock sysvar lives at a fixed address: `Clock::id()` (the `SysvarId` trait, imported at the
+   top of the file). `require_keys_eq!(a, b, err)` returns `err` when the keys differ.
+2. `Clock::from_account_info(&info)` (a method of the `SysvarSerialize` trait, also imported)
+   deserializes the sysvar from the account data.
 3. `i64::checked_add` returns an `Option`; `ok_or(LockError::Overflow)?` turns `None` into your error.
 
 ## Starter code
@@ -83,7 +83,9 @@ cargo test -p p0820_sysvar_clock_checks_practice
 ```
 
 ```rust
+use anchor_lang::compat::solana_sysvar::SysvarSerialize;
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::sysvar::SysvarId;
 use anchor_lang::system_program;
 
 declare_id!("FsLM8Drfo4PUoVRfmfL5GiVKba4cM8xjEFnZvDaXM4W");
@@ -103,7 +105,7 @@ pub mod p0820_sysvar_clock_checks {
             from: ctx.accounts.owner.to_account_info(),
             to: ctx.accounts.lock.to_account_info(),
         };
-        let cpi = CpiContext::new(ctx.accounts.system_program.to_account_info(), transfer);
+        let cpi = CpiContext::new(ctx.accounts.system_program.key(), transfer);
         system_program::transfer(cpi, deposit)
     }
 
@@ -174,9 +176,11 @@ pub enum LockError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anchor_lang::solana_program::sysvar;
     use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
     use test_utils::*;
+
+    /// The owner of every sysvar account (the Sysvar program id).
+    const SYSVAR_OWNER: Pubkey = pubkey!("Sysvar1111111111111111111111111111111111111");
 
     const SYSTEM: Pubkey = anchor_lang::system_program::ID;
     const START: i64 = 1_700_000_000;
@@ -202,7 +206,7 @@ mod tests {
     /// An ordinary account (owned by the sysvar program, at a random address) that shows `unix_timestamp`.
     fn fake_clock(svm: &mut LiteSVM, unix_timestamp: i64) -> Pubkey {
         let address = Pubkey::new_unique();
-        put_account(svm, address, sysvar::ID, clock_bytes(unix_timestamp));
+        put_account(svm, address, SYSVAR_OWNER, clock_bytes(unix_timestamp));
         address
     }
 
@@ -272,14 +276,7 @@ mod tests {
         let (mut svm, payer) = test_utils::setup!(ID);
         let owner = funded_keypair(&mut svm, 10_000_000);
         set_time(&mut svm, START);
-        let (lock, result) = create_lock(
-            &mut svm,
-            &payer,
-            &owner,
-            sysvar::clock::ID,
-            3_600,
-            2_000_000,
-        );
+        let (lock, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), 3_600, 2_000_000);
         result.expect("create_lock");
         assert_eq!(lock_of(&svm, lock).unlock_ts, START + 3_600);
         assert_eq!(lock_of(&svm, lock).owner, owner.pubkey());
@@ -293,25 +290,18 @@ mod tests {
         let (mut svm, payer) = test_utils::setup!(ID);
         let owner = funded_keypair(&mut svm, 10_000_000);
         set_time(&mut svm, START);
-        let (lock, result) = create_lock(
-            &mut svm,
-            &payer,
-            &owner,
-            sysvar::clock::ID,
-            3_600,
-            2_000_000,
-        );
+        let (lock, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), 3_600, 2_000_000);
         result.expect("create_lock");
         let locked = svm.get_account(&lock).unwrap().lamports;
 
         set_time(&mut svm, START + 3_599);
-        let early = withdraw(&mut svm, &payer, &owner, lock, sysvar::clock::ID);
+        let early = withdraw(&mut svm, &payer, &owner, lock, Clock::id());
         assert_eq!(custom_error(&early), code(LockError::StillLocked));
         assert_eq!(svm.get_account(&lock).unwrap().lamports, locked);
 
         let before = svm.get_balance(&owner.pubkey()).unwrap();
         set_time(&mut svm, START + 3_600);
-        withdraw(&mut svm, &payer, &owner, lock, sysvar::clock::ID)
+        withdraw(&mut svm, &payer, &owner, lock, Clock::id())
             .expect("allowed at exactly the unlock time");
         assert!(
             svm.get_account(&lock).is_none(),
@@ -338,14 +328,7 @@ mod tests {
         let (mut svm, payer) = test_utils::setup!(ID);
         let owner = funded_keypair(&mut svm, 10_000_000);
         set_time(&mut svm, START);
-        let (lock, result) = create_lock(
-            &mut svm,
-            &payer,
-            &owner,
-            sysvar::clock::ID,
-            86_400,
-            1_000_000,
-        );
+        let (lock, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), 86_400, 1_000_000);
         result.expect("create_lock");
         let fake = fake_clock(&mut svm, START + 10 * 86_400);
         let result = withdraw(&mut svm, &payer, &owner, lock, fake);
@@ -358,12 +341,12 @@ mod tests {
         let (mut svm, payer) = test_utils::setup!(ID);
         let owner = funded_keypair(&mut svm, 10_000_000);
         set_time(&mut svm, START);
-        let (lock, result) = create_lock(&mut svm, &payer, &owner, sysvar::rent::ID, 60, 0);
+        let (lock, result) = create_lock(&mut svm, &payer, &owner, Rent::id(), 60, 0);
         assert_eq!(custom_error(&result), code(LockError::WrongClockAccount));
         assert!(svm.get_account(&lock).is_none());
-        let (lock, result) = create_lock(&mut svm, &payer, &owner, sysvar::clock::ID, 60, 0);
+        let (lock, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), 60, 0);
         result.expect("the real clock works");
-        let result = withdraw(&mut svm, &payer, &owner, lock, sysvar::rent::ID);
+        let result = withdraw(&mut svm, &payer, &owner, lock, Rent::id());
         assert_eq!(custom_error(&result), code(LockError::WrongClockAccount));
     }
 
@@ -372,11 +355,11 @@ mod tests {
         let (mut svm, payer) = test_utils::setup!(ID);
         let owner = funded_keypair(&mut svm, 10_000_000);
         set_time(&mut svm, START);
-        let (_, result) = create_lock(&mut svm, &payer, &owner, sysvar::clock::ID, 0, 0);
+        let (_, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), 0, 0);
         assert_eq!(custom_error(&result), code(LockError::InvalidDuration));
-        let (_, result) = create_lock(&mut svm, &payer, &owner, sysvar::clock::ID, -60, 0);
+        let (_, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), -60, 0);
         assert_eq!(custom_error(&result), code(LockError::InvalidDuration));
-        let (_, result) = create_lock(&mut svm, &payer, &owner, sysvar::clock::ID, i64::MAX, 0);
+        let (_, result) = create_lock(&mut svm, &payer, &owner, Clock::id(), i64::MAX, 0);
         assert_eq!(custom_error(&result), code(LockError::Overflow));
     }
 
@@ -431,11 +414,13 @@ otherwise wrap into the past (the release profile has overflow checks on, which 
 instead of returning a clean error).
 
 **Rust concepts:** `Result` and `?`, `Option::ok_or`, `i64::checked_add`, `require_keys_eq!`,
-Anchor's [`Sysvar`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/sysvar/struct.Sysvar.html)
+Anchor's [`Sysvar`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/sysvar/struct.Sysvar.html)
 wrapper, the `close` constraint, `AccountInfo`.
 
 ```rust
+use anchor_lang::compat::solana_sysvar::SysvarSerialize;
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::sysvar::SysvarId;
 use anchor_lang::system_program;
 
 declare_id!("FsLM8Drfo4PUoVRfmfL5GiVKba4cM8xjEFnZvDaXM4W");
@@ -455,7 +440,7 @@ pub mod p0820_sysvar_clock_checks {
             from: ctx.accounts.owner.to_account_info(),
             to: ctx.accounts.lock.to_account_info(),
         };
-        let cpi = CpiContext::new(ctx.accounts.system_program.to_account_info(), transfer);
+        let cpi = CpiContext::new(ctx.accounts.system_program.key(), transfer);
         system_program::transfer(cpi, deposit)
     }
 
@@ -468,11 +453,7 @@ pub mod p0820_sysvar_clock_checks {
 
 /// The current Unix time, read from `clock` after checking that it is the Clock sysvar account.
 pub fn current_time(clock: &AccountInfo) -> Result<i64> {
-    require_keys_eq!(
-        clock.key(),
-        anchor_lang::solana_program::sysvar::clock::ID,
-        LockError::WrongClockAccount
-    );
+    require_keys_eq!(clock.key(), Clock::id(), LockError::WrongClockAccount);
     Ok(Clock::from_account_info(clock)?.unix_timestamp)
 }
 

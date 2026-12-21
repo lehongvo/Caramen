@@ -3,9 +3,10 @@
 
 A problem counts as SOLVED when every test of your file in `src/practice/` passes.
 A problem counts as STARTED when you edited its practice file but not all tests pass yet.
-Level 8's Solidity problems (`solidity/src/practice/*.sol`) run with `forge test`, and level 9's Anchor
-programs (`anchor/practice/<problem>/`) are built with `cargo build-sbf` and tested; only the starters you
-edited are built and tested there, because an untouched starter cannot pass.
+Solidity problems (`solidity/src/practice/*.sol`) run with `forge test`, Anchor and Pinocchio programs
+(`anchor/practice/<problem>/`) are built with `cargo build-sbf` and tested, and TypeScript problems
+(`ts/src/practice/*.ts`) run with `node --test`; only the starters you edited are run there, because an
+untouched starter cannot pass.
 
 Usage (from anywhere):
 
@@ -49,6 +50,9 @@ TITLES = {
     9: "Solana Program Development",
     10: "Performance, Systems & Trading Engines",
     11: "Interview Practice",
+    12: "Solana Advanced",
+    13: "Solidity Advanced",
+    14: "Security & Audit",
 }
 
 
@@ -101,6 +105,23 @@ def anchor_progress(level_dir: Path) -> tuple[list[str], list[str], list[str]]:
     return modules, solved, [m for m in edited if m not in solved]
 
 
+def ts_progress(level_dir: Path) -> tuple[list[str], list[str], list[str]]:
+    """(problems, solved, started) for the TypeScript problems of a level; ([], [], []) if it has none."""
+    modules = gen.ts_modules(level_dir)
+    ts = level_dir / gen.TS_DIR
+    practice_dir = ts / "src" / "practice"
+    manifest = gen.read_manifest(practice_dir)
+    edited = [m for m in modules if gen.is_learner_modified(practice_dir, f"{m}.ts", manifest)]
+    solved = []
+    for m in edited:
+        if not (ts / "node_modules").exists():
+            break
+        passed, failed, _ = chk.node_test(ts, f"src/practice/{m}.ts")
+        if passed and not failed:
+            solved.append(m)
+    return modules, solved, [m for m in edited if m not in solved]
+
+
 def level_progress(level: int) -> dict:
     level_dir = ROOT / chk.LEVELS[level]
     info = {"level": level, "dir": chk.LEVELS[level], "total": 0, "solved": [], "started": [], "next": None, "error": None}
@@ -109,9 +130,21 @@ def level_progress(level: int) -> dict:
     except gen.FormatError:
         return info
     info["total"] = len(modules)
-    if not modules:
-        return info
+    if modules:
+        rust_progress(level_dir, modules, info)
+    for extra in (solidity_progress, anchor_progress, ts_progress):
+        more, more_solved, more_started = extra(level_dir)
+        info["total"] += len(more)
+        info["solved"] += more_solved
+        info["started"] += more_started
+        modules = modules + more
+    solved = set(info["solved"])
+    info["next"] = next((m for m in sorted(modules) if m not in solved), None)
+    return info
 
+
+def rust_progress(level_dir: Path, modules: list[str], info: dict) -> None:
+    """Fill info["solved"], info["started"] and info["error"] from the level's Rust practice tests."""
     test_counts = {}
     for m in modules:
         text = (level_dir / "src" / "solutions" / f"{m}.rs").read_text(encoding="utf-8")
@@ -138,15 +171,6 @@ def level_progress(level: int) -> dict:
                 passed[module] = passed.get(module, 0) + 1
         info["solved"] = [m for m in modules if test_counts[m] > 0 and passed.get(m, 0) == test_counts[m]]
         info["started"] = [m for m in modules if m in edited and m not in info["solved"]]
-    for extra in (solidity_progress, anchor_progress):
-        more, more_solved, more_started = extra(level_dir)
-        info["total"] += len(more)
-        info["solved"] += more_solved
-        info["started"] += more_started
-        modules = modules + more
-    solved = set(info["solved"])
-    info["next"] = next((m for m in sorted(modules) if m not in solved), None)
-    return info
 
 
 def render(rows: list[dict]) -> str:

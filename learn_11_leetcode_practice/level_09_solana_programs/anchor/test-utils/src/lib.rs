@@ -1,7 +1,7 @@
 //! Given test helpers shared by every Anchor problem of this level. You do not edit this crate.
 //!
 //! - [`setup!`] loads the compiled program (`target/deploy/<crate>.so`) into a fresh
-//!   [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/) and returns it with a funded payer.
+//!   [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/) and returns it with a funded payer.
 //! - [`send`] signs and sends one transaction; [`custom_error`] and [`instruction_error`] read
 //!   why it failed.
 //! - [`token`] re-exports `litesvm-token`, which creates mints and token accounts for tests.

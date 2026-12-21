@@ -46,7 +46,7 @@ You implement three things.
    a failed settlement changes nothing.
 
 The given code creates the market; the tests build real transactions and run them in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 The release profile of this workspace has overflow checks on, so a plain `a + b` that overflows
 would abort the program with a generic failure instead of your error: use checked operations.
 

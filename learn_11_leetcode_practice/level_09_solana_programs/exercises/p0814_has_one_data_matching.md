@@ -3,7 +3,7 @@
 - **Difficulty:** Medium
 - **Topics:** Anchor, `has_one`, data matching, `ConstraintHasOne`, custom constraint errors, CPI to the System Program, LiteSVM
 - **Source:** Original. Read [Anchor: account constraints](https://www.anchor-lang.com/docs/references/account-constraints)
-  and [`system_program::transfer`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/system_program/fn.transfer.html).
+  and [`system_program::transfer`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/system_program/fn.transfer.html).
 
 ## Real-world context
 
@@ -38,7 +38,7 @@ the program trusts whatever accounts the transaction lists. Your job:
 3. Write the bodies of `set_price` and `subscribe`.
 
 The tests run real transactions in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 program, including a transaction in which the payout wallet was swapped for the attacker's.
 
 ## Examples
@@ -64,7 +64,7 @@ set_price(2_500_000) signed by X (not C)   -> error ConstraintHasOne (2001), pri
 1. `has_one = creator` compares `plan.creator` with the key of the account named `creator` in
    the same `Accounts` struct. The field names must match.
 2. `has_one = field @ MyError::Variant` returns your error instead of `ConstraintHasOne`.
-3. `anchor_lang::system_program::transfer(CpiContext::new(program, system_program::Transfer {
+3. `anchor_lang::system_program::transfer(CpiContext::new(program_id, system_program::Transfer {
    from, to }), lamports)` moves lamports from a signer.
 
 ## Starter code
@@ -373,7 +373,7 @@ pub mod p0814_has_one_data_matching {
         let subscribers = plan.subscribers.checked_add(1).ok_or(PlanError::Overflow)?;
         anchor_lang::system_program::transfer(
             CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
+                ctx.accounts.system_program.key(),
                 anchor_lang::system_program::Transfer {
                     from: ctx.accounts.subscriber.to_account_info(),
                     to: ctx.accounts.payout_wallet.to_account_info(),

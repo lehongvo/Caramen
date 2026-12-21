@@ -9,7 +9,7 @@
 //! - **Difficulty:** Medium
 //! - **Topics:** Anchor, cross-program invocation (CPI), arbitrary CPI, program id check, hand-built SPL Token `Transfer` instruction, `UncheckedAccount`, SPL Token accounts, LiteSVM
 //! - **Source:** Original. Read [Anchor: CPI](https://www.anchor-lang.com/docs/basics/cpi)
-//!   and [`Program`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/program/struct.Program.html).
+//!   and [`Program`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/program/struct.Program.html).
 //!
 //! ## Real-world context
 //!
@@ -48,7 +48,7 @@
 //!    4. set `invoice.paid = true`.
 //!
 //! The tests build real transactions, including ones that pass other programs as `token_program`, and run
-//! them in [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+//! them in [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 //! program.
 //!
 //! ## Examples

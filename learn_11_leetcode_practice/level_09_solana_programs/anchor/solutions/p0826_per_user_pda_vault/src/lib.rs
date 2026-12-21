@@ -42,7 +42,7 @@
 //!   the bump runs again.
 //!
 //! The tests derive the addresses themselves with `Pubkey::find_program_address`, build real transactions and
-//! run them in [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+//! run them in [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 //! program.
 //!
 //! ## Examples
@@ -76,7 +76,7 @@
 //!    the account passed (with `init` it also makes the canonical bump available as `ctx.bumps.vault`; you
 //!    still have to copy it into the `Vault`). Naming the stored value, `bump = vault.bump`, checks the
 //!    address with that bump.
-//! 2. `system_program::transfer(CpiContext::new(program, Transfer { from, to }), amount)` is the CPI.
+//! 2. `system_program::transfer(CpiContext::new(program_id, Transfer { from, to }), amount)` is the CPI.
 //!    The `Lamports` trait (in the Anchor prelude) has `get_lamports`, `add_lamports` and `sub_lamports`.
 //! 3. `Rent::get()?.minimum_balance(data_len)` is the rent-exempt minimum; `vault.to_account_info().data_len()`
 //!    is the size of the account.
@@ -102,7 +102,7 @@
 //!
 //! **Rust concepts:** PDAs and `Pubkey::find_program_address`, `Result` and `?`, `checked_sub`,
 //! `require!`, the `Lamports` trait, CPI with `CpiContext`, struct update through `set_inner`,
-//! [`Rent`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/prelude/struct.Rent.html).
+//! [`Rent`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/prelude/struct.Rent.html).
 // @solution-end
 
 use anchor_lang::prelude::*;
@@ -131,7 +131,7 @@ pub mod p0826_per_user_pda_vault {
             from: ctx.accounts.owner.to_account_info(),
             to: ctx.accounts.vault.to_account_info(),
         };
-        let cpi = CpiContext::new(ctx.accounts.system_program.to_account_info(), transfer);
+        let cpi = CpiContext::new(ctx.accounts.system_program.key(), transfer);
         system_program::transfer(cpi, amount)
         // @solution-end
     }

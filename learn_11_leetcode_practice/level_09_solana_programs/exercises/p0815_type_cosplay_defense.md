@@ -2,8 +2,8 @@
 
 - **Difficulty:** Medium
 - **Topics:** Anchor, type cosplay, account discriminator, `Discriminator`, `Owner`, `AccountDeserialize`, generics with trait bounds, LiteSVM
-- **Source:** Original. Read [`Discriminator`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.Discriminator.html)
-  and [`AccountDeserialize`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.AccountDeserialize.html).
+- **Source:** Original. Read [`Discriminator`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.Discriminator.html)
+  and [`AccountDeserialize`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.AccountDeserialize.html).
 
 ## Real-world context
 
@@ -45,7 +45,7 @@ A loyalty program has two account types with the same layout, a 32-byte key foll
    - add `amount` to the member's points with checked arithmetic (`PointsError::Overflow`).
 
 The tests run real transactions in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 program, including an attacker who passes a `Member` account of their own as the admin.
 
 ## Examples

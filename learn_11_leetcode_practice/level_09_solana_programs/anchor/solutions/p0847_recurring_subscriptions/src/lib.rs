@@ -3,7 +3,7 @@
 //! - **Difficulty:** Hard
 //! - **Topics:** Anchor, SPL Token `approve`/`revoke`/`transfer`, PDA signer seeds, `invoke_signed` through `CpiContext`, schedules with `Clock`, `has_one`, `close`, LiteSVM
 //! - **Source:** Original. Read [Anchor: CPIs with PDA signers](https://www.anchor-lang.com/docs/basics/cpi)
-//!   and [`anchor_spl::token`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token/index.html).
+//!   and [`anchor_spl::token`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token/index.html).
 //!
 //! ## Real-world context
 //!
@@ -48,7 +48,7 @@
 //! the first subscription can no longer charge (the token program answers `OwnerMismatch`, code 4).
 //!
 //! The tests send real transactions to your compiled program in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html), with real mints and token
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html), with real mints and token
 //! accounts.
 //!
 //! ## Examples
@@ -74,12 +74,12 @@
 //!
 //! ## Hints
 //!
-//! 1. `token::approve(CpiContext::new(program, Approve { to, delegate, authority }), amount)` is
+//! 1. `token::approve(CpiContext::new(program_id, Approve { to, delegate, authority }), amount)` is
 //!    the delegate approval; `authority` is the owner of `source`, here the subscriber.
-//! 2. For the PDA to sign, build `CpiContext::new_with_signer(program, accounts, &[seeds])` with
+//! 2. For the PDA to sign, build `CpiContext::new_with_signer(program_id, accounts, &[seeds])` with
 //!    `seeds = &[b"sub", source.as_ref(), destination.as_ref(), &[bump]]`. Copy the values you
 //!    need out of `subscription` first so its borrow ends before you call `to_account_info()`.
-//! 3. `token::revoke(CpiContext::new(program, Revoke { source, authority }))` clears the delegate.
+//! 3. `token::revoke(CpiContext::new(program_id, Revoke { source, authority }))` clears the delegate.
 
 // @solution-start remove
 //! ## Solution
@@ -139,7 +139,7 @@ pub mod p0847_recurring_subscriptions {
         });
         token::approve(
             CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 Approve {
                     to: ctx.accounts.source.to_account_info(),
                     delegate: ctx.accounts.subscription.to_account_info(),
@@ -174,7 +174,7 @@ pub mod p0847_recurring_subscriptions {
         ];
         token::transfer(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 Transfer {
                     from: ctx.accounts.source.to_account_info(),
                     to: ctx.accounts.destination.to_account_info(),
@@ -190,7 +190,7 @@ pub mod p0847_recurring_subscriptions {
     pub fn cancel(ctx: Context<Cancel>) -> Result<()> {
         // @solution-start
         token::revoke(CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             Revoke {
                 source: ctx.accounts.source.to_account_info(),
                 authority: ctx.accounts.subscriber.to_account_info(),

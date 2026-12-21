@@ -3,7 +3,7 @@
 //! - **Difficulty:** Medium
 //! - **Topics:** Anchor, account initialization, re-initialization attack, discriminator as initialized marker, `AccountSerialize`, raw account data, LiteSVM
 //! - **Source:** Original. Read [Anchor: account constraints](https://www.anchor-lang.com/docs/references/account-constraints)
-//!   and [`AccountSerialize`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.AccountSerialize.html).
+//!   and [`AccountSerialize`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.AccountSerialize.html).
 //!
 //! ## Real-world context
 //!
@@ -36,7 +36,7 @@
 //! zero are legitimate settings, and a pool with them is still initialized.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 //! program; an attacker calls `initialize` on a live pool with their own key as admin.
 //!
 //! ## Examples

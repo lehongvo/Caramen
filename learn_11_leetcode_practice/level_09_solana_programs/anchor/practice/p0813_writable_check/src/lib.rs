@@ -9,7 +9,7 @@
 //! - **Difficulty:** Easy
 //! - **Topics:** Anchor, `#[account(mut)]`, writable accounts, `ConstraintMut`, checked arithmetic, LiteSVM
 //! - **Source:** Original. Read [Anchor: account constraints](https://www.anchor-lang.com/docs/references/account-constraints)
-//!   and [`Account`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/account/struct.Account.html).
+//!   and [`Account`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/account/struct.Account.html).
 //!
 //! ## Real-world context
 //!
@@ -42,7 +42,7 @@
 //!    - otherwise subtract the amount from `from` and add it to `to`.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 //! program. An attacker (or a buggy client) flips the writable flag of an account in the
 //! instruction; the tests do that to check your constraints.
 //!

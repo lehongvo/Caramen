@@ -39,9 +39,12 @@ LEVELS = {
     9: "level_09_solana_programs",
     10: "level_10_performance_trading",
     11: "level_11_interview_prep",
+    12: "level_12_solana_advanced",
+    13: "level_13_solidity_advanced",
+    14: "level_14_security_audit",
 }
-# Level 1 keeps its original 100 problems; the job-aligned levels 2-11 have 50 each.
-PROBLEMS_PER_LEVEL = {1: 100, **{k: 50 for k in range(2, 12)}}
+# Level 1 keeps its original 100 problems; the job-aligned levels 2-14 have 50 each.
+PROBLEMS_PER_LEVEL = {1: 100, **{k: 50 for k in range(2, 15)}}
 
 DIFFICULTIES = {"Easy", "Medium", "Hard"}
 # LeetCode problems WITHOUT a Rust template (special Node types, node identity, concurrency...).
@@ -52,7 +55,7 @@ NO_RUST = {
 }
 EXCLUDED_TAGS = {"Database", "Shell", "Concurrency"}
 REQUIRED_SECTIONS = ("## Problem", "## Examples", "## Constraints", "## Hints", "## Solution")
-# Levels 2-11 are job-aligned: every statement says which job requirement it trains, with a source link.
+# Levels 2-14 are job-aligned: every statement says which job requirement it trains, with a source link.
 JOB_SECTION = "## Real-world context"
 JOB_LEAD = re.compile(r"\*\*From (?:job descriptions|interviews|security reviews):\*\*")
 
@@ -176,19 +179,21 @@ def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -
         after = text.split("//! ## Solution", 1)[1]
         if "**Idea:**" not in after:
             rep.err(f"{name}: the Solution section needs '**Idea:**'")
-        concepts = "**Solidity concepts:**" if path.suffix == ".sol" else "**Rust concepts:**"
+        concepts = {".sol": "**Solidity concepts:**", ".ts": "**TypeScript concepts:**"}.get(path.suffix, "**Rust concepts:**")
         if concepts not in after:
             rep.err(f"{name}: the Solution section needs '{concepts}'")
         if lc_num is not None and "**Complexity:**" not in after:
             rep.err(f"{name}: LeetCode-based problems need '**Complexity:**' in the Solution section")
 
     solidity = path.suffix == ".sol"
+    typescript = path.suffix == ".ts"
     try:
-        practice = gen.to_practice(text, name, module, "solidity" if solidity else "anchor" if anchor else "rust")
+        lang = "solidity" if solidity else "typescript" if typescript else "anchor" if anchor else "rust"
+        practice = gen.to_practice(text, name, module, lang)
         if "## Solution" in practice:
             rep.err(f"{name}: the '## Solution' section must be inside a '// @solution-start remove' region")
         code_lines = [d for d in practice.splitlines() if not d.lstrip().startswith("//")]
-        stubs = (gen.SOL_TODO_TEXT,) if solidity else ("todo!(", "unimplemented!(")
+        stubs = (gen.SOL_TODO_TEXT,) if solidity else (gen.TS_TODO_TEXT,) if typescript else ("todo!(", "unimplemented!(")
         # Code-review problems (level 11) start from working-looking code with planted bugs, not todo!().
         review_task = "//! **Review task:**" in text
         if not review_task and not any(s in d for d in code_lines for s in stubs):
@@ -223,6 +228,15 @@ def check_file(path: Path, expected: int, index: dict[int, dict], rep: Report) -
         if re.search(r"vm\.expectRevert\(\s*\)", text):
             rep.err(f"{name}: bare vm.expectRevert() also accepts the starter's revert; expect a specific error")
         return lc_num, tests
+    if typescript:
+        tests = len(re.findall(r"^\s*(?:test|it)\(", text, re.M))
+        if not re.search(r"""from "node:test";""", text):
+            rep.err(f"{name}: tests must use node:test (import {{ test }} from \"node:test\")")
+        if tests < 3:
+            rep.err(f"{name}: needs at least 3 tests, found {tests}")
+        if re.search(r"\b(?:test|it)\.(?:skip|todo|only)\(", text):
+            rep.err(f"{name}: test.skip / test.todo / test.only are not allowed")
+        return lc_num, tests
     tests = len(re.findall(r"^\s*#\[(?:test|tokio::test(?:\(.*\))?)\]", text, re.M))
     if "#[cfg(test)]" not in text:
         rep.err(f"{name}: missing the #[cfg(test)] test module")
@@ -249,7 +263,8 @@ def forge_results(output: str) -> list[tuple[str, str, bool]]:
         if m:
             current = m.group(1)
             continue
-        m = re.match(r"^\[(PASS|FAIL)[^\]]*\] (\w+)\(", line)
+        # forge 1.11 prints fuzz/unit tests as "name(...)" and invariant tests as a bare "name"
+        m = re.match(r"^\[(PASS|FAIL)[^\]]*\] (\w+)(?:\(|\s|$)", line)
         if m:
             results.append((current, m.group(2), m.group(1) == "PASS"))
     return results
@@ -364,118 +379,55 @@ def check_anchor(level_dir: Path, modules: list[str], n_tests: int, learner_file
             rep.err(f"cargo fmt --check is not clean in {gen.ANCHOR_DIR}/: {ours[:5] or r.stdout[:300]}")
 
 
-def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) -> tuple[Report, dict[int, list[str]]]:
-    level_dir = ROOT / LEVELS[level]
-    rep = Report(LEVELS[level])
-    lc_used: dict[int, list[str]] = defaultdict(list)
-    if not level_dir.exists():
-        rep.err("level directory does not exist")
-        return rep, lc_used
+def node_test(ts: Path, file: str) -> tuple[int, int, str]:
+    """Run one TypeScript test file with node:test; return (passed, failed, output)."""
+    r = subprocess.run(["node", "--test", "--test-reporter=tap", file], cwd=ts, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True, timeout=600)
+    count = lambda key: int(m.group(1)) if (m := re.search(rf"^# {key} (\d+)$", r.stdout, re.M)) else 0
+    return count("pass"), count("fail") + count("cancelled"), r.stdout
 
-    first = (level - 1) * 100 + 1
-    last = first + PROBLEMS_PER_LEVEL[level] - 1
-    try:
-        modules = gen.read_modules(level_dir)
-    except gen.FormatError as e:
-        rep.err(str(e))
-        return rep, lc_used
 
-    numbers = [int(m[1:5]) for m in modules]
-    if numbers != sorted(numbers):
-        rep.err("src/solutions/mod.rs: problems must be listed in increasing order")
-    sol_modules = gen.sol_modules(level_dir)  # Solidity problems (level 8 only)
-    numbers += [int(m[1:5]) for m in sol_modules]
-    anchor_modules = gen.anchor_modules(level_dir)  # Anchor programs (level 9 only)
-    numbers += [int(m[1:5]) for m in anchor_modules]
-    if len(set(numbers)) != len(numbers):
-        rep.err("duplicate problem numbers (src/solutions/mod.rs, solidity/src/solutions and anchor/solutions)")
-    outside = [n for n in numbers if not first <= n <= last]
-    if outside:
-        rep.err(f"problems outside {first:04d}-{last:04d}: {outside}")
-    missing = sorted(set(range(first, last + 1)) - set(numbers))
-    if missing:
-        rep.err(f"{len(missing)} problems missing: {', '.join(f'{n:04d}' for n in missing[:20])}{' ...' if len(missing) > 20 else ''}")
-    stray = {f.stem for f in (level_dir / "src" / "solutions").glob("p[0-9]*.rs")} - set(modules)
-    if stray:
-        rep.err(f"solution files not declared in mod.rs: {sorted(stray)}")
-
-    total_tests = 0
-    doc_links: set[str] = set()
-    for module in modules:
-        f = level_dir / "src" / "solutions" / f"{module}.rs"
-        if not f.exists():
-            rep.err(f"missing file {f.name}")
+def check_ts(level_dir: Path, modules: list[str], n_tests: dict[str, int], learner_files: set[str], quick: bool, rep: Report) -> None:
+    """Type-check and test the Node project in <level>/ts: every solution test passes, every starter test fails.
+    With ts/hardhat.config.ts, the given contracts are compiled first (`npx hardhat build`)."""
+    ts = level_dir / gen.TS_DIR
+    if not (ts / "node_modules").exists():
+        rep.err(f"{gen.TS_DIR}/node_modules is missing: run `npm ci` inside {gen.TS_DIR}/")
+        return
+    if (ts / "hardhat.config.ts").exists():
+        r = run(["npx", "hardhat", "build"], ts)
+        if r.returncode != 0:
+            rep.err("npx hardhat build failed: " + (r.stdout + r.stderr)[-800:])
+            return
+    r = run(["npx", "tsc", "--noEmit", "-p", "."], ts)
+    if r.returncode != 0:
+        errors = [d for d in (r.stdout + r.stderr).splitlines() if "error" in d]
+        ours = [d for d in errors if not any(d.startswith(f"src/practice/{f}") for f in learner_files if f.endswith(".ts"))]
+        (rep.err if ours else rep.warn)(f"tsc --noEmit reports {len(errors)} errors, e.g. {(ours or errors)[:5]}")
+    total = 0
+    for m in modules:
+        passed, failed, out = node_test(ts, f"src/solutions/{m}.ts")
+        total += passed
+        if failed or not passed:
+            rep.err(f"TypeScript solution tests failed for {m}: {passed} passed, {failed} failed. {out[-600:]}")
+        elif passed != n_tests[m]:
+            rep.warn(f"{m}: node ran {passed} solution tests but the file contains {n_tests[m]} test( calls")
+    print(f"  {level_dir.name}/{gen.TS_DIR}: {len(modules)} problems, {total} solution tests pass")
+    if quick:
+        return
+    for m in modules:
+        if f"{m}.ts" in learner_files:
             continue
-        lc_num, n_tests = check_file(f, int(module[1:5]), index, rep)
-        total_tests += n_tests
-        if lc_num is not None:
-            lc_used[lc_num].append(module)
-        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
-    sol_tests = 0
-    for module in sol_modules:
-        f = level_dir / gen.SOL_DIR / "src" / "solutions" / f"{module}.sol"
-        _, n_tests = check_file(f, int(module[1:5]), index, rep)
-        sol_tests += n_tests
-        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
-    anchor_tests = 0
-    for module in anchor_modules:
-        f = level_dir / gen.ANCHOR_DIR / "solutions" / module / "src" / "lib.rs"
-        _, n_tests = check_file(f, int(module[1:5]), index, rep)
-        anchor_tests += n_tests
-        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
-    for num, mods in lc_used.items():
-        if len(mods) > 1:
-            rep.err(f"LeetCode {num} is used more than once in this level: {mods}")
+        passed, failed, out = node_test(ts, f"src/practice/{m}.ts")
+        if passed:
+            rep.err(f"{passed} TypeScript starter tests of {m} PASS before any work (solution leaked or test checks nothing)")
+        if not failed:
+            rep.err(f"no TypeScript starter tests ran for {m}: {out[-300:]}")
 
-    readme = level_dir / "README.md"
-    if not readme.exists():
-        rep.err("missing README.md")
-    else:
-        rtext = readme.read_text(encoding="utf-8")
-        if "WRITE_THIS_SECTION" in rtext:
-            rep.err("README.md still contains the WRITE_THIS_SECTION placeholder")
-        vi = re.search(r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]", rtext)
-        if vi:
-            rep.err("README.md contains Vietnamese text; write it in English")
-        try:
-            if gen.updated_readme(level_dir) != rtext:
-                rep.err("the README problem table is stale; run tools/generate.py")
-        except gen.FormatError as e:
-            rep.err(str(e))
 
-    practice_dir = level_dir / "src" / "practice"
-    sol_practice_dir = level_dir / gen.SOL_DIR / "src" / "practice"
-    learner_files: set[str] = set()
-    try:
-        practice, markdown = gen.generate(level_dir)
-        sol_practice, sol_markdown = gen.generate_solidity(level_dir)
-        anchor_practice, anchor_markdown = gen.generate_anchor(level_dir)
-        targets = [(practice_dir, practice, "rs"),
-                   (level_dir / "exercises", {**markdown, **sol_markdown, **anchor_markdown}, "md")]
-        if sol_practice:
-            targets.append((sol_practice_dir, sol_practice, "sol"))
-        if anchor_practice:
-            targets.append((level_dir / gen.ANCHOR_DIR / "practice", anchor_practice, "anchor"))
-        for sub, expected_files, ext in targets:
-            stale = [n for n, c in expected_files.items() if not (sub / n).exists() or (sub / n).read_text(encoding="utf-8") != c]
-            if ext in ("rs", "sol", "anchor"):
-                manifest = gen.read_manifest(sub)
-                edited = {n for n in stale if n != "mod.rs" and gen.is_learner_modified(sub, n, manifest)}
-                learner_files |= edited
-                stale = [n for n in stale if n not in edited]
-                if edited:
-                    rep.warn(f"{len(edited)} practice files in {sub.relative_to(level_dir)} contain the learner's own code "
-                             "and were not checked against the generator")
-            if stale:
-                rep.err(f"{len(stale)} files in {sub.relative_to(level_dir)} are not regenerated (e.g. {stale[:3]}); run tools/generate.py --force")
-            globs = gen.ANCHOR_PRACTICE_GLOBS if ext == "anchor" else (f"p[0-9]*.{ext}",)
-            extra = [f.relative_to(sub).as_posix() for g in globs for f in sub.glob(g)
-                     if f.relative_to(sub).as_posix() not in expected_files]
-            if extra:
-                rep.err(f"extra files in {sub.relative_to(level_dir)}: {extra[:5]}")
-    except gen.FormatError as e:
-        rep.err(str(e))
-
+def check_rust(level: int, level_dir: Path, modules: list[str], total_tests: int, learner_files: set[str],
+               quick: bool, rep: Report) -> None:
+    """The level's Cargo package: solution tests pass, starter tests fail, clippy and rustfmt are clean."""
     r = run(["cargo", "test", "--lib", "--quiet", "solutions::"], level_dir)
     m = re.search(r"test result: (\w+)\. (\d+) passed; (\d+) failed", r.stdout)
     if r.returncode != 0 or not m:
@@ -511,10 +463,137 @@ def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) ->
             if ours or not unformatted:
                 rep.err(f"cargo fmt --check is not clean: {ours[:5] or r.stdout[:300]}")
 
+
+def check_level(level: int, index: dict[int, dict], quick: bool, links: bool) -> tuple[Report, dict[int, list[str]]]:
+    level_dir = ROOT / LEVELS[level]
+    rep = Report(LEVELS[level])
+    lc_used: dict[int, list[str]] = defaultdict(list)
+    if not level_dir.exists():
+        rep.err("level directory does not exist")
+        return rep, lc_used
+
+    first = (level - 1) * 100 + 1
+    last = first + PROBLEMS_PER_LEVEL[level] - 1
+    try:
+        modules = gen.read_modules(level_dir)
+    except gen.FormatError as e:
+        rep.err(str(e))
+        return rep, lc_used
+
+    numbers = [int(m[1:5]) for m in modules]
+    if numbers != sorted(numbers):
+        rep.err("src/solutions/mod.rs: problems must be listed in increasing order")
+    sol_modules = gen.sol_modules(level_dir)  # Solidity problems (level 8 only)
+    numbers += [int(m[1:5]) for m in sol_modules]
+    anchor_modules = gen.anchor_modules(level_dir)  # Anchor/Pinocchio programs (levels 9, 12, 14)
+    numbers += [int(m[1:5]) for m in anchor_modules]
+    ts_modules = gen.ts_modules(level_dir)  # TypeScript problems (levels 12, 13)
+    numbers += [int(m[1:5]) for m in ts_modules]
+    if len(set(numbers)) != len(numbers):
+        rep.err("duplicate problem numbers (src/solutions/mod.rs, solidity/src/solutions, anchor/solutions and ts/src/solutions)")
+    outside = [n for n in numbers if not first <= n <= last]
+    if outside:
+        rep.err(f"problems outside {first:04d}-{last:04d}: {outside}")
+    missing = sorted(set(range(first, last + 1)) - set(numbers))
+    if missing:
+        rep.err(f"{len(missing)} problems missing: {', '.join(f'{n:04d}' for n in missing[:20])}{' ...' if len(missing) > 20 else ''}")
+    stray = {f.stem for f in (level_dir / "src" / "solutions").glob("p[0-9]*.rs")} - set(modules)
+    if stray:
+        rep.err(f"solution files not declared in mod.rs: {sorted(stray)}")
+
+    total_tests = 0
+    doc_links: set[str] = set()
+    for module in modules:
+        f = level_dir / "src" / "solutions" / f"{module}.rs"
+        if not f.exists():
+            rep.err(f"missing file {f.name}")
+            continue
+        lc_num, n_tests = check_file(f, int(module[1:5]), index, rep)
+        total_tests += n_tests
+        if lc_num is not None:
+            lc_used[lc_num].append(module)
+        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
+    sol_tests = 0
+    for module in sol_modules:
+        f = level_dir / gen.SOL_DIR / "src" / "solutions" / f"{module}.sol"
+        _, n_tests = check_file(f, int(module[1:5]), index, rep)
+        sol_tests += n_tests
+        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
+    anchor_tests = 0
+    for module in anchor_modules:
+        f = level_dir / gen.ANCHOR_DIR / "solutions" / module / "src" / "lib.rs"
+        _, n_tests = check_file(f, int(module[1:5]), index, rep)
+        anchor_tests += n_tests
+        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
+    ts_tests: dict[str, int] = {}
+    for module in ts_modules:
+        f = level_dir / gen.TS_DIR / "src" / "solutions" / f"{module}.ts"
+        _, ts_tests[module] = check_file(f, int(module[1:5]), index, rep)
+        doc_links |= set(re.findall(r"https://doc\.rust-lang\.org/[^\s)>\]`]+", f.read_text(encoding="utf-8")))
+    for num, mods in lc_used.items():
+        if len(mods) > 1:
+            rep.err(f"LeetCode {num} is used more than once in this level: {mods}")
+
+    readme = level_dir / "README.md"
+    if not readme.exists():
+        rep.err("missing README.md")
+    else:
+        rtext = readme.read_text(encoding="utf-8")
+        if "WRITE_THIS_SECTION" in rtext:
+            rep.err("README.md still contains the WRITE_THIS_SECTION placeholder")
+        vi = re.search(r"[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]", rtext)
+        if vi:
+            rep.err("README.md contains Vietnamese text; write it in English")
+        try:
+            if gen.updated_readme(level_dir) != rtext:
+                rep.err("the README problem table is stale; run tools/generate.py")
+        except gen.FormatError as e:
+            rep.err(str(e))
+
+    practice_dir = level_dir / "src" / "practice"
+    sol_practice_dir = level_dir / gen.SOL_DIR / "src" / "practice"
+    learner_files: set[str] = set()
+    try:
+        practice, markdown = gen.generate(level_dir)
+        sol_practice, sol_markdown = gen.generate_solidity(level_dir)
+        anchor_practice, anchor_markdown = gen.generate_anchor(level_dir)
+        ts_practice, ts_markdown = gen.generate_ts(level_dir)
+        targets = [(practice_dir, practice, "rs")] if practice else []
+        targets += [(level_dir / "exercises", {**markdown, **sol_markdown, **anchor_markdown, **ts_markdown}, "md")]
+        if sol_practice:
+            targets.append((sol_practice_dir, sol_practice, "sol"))
+        if anchor_practice:
+            targets.append((level_dir / gen.ANCHOR_DIR / "practice", anchor_practice, "anchor"))
+        if ts_practice:
+            targets.append((level_dir / gen.TS_DIR / "src" / "practice", ts_practice, "ts"))
+        for sub, expected_files, ext in targets:
+            stale = [n for n, c in expected_files.items() if not (sub / n).exists() or (sub / n).read_text(encoding="utf-8") != c]
+            if ext in ("rs", "sol", "anchor", "ts"):
+                manifest = gen.read_manifest(sub)
+                edited = {n for n in stale if n != "mod.rs" and gen.is_learner_modified(sub, n, manifest)}
+                learner_files |= edited
+                stale = [n for n in stale if n not in edited]
+                if edited:
+                    rep.warn(f"{len(edited)} practice files in {sub.relative_to(level_dir)} contain the learner's own code "
+                             "and were not checked against the generator")
+            if stale:
+                rep.err(f"{len(stale)} files in {sub.relative_to(level_dir)} are not regenerated (e.g. {stale[:3]}); run tools/generate.py --force")
+            globs = gen.ANCHOR_PRACTICE_GLOBS if ext == "anchor" else (f"p[0-9]*.{ext}",)
+            extra = [f.relative_to(sub).as_posix() for g in globs for f in sub.glob(g)
+                     if f.relative_to(sub).as_posix() not in expected_files]
+            if extra:
+                rep.err(f"extra files in {sub.relative_to(level_dir)}: {extra[:5]}")
+    except gen.FormatError as e:
+        rep.err(str(e))
+
+    if gen.has_rust(level_dir):
+        check_rust(level, level_dir, modules, total_tests, learner_files, quick, rep)
     if sol_modules:
         check_solidity(level_dir, sol_modules, sol_tests, learner_files, quick, rep)
     if anchor_modules:
         check_anchor(level_dir, anchor_modules, anchor_tests, learner_files, quick, rep)
+    if ts_modules:  # after Anchor: level-12 TypeScript tests load programs from anchor/target/deploy
+        check_ts(level_dir, ts_modules, ts_tests, learner_files, quick, rep)
 
     if links:
         for url in sorted(doc_links):

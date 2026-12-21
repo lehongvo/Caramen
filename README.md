@@ -4,7 +4,7 @@
 
 <!-- PRACTICE_PROGRESS:START -->
 
-_Last updated: 2026-12-20 00:39. Run `python3 -I learn_11_leetcode_practice/tools/progress.py` to refresh._
+_Last updated: 2026-12-21 14:33. Run `python3 -I learn_11_leetcode_practice/tools/progress.py` to refresh._
 
 | Level | Solved | Progress | Started | Next problem |
 | ----- | ------ | -------- | ------- | ------------ |
@@ -19,6 +19,9 @@ _Last updated: 2026-12-20 00:39. Run `python3 -I learn_11_leetcode_practice/tool
 | [9. Solana Program Development](learn_11_leetcode_practice/level_09_solana_programs/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [0801](learn_11_leetcode_practice/level_09_solana_programs/exercises/p0801_account_fields_and_rent.md) |
 | [10. Performance, Systems & Trading Engines](learn_11_leetcode_practice/level_10_performance_trading/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [0901](learn_11_leetcode_practice/level_10_performance_trading/exercises/p0901_benchmark_harness.md) |
 | [11. Interview Practice](learn_11_leetcode_practice/level_11_interview_prep/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [1001](learn_11_leetcode_practice/level_11_interview_prep/exercises/p1001_move_borrow_or_clone.md) |
-| **Total** | **69/600** | `█░░░░░░░░░  12%` | | |
+| [12. Solana Advanced](learn_11_leetcode_practice/level_12_solana_advanced/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [1101](learn_11_leetcode_practice/level_12_solana_advanced/exercises/p1101_anchor1_duplicate_accounts_and_dup.md) |
+| [13. Solidity Advanced](learn_11_leetcode_practice/level_13_solidity_advanced/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [1201](learn_11_leetcode_practice/level_13_solidity_advanced/exercises/p1201_handler_invariant_ghost_variables.md) |
+| [14. Security & Audit](learn_11_leetcode_practice/level_14_security_audit/README.md) | 0/50 | `░░░░░░░░░░   0%` | - | [1301](learn_11_leetcode_practice/level_14_security_audit/exercises/p1301_cross_function_reentrancy.md) |
+| **Total** | **69/750** | `█░░░░░░░░░   9%` | | |
 
 <!-- PRACTICE_PROGRESS:END -->

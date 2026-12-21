@@ -55,7 +55,7 @@
 //!    (it answers `FixedSupply`, error 5), so the program keeps no extra flag.
 //!
 //! The given code creates the accounts; the tests build real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!
@@ -85,7 +85,7 @@
 //! 1. `ctx.accounts.mint.supply` is the supply as of the start of the instruction. The cap check is
 //!    a plain comparison, done before the CPI.
 //! 2. `token::mint_to` takes a `CpiContext` over `token::MintTo { mint, to, authority }`; build it with
-//!    `CpiContext::new_with_signer(program, accounts, &[seeds])`.
+//!    `CpiContext::new_with_signer(program_id, accounts, &[seeds])`.
 //! 3. `token::set_authority(ctx, AuthorityType::MintTokens, None)`, with
 //!    `anchor_spl::token::spl_token::instruction::AuthorityType`; its context holds the current authority
 //!    and the account whose authority changes (here the mint).
@@ -190,7 +190,7 @@ pub enum MintError {
 mod tests {
     use super::*;
     use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
-    use anchor_spl::token::spl_token::instruction::AuthorityType;
+    use test_utils::token::spl_token::instruction::AuthorityType;
     use test_utils::token::{
         get_spl_account, spl_token, Burn, CreateAssociatedTokenAccount, CreateMint, TOKEN_ID,
     };

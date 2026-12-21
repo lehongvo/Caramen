@@ -3,7 +3,7 @@
 //! - **Difficulty:** Medium
 //! - **Topics:** Anchor, SPL Token `approve`, `revoke`, delegated `transfer_checked`, PDA as delegate, account constraints, LiteSVM
 //! - **Source:** Original. Read [Anchor: Transfer Tokens](https://www.anchor-lang.com/docs/tokens/basics/transfer-tokens)
-//!   and [`token::approve`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token/fn.approve.html).
+//!   and [`token::approve`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token/fn.approve.html).
 //!
 //! ## Real-world context
 //!
@@ -48,7 +48,7 @@
 //! by the amount moved; and when it reaches 0 the Token program clears the delegate.
 //!
 //! The given code creates the accounts and checks them (`has_one`, token owners and mints); the tests build real
-//! transactions and run them in [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against
+//! transactions and run them in [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against
 //! your compiled program.
 //!
 //! ## Examples
@@ -75,7 +75,7 @@
 //!
 //! ## Hints
 //!
-//! 1. `token::approve(CpiContext::new(program, token::Approve { to, delegate, authority }), amount)`:
+//! 1. `token::approve(CpiContext::new(program_id, token::Approve { to, delegate, authority }), amount)`:
 //!    `to` is the token account that gets a delegate (confusing name), `authority` its owner, who signs.
 //! 2. A token account's `delegate` is a `COption<Pubkey>`; `let delegate: Option<Pubkey> = source.delegate.into();`
 //!    converts it, and `delegated_amount` is a plain `u64`.
@@ -120,7 +120,7 @@ pub mod p0832_spl_transfer_and_delegates {
         require!(amount > 0, PullError::ZeroAmount);
         token::approve(
             CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 token::Approve {
                     to: ctx.accounts.source.to_account_info(),
                     delegate: ctx.accounts.allowance.to_account_info(),
@@ -149,7 +149,7 @@ pub mod p0832_spl_transfer_and_delegates {
         let seeds: &[&[u8]] = &[b"allowance", source_key.as_ref(), &[allowance.bump]];
         token::transfer_checked(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 token::TransferChecked {
                     from: source.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
@@ -172,7 +172,7 @@ pub mod p0832_spl_transfer_and_delegates {
     pub fn revoke(ctx: Context<Revoke>) -> Result<()> {
         // @solution-start
         token::revoke(CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             token::Revoke {
                 source: ctx.accounts.source.to_account_info(),
                 authority: ctx.accounts.owner.to_account_info(),

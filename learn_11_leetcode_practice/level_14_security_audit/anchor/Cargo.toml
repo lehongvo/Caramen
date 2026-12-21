@@ -1,0 +1,36 @@
+# Solana programs of this level: Anchor 1.2.2 and Pinocchio 0.12, tested with LiteSVM 0.18.4
+# (Solana CLI / Agave 4.1, platform tools v1.54). Build one program with
+#   cargo build-sbf --manifest-path solutions/<crate>/Cargo.toml
+
+[workspace]
+members = ["solutions/*", "practice/*", "test-utils"]
+resolver = "3"
+
+[workspace.package]
+edition = "2021"
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[workspace.lints.clippy]
+result_large_err = "allow"
+
+[workspace.dependencies]
+anchor-lang = "1.2.2"
+anchor-spl = { version = "1.2.2", features = ["memo"] }
+pinocchio = "0.12.0"
+pinocchio-system = "0.7.1"
+pinocchio-token = "0.9.0"
+solana-address = { version = "2", features = ["decode"] }
+spl-discriminator = "0.5.2"
+spl-tlv-account-resolution = "0.11.4"
+spl-transfer-hook-interface = "2.1.0"
+test-utils = { path = "test-utils" }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[profile.dev]
+debug = 0

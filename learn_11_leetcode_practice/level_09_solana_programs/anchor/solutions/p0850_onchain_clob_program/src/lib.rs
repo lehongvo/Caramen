@@ -77,7 +77,7 @@
 //! locked amount back to the owner's free balance.
 //!
 //! The tests run the engine directly and also send real transactions to your compiled program in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html).
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html).
 //!
 //! ## Examples
 //!

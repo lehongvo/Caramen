@@ -1,13 +1,12 @@
 # Anchor programs of level 9. Build one program with `cargo build-sbf --manifest-path <group>/<problem>/Cargo.toml`
 # (the Solana platform tools compile it to target/deploy/<package>.so), then run its LiteSVM tests with
-# `cargo test -p <package>`. Cargo.lock pins versions that the platform tools' Rust 1.84 can build: keep it.
+# `cargo test -p <package>`. Versions: Anchor 1.2.2, LiteSVM 0.18.4 (Solana CLI / Agave 4.1, platform tools v1.54).
 [workspace]
 members = ["solutions/*", "practice/*", "test-utils"]
 resolver = "3"
 
 [workspace.package]
 edition = "2021"
-rust-version = "1.84"
 
 [workspace.lints.rust]
 # Anchor's #[program] macro checks `target_os = "solana"`, which the host compiler does not know.
@@ -18,8 +17,9 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"
 result_large_err = "allow"
 
 [workspace.dependencies]
-anchor-lang = "0.32.1"
-anchor-spl = { version = "0.32.1", default-features = false, features = ["token", "token_2022", "associated_token"] }
+anchor-lang = "1.2.2"
+anchor-spl = "1.2.2"
+bytemuck = { version = "1.25", features = ["derive", "min_const_generics"] }
 test-utils = { path = "test-utils" }
 
 [profile.release]

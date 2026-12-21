@@ -51,7 +51,7 @@
 //!    maker is reported by `has_one` alone: `anchor_lang::error::ErrorCode::ConstraintHasOne`.
 //!
 //! The tests build real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!
@@ -79,7 +79,7 @@
 //!
 //! ## Hints
 //!
-//! 1. Use `token::transfer(CpiContext::new(token_program, Transfer { from, to, authority }), amount)`
+//! 1. Use `token::transfer(CpiContext::new(token_program.key(), Transfer { from, to, authority }), amount)`
 //!    for transfers the user signs, and `CpiContext::new_with_signer(..., signer_seeds)` when the
 //!    escrow PDA is the authority.
 //! 2. The signer seeds are `&[&[b"escrow", escrow.maker.as_ref(), &escrow.seed.to_le_bytes(), &[escrow.bump]]]`.
@@ -504,9 +504,14 @@ mod tests {
         accounts.maker = attacker.pubkey();
         accounts.maker_ata_b = ata(&attacker.pubkey(), &m.mint_b);
         let result = exchange(&mut svm, &attacker, accounts);
-        assert_eq!(
-            custom_error(&result),
-            Some(anchor_lang::error::ErrorCode::ConstraintHasOne as u32)
+        // The attacker's token account for B now sits in two mutable slots, so Anchor 1.x rejects
+        // the duplicate (2040) before `has_one` runs (2001). Either error stops the attack.
+        let has_one = anchor_lang::error::ErrorCode::ConstraintHasOne as u32;
+        let duplicate = anchor_lang::error::ErrorCode::ConstraintDuplicateMutableAccount as u32;
+        let code = custom_error(&result);
+        assert!(
+            code == Some(has_one) || code == Some(duplicate),
+            "expected {has_one} or {duplicate}, got {code:?}"
         );
         assert_eq!(
             balance(&svm, ata(&escrow_address(&m.maker.pubkey(), 1), &m.mint_a)),

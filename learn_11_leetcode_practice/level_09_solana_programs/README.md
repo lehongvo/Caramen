@@ -9,7 +9,7 @@ and the Solana Foundation's program engineer role lists "state compression, acco
 ([Solana Foundation](https://jobs.solana.com/companies/solana-foundation-2/jobs/55766630-solana-program-engineer)).
 This level has two parts. 17 problems are plain Rust on a std-only model of Solana's data structures:
 accounts and lamports, Borsh, compact-u16, transaction messages, PDA derivation with a real ed25519 curve check,
-associated token addresses, zero-copy token accounts and compute budgets. The other 33 are real Anchor 0.32
+associated token addresses, zero-copy token accounts and compute budgets. The other 33 are real Anchor 1.2
 programs that you compile and run in LiteSVM, an in-process Solana VM. Each problem's **Real-world context**
 section names the job requirement it trains.
 
@@ -23,14 +23,16 @@ section names the job requirement it trains.
   SHA-256, so this level also works on its own.
 - For the Anchor problems (0811 and later): the Solana CLI / Agave tools, which provide `cargo build-sbf`
   ([install guide](https://docs.anza.xyz/cli/install); check it with `cargo build-sbf --version`). The programs
-  were tested with Agave 2.3.13 (`solana-cargo-build-sbf 2.3.13`, platform-tools v1.48, Rust 1.84.1); use 2.3 or
-  newer. The first `cargo build-sbf` downloads the platform tools, so it needs a network connection. The workflow
+  were tested with Agave 4.1.2 (`solana-cargo-build-sbf 4.1.0`, platform-tools v1.54, Rust 1.89), Anchor 1.2.2
+  and LiteSVM 0.18.4; use Agave 4.1 or newer. The first `cargo build-sbf` downloads the platform tools, so it needs a network connection. The workflow
   below uses `cargo` only, so the `anchor` CLI is not needed.
 - Read the [Anchor docs](https://www.anchor-lang.com/docs) basics before 0811: the
   [program structure](https://www.anchor-lang.com/docs/basics/program-structure) page, then
   [PDAs](https://www.anchor-lang.com/docs/basics/pda) before 0823 and [CPI](https://www.anchor-lang.com/docs/basics/cpi)
-  before 0827. The API docs are at [docs.rs/anchor-lang](https://docs.rs/anchor-lang/0.31.1/anchor_lang/) (docs.rs has no
-  build of 0.32; the API is the same for these problems) and [docs.rs/litesvm](https://docs.rs/litesvm/0.7.1/litesvm/).
+  before 0827. The API docs are at [docs.rs/anchor-lang](https://docs.rs/anchor-lang/1.2.2/anchor_lang/) and
+  [docs.rs/litesvm](https://docs.rs/litesvm/0.18.4/litesvm/). If you know Anchor 0.x: `CpiContext::new` now takes the
+  program id (`program.key()`), `Context` has one lifetime, and duplicate mutable `Account<T>` fields are rejected
+  for you (see 0818).
 
 ## What you will practice
 
@@ -55,11 +57,11 @@ section names the job requirement it trains.
 - PDAs, bumps, seed design and CPI with `invoke_signed`:
   [Anchor PDAs](https://www.anchor-lang.com/docs/basics/pda),
   [`Pubkey::find_program_address`](https://docs.rs/solana-pubkey/latest/solana_pubkey/struct.Pubkey.html),
-  [`CpiContext`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/context/struct.CpiContext.html).
+  [`CpiContext`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/context/struct.CpiContext.html).
 - SPL Token, associated token accounts and Token-2022 extensions: the TLV account layout, transfer fees and
   default-frozen accounts for a KYC-gated (permissioned) mint:
-  [`anchor_spl::token`](https://docs.rs/anchor-spl/0.31.1/anchor_spl/token/index.html),
-  [`anchor_spl::token_2022`](https://docs.rs/anchor-spl/0.31.1/anchor_spl/token_2022/index.html),
+  [`anchor_spl::token`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token/index.html),
+  [`anchor_spl::token_2022`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token_2022/index.html),
   [`transfer_fee`](https://docs.rs/spl-token-2022/latest/spl_token_2022/extension/transfer_fee/index.html).
 - DeFi building blocks (escrow, vesting, AMM, lending, order book) with `u128` intermediates, explicit rounding
   direction and time from the `Clock` sysvar:
@@ -67,7 +69,7 @@ section names the job requirement it trains.
   [`Clock`](https://docs.rs/solana-clock/latest/solana_clock/struct.Clock.html),
   [sysvars](https://docs.anza.xyz/runtime/sysvars).
 - Testing a program the way auditors do, with real transactions in an in-process VM, and compute budgets:
-  [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html),
+  [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html),
   [Anchor testing with LiteSVM](https://www.anchor-lang.com/docs/testing/litesvm),
   [`solana-compute-budget-interface`](https://docs.rs/solana-compute-budget-interface/latest/solana_compute_budget_interface/).
 
@@ -116,8 +118,8 @@ cargo test -p p0811_owner_check                                          # run i
    `target/deploy/<package>.so` and stop with a message that names the build command if the file is missing or
    older than `src/lib.rs`.
 4. The first Anchor build compiles Anchor and LiteSVM and takes several minutes; later builds are faster.
-   Do not run `cargo update` in `anchor/`: `Cargo.lock` pins versions that the Solana platform tools (Rust 1.84)
-   can build. Run the `cargo` commands inside `anchor/`, which is its own Cargo workspace: `cargo test` in the
+   `Cargo.lock` pins versions that build with the platform tools above; if you run `cargo update`, rebuild and rerun
+   the tests to make sure nothing moved. Run the `cargo` commands inside `anchor/`, which is its own Cargo workspace: `cargo test` in the
    level directory does not run the Anchor tests, and `cargo test` in `anchor/` without `-p` would try
    every crate (66 programs). The tests look for the program in `anchor/target/deploy/`, so do not set `CARGO_TARGET_DIR`.
 5. Problem 0849 is different: its starter is a working program with six planted vulnerabilities, not `todo!()`
@@ -149,7 +151,7 @@ cargo test -p p0811_owner_check                                          # run i
 | 0815 | [Type Cosplay Defense for a Points Admin](exercises/p0815_type_cosplay_defense.md) | Medium | Anchor, type cosplay, account discriminator, `Discriminator`, `Owner`, `AccountDeserialize`, generics with trait bounds, LiteSVM | Original |
 | 0816 | [Initialize Once, Stop the Re-initialization Attack](exercises/p0816_init_once_and_reinit_attack.md) | Medium | Anchor, account initialization, re-initialization attack, discriminator as initialized marker, `AccountSerialize`, raw account data, LiteSVM | Original |
 | 0817 | [Safe Account Closing and the Revival Attack](exercises/p0817_safe_close_and_revival.md) | Hard | Anchor, closing accounts, revival attack, closed-account discriminator, direct lamport transfer, `AccountDeserialize`, multi-instruction transactions, LiteSVM | Original |
-| 0818 | [Rejecting the Same Mutable Account Twice](exercises/p0818_duplicate_mutable_accounts.md) | Medium | Anchor, duplicate mutable accounts, account aliasing, `Account<T>` write-back order, slices and `contains`, checked arithmetic, LiteSVM | Original |
+| 0818 | [Rejecting the Same Mutable Account Twice](exercises/p0818_duplicate_mutable_accounts.md) | Medium | Anchor, duplicate mutable accounts, account aliasing, zero-copy `AccountLoader`, slices and `contains`, checked arithmetic, LiteSVM | Original |
 | 0819 | [Remaining Accounts Validation](exercises/p0819_remaining_accounts_validation.md) | Medium | Anchor, `ctx.remaining_accounts`, `Account::try_from`, `Account::exit`, duplicate accounts, custom errors, LiteSVM | Original |
 | 0820 | [Sysvar Clock Checks](exercises/p0820_sysvar_clock_checks.md) | Medium | Anchor, sysvars, `Clock`, `UncheckedAccount`, address check, checked time arithmetic, closing accounts, LiteSVM | Original |
 | 0821 | [Checked Math and Casts](exercises/p0821_checked_math_and_casts.md) | Medium | Anchor, checked arithmetic, `u128` intermediates, `u64::try_from`, rounding direction, signed deltas, custom errors, LiteSVM | Original |

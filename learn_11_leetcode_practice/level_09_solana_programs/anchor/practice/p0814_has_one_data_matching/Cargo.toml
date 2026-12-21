@@ -2,7 +2,6 @@
 name = "p0814_has_one_data_matching_practice"
 version = "0.1.0"
 edition.workspace = true
-rust-version.workspace = true
 
 [lib]
 crate-type = ["cdylib", "lib"]

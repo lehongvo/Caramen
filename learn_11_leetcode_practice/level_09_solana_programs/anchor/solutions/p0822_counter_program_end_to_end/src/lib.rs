@@ -41,7 +41,7 @@
 //! The tests check all of it, plus the instruction data Anchor dispatches on.
 //!
 //! The tests build real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!

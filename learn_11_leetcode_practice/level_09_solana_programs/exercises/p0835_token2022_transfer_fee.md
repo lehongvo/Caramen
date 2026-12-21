@@ -3,7 +3,7 @@
 - **Difficulty:** Hard
 - **Topics:** Anchor, Token-2022, transfer-fee extension, round-up fee math, `u128` arithmetic, fee schedule by epoch, `transfer_checked_with_fee`, LiteSVM
 - **Source:** Original. Read [`TransferFee`](https://docs.rs/spl-token-2022/8.0.1/spl_token_2022/extension/transfer_fee/struct.TransferFee.html)
-  and [`get_mint_extension_data`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token_interface/fn.get_mint_extension_data.html).
+  and [`get_mint_extension_data`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token_interface/fn.get_mint_extension_data.html).
 
 ## Real-world context
 
@@ -50,7 +50,7 @@ You write four things:
    When a computation returns `None`, fail with `FeeError::Math`.
 
 The given code defines the accounts; the tests build a real Token-2022 mint with the extension, send real
-transactions and run them in [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against
+transactions and run them in [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against
 your compiled program.
 
 ## Examples

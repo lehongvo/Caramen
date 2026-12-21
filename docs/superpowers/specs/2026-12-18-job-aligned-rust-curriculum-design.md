@@ -3,6 +3,7 @@
 - Ngày: 2026-12-18
 - Trạng thái: **xong toàn bộ level 02–10 (2026-12-19)**: 450 bài, mỗi level 50 bài, `check.py` 0 lỗi. Level 06 dùng Tokio + Axum; level 08 gồm 25 bài Rust + 25 bài Solidity/Foundry (`solidity/`); level 09 gồm 17 bài Rust thuần (mini-runtime std: 0801–0810, 0823–0825, 0834, 0836, 0837, 0848) + 33 chương trình Anchor 0.32 test bằng LiteSVM (`anchor/`). Giai đoạn 1 (level 02): `docs/superpowers/plans/2026-12-18-learn11-phase1-foundation-level02.md`.
 - Cập nhật 2026-12-19 (**đã xong 2026-12-20**): nghiên cứu lại thị trường 2026 (báo cáo: `docs/research/2026-12-19-blockchain-rust-job-market.md`), thay 24 bài ở level 03–10 để bám yêu cầu 2027–2028 (mục 4.5) và thêm **level 11 – Interview Practice** (1001–1050, `level_11_interview_prep/`). Tổng cộng 500 bài ở level 02–11; `check.py --all` 0 lỗi. Các bài review (1023, 1034–1040, 1042, 1050) dùng dòng `**Review task:**` thay cho `todo!()`.
+- Cập nhật 2026-12-21 (**đã xong 2026-12-21**): nghiên cứu thị trường Solidity, Solana và audit (báo cáo `docs/research/2026-12-21-solidity-solana-audit-market.md`, ghi chú `docs/research/notes/`), thêm **level 12 – Solana Advanced** (1101–1150: Anchor 1.2.2, Token-2022, Pinocchio, client TypeScript `@solana/kit`), **level 13 – Solidity Advanced** (1201–1250: Foundry 1.11, Hardhat 3 + TypeScript/viem) và **level 14 – Security & Audit** (1301–1350: EVM + Solana, dựng lại vụ hack thật, fuzz, báo cáo audit). Level 09 nâng lên Anchor 1.2.2 / Agave 4.1.2 / LiteSVM 0.18.4; level 08 thêm Hardhat 3. Thiết kế: `docs/superpowers/specs/2026-12-21-solana-solidity-audit-levels-design.md`. Tổng 650 bài ở level 02–14 (750 bài kể cả level 01).
 - Phạm vi: thay 900 bài của level 02–10 bằng 9 topic × 50 bài = 450 bài. Level 01 (100 bài) giữ nguyên.
 - Mục tiêu nghề nghiệp: blockchain **Rust + Solidity** (Solana, EVM), Rust backend, phỏng vấn, nhìn tới thị trường **2027**.
 
@@ -191,6 +192,71 @@ Ashby/Greenhouse/Lever/Workable (khoảng 45 công ty, 1.589 tin có ngày đăn
 | M22 | [The Block – Helius mua Light Protocol](https://theblock.co/news/deals/2026-06-10-solana-infrastructure-firm-helius-acquires-light-protocol-expand-onchain-privacy-403982) | 2026-06-10: hướng tới lớp privacy ZK trên Solana |
 | M23 | [Ethereum Foundation – Fusaka](https://blog.ethereum.org/2025/11/06/fusaka-mainnet-announcement) | 2025-12-03: PeerDAS, sau đó các fork tăng blob |
 
+### 2.8 Nguồn bổ sung cho level 12–14 (tra cứu ngày 2026-12-21)
+
+Lần tra cứu thứ ba, cho ba hướng bạn chọn: Solana program developer, Solidity developer và auditor. Bốn agent
+đọc trang tuyển dụng, API công khai của Ashby/Greenhouse/Lever/Workable, khảo sát Solidity 2025 và các take-home
+công khai; báo cáo: `docs/research/2026-12-21-solidity-solana-audit-market.md`. Mọi câu trong ngoặc kép ở bảng
+dưới đã được tải lại trang gốc ngày 2026-12-21 và so khớp nguyên văn bằng script; nguồn không tải được (403 hoặc
+cần JavaScript) được xếp vào nhóm X/U và chỉ được diễn giải.
+
+| ID | Vị trí – công ty | Mảng | Trạng thái khi đọc | Yêu cầu nổi bật |
+|---|---|---|---|---|
+| J51 | [Solana Program Engineer – Zama](https://web3.career/solana-program-engineer-zama/156736) | Solana on-chain | mở, ~2026-12-08 | ship mainnet + audit, Anchor, PDA/CPI/signer, CU, Token-2022; "You have shipped a Solana program to mainnet that holds real value, and maintained it through upgrades and at least one external audit.", "You are proficient with Anchor.", "PDAs and seeds, account validation, CPIs and signer privileges, rent, and upgrade authority", "compute units, account size, transaction size, versioned transactions", "SPL Token and Token-2022, associated token accounts, and mint and freeze authorities" |
+| J52 | [Senior Engineer, Solana – R3](https://careers.r3.com/jobs/8433229-senior-engineer-solana) | Solana DeFi/RWA | mở, 2026-09-22 | vault, lending, PDA, CPI, giới hạn compute; "Design and build Solana programs (Rust/Anchor) for vaults, lending markets, or related liquidity infrastructure.", "Solid understanding of Solana's account model, PDAs, CPI, transaction/compute limits" |
+| J53 | [Staff Solana Program Engineer – Baton (pump.fun)](https://jobs.ashbyhq.com/batoncorporation/1b2ef7c1-b5a4-40e0-8bad-40f3ca790ed6) | Solana on-chain | mở, 2026-01-20 | tối ưu CU, layout account; "Design and implement high-performance Solana programs in Rust that handle significant transaction volume", "Optimise compute usage, account layouts, and transaction flows for latency and throughput" |
+| J54 | [Senior Smart Contract Engineer (SVM) – Ellipsis Labs](https://jobs.ashbyhq.com/ellipsislabs/35aad59f-fa9d-4624-9efd-71c6a4f3fd15) | Solana perps | mở | có và không có Anchor, làm việc với auditor; "Experience building, deploying, and maintaining SVM smart contracts in production, with and without Anchor", "Experience working with auditors", "Deep understanding of Solana and low-level SVM concepts" |
+| J56 | [Senior Blockchain Security Engineer – Rain](https://jobs.ashbyhq.com/rain/aa39ee38-a16f-4538-9137-fa517c66fd6b) | bảo mật EVM + Solana | mở, 2026-11-17 | review upgrade, triage finding từ AI red team, fuzz/invariant; "Review smart contract changes and upgrades before they ship, across Solidity (EVM), Rust (Solana), and Soroban (Stellar).", "triage findings from audits, our AI red team, and our bug bounty", "fuzzing and invariant tests" |
+| J57 | [Senior Solana Engineer – M0](https://venturecareers.galaxy.com/companies/m0/jobs/80052100-senior-solana-engineer) | Solana stablecoin | đã đóng 2026-07 | stablecoin, Token-2022 extensions, CU, chuẩn bị audit; "Architect and develop Solana programs in Rust, using Anchor and/or native frameworks", "Maintain and extend M0's existing issuance infrastructure, with a focus on Token-2022 extensions", "Optimize programs for compute unit usage, account size, and transaction packing", "Prepare codebases for third-party audits, including writing comprehensive tests, invariants, and fuzz harnesses" |
+| J58 | [Systems Engineer, Transaction Landing – Temporal](https://go.temporal.xyz/hiring/systems-tl) | Solana hạ tầng | mở, 2026-09-03 | gửi giao dịch vào block nhanh và chắc; "A customer hands us a transaction. We get it into a block as fast and as reliably as physically possible." |
+| J60 | [Senior Security Engineer, Product – Jito Labs](https://jobs.ashbyhq.com/jito-labs/4422a816-97a3-444c-96ef-b37a6c5e59df) | bảo mật Solana | mở, 2026-10-02 | bảo mật SVM, fuzz, property-based test; "Smart contract or onchain security experience, particularly on Solana or another SVM chain", "Experience with fuzzing, formal verification, or property-based testing of financial logic" |
+| J61 | [Solutions Engineer – Helius](https://jobs.ashbyhq.com/helius/e98b2c54-2baa-4bc5-8bd8-eb5b1b35b910) | Solana (cửa junior) | mở, 2026-06-10 | 1–2 năm, TypeScript + Rust; "1-2 years of experience in a technical role (support, engineering, solutions or devrel)", "Comfort reading and writing code (TypeScript & Rust preferred)" |
+| J62 | [Software Engineer – 2027 New Grads – Ellipsis Labs](https://jobs.ashbyhq.com/ellipsislabs/256c2ec2-01c8-4ff6-9ad0-b926fe40472d) | Solana (new grad) | mở, 2026-03-26 | new grad 2027, Rust hoặc TypeScript; "Familiarity with blockchain technology (Solana a plus)", "Rust or TypeScript proficiency" |
+| J63 | [Software Engineer (Early Career) – Gauntlet](https://jobs.lever.co/gauntlet/2e8b0930-3890-444d-8bce-ff30228f9565) | DeFi (cửa junior) | mở, 2026-12-17 | 0–2 năm, Solidity/EVM/Solana; "Typically 0-2 years of professional experience", "Hands-on experience with blockchain infrastructure, smart contracts, Solidity, the EVM, or non-EVM ecosystems such as Solana." |
+| J64 | [Senior Smart Contract Engineer – CoinList](https://web3.career/senior-smart-contract-engineer-coinlist/155815) | EVM | mở, 2026-10-27 | Foundry/Hardhat, fork test, fuzz/invariant, storage/gas/ABI; "Foundry (preferred) or Hardhat, fork tests, fuzzing and invariants", "Storage layout and packing, gas mechanics, memory versus calldata versus storage, ABI encoding" |
+| J65 | [Blockchain Security Engineer (Smart Contract) – BNY](https://web3.career/blockchain-security-engineer-smart-contract-bny/156461) | bảo mật EVM (ngân hàng) | mở, 2026-11-24 | storage, delegatecall, proxy, chữ ký, gas; "Strong proficiency in Solidity and the EVM, including storage, delegatecall, proxies, signatures, gas behavior, and transaction lifecycle." |
+| J66 | [Senior Smart Contract Engineer – Uniswap Labs](https://jobs.ashbyhq.com/uniswap/9a047e27-54dd-44df-9c0c-4ca6bc2d57bf) | DeFi EVM | mở, 2026-03-18 | Solidity production, EVM sâu; "4+ years of experience building and releasing production grade Solidity contracts", "A deep understanding of the Ethereum Virtual Machine" |
+| J67 | [Senior Protocol Engineer – Morpho](https://jobs.ashbyhq.com/morpho/4d0d5b42-caca-47cc-8131-12cccd5691a5) | lending EVM | mở, 2026-11-27 | lending, contract giữ TVL lớn; "2+ years of smart contract development on contracts securing significant TVL" |
+| J68 | [Senior Smart Contract Engineer – KOR Protocol](https://web3.career/senior-smart-contract-engineer-kor-protocol/156733) | EVM stablecoin/payments | mở, ~2026-12 | Hardhat/Foundry, nối contract với backend bằng ethers; "You will work in Solidity with Hardhat or Foundry, connect contracts to backend services through Ethers or Web3" |
+| J69 | [Senior Engineer, Custody Engineering (Tokenization) – Bullish](https://web3.career/senior-engineer-custody-engineering-tokenization-bullish/150575) | token hoá | mở, 2026-06-16 | Foundry/Hardhat + viem/ethers; "Foundry or Hardhat, and integration libraries such as Viem or Ethers.js" |
+| J70 | [Senior Smart Contract Engineer – Galaxy](https://web3.career/senior-smart-contract-engineer-galaxy/150338) | EVM | mở, 2026-06-10 | invariant + fuzz mặc định; "Strong testing discipline that includes invariant and fuzz testing as a default" |
+| J71 | [Software Engineer II, Blockchain – Circle](https://web3.career/software-engineer-ii-blockchain-circle/156450) | stablecoin (cửa junior) | mở, 2026-11-23 | 0–4 năm backend, Solidity/Rust là điểm cộng, dùng AI; "0-4+ years of backend software development experience, ideally using Golang", "Experience with Solidity, Rust, or Move for smart contract or blockchain development. Experience using AI tools for coding, testing, and troubleshooting." |
+| J72 | [Senior Offensive Security Pentester (Crypto) – Citi](https://web3.career/senior-offensive-security-pentester-crypto-and-digital-assets-senior-vice-president-citi/156402) | bảo mật (ngân hàng) | mở, 2026-11-20 | review code contract thủ công + tự động; "Perform manual and automated source code reviews of smart contracts written in Solidity, Rust, Go, or Vyper" |
+| J74 | [Web3 Security Engineer – Sky Mavis (TP.HCM)](https://jobs.ashbyhq.com/skymavis/4b58a7cf-538a-44c7-908b-da8918348efb) | bảo mật (VN) | mở, 2026-03-06 | 2+ năm, đã audit contract, Solidity; "Strong knowledge of Solidity." |
+| J75 | [Blockchain Security Expert – Security Audit Track – CertiK](https://jobs.lever.co/certik/d3b215da-1367-4a98-9fcf-4a63249125da) | audit | 2025-11-17 | lớp lỗi kinh điển: reentrancy, sandwich, overflow; "Can write and deploy smart contracts/blockchain infrastructure and write tests with frameworks.", "Familiar with classic attack vectors and vulnerabilities such as reentrancy, sandwich attacks, overflow/underflow" |
+| J76 | [Blockchain Engineer – Ondo Finance](https://job-boards.greenhouse.io/ondofinance/jobs/4521614009) | RWA | mở, 2026-11-25 | token hoá RWA; "5+ years of software engineering experience. 3+ years in blockchain engineering" |
+| J77 | [Staff Protocol Engineer, Smart Contracts – PriorMarket](https://web3.career/staff-protocol-engineer-smart-contracts-priormarket/156416) | EVM escrow | mở, 2026-11-21 | escrow, invariant |
+| J78 | [Senior Software Engineer, Onchain Architect – Alpaca](https://web3.career/senior-software-engineer-onchain-architect-multimodal-clearing-alpaca/156652) | thanh toán/clearing | mở, ~2026-12 | EIP-712, dịch vụ cạnh contract; "Implement an EIP-712 voucher schema counterparties can sign" |
+| J79 | [Staff Protocol Engineer – Fomo](https://web3.career/staff-protocol-engineer-fomo/156222) | intent/solver | mở, ~2026-11 | bot, relayer, solver, keeper, indexer; "execution bots, relayers, solvers, keepers, or indexers" |
+| J80 | [Senior Smart Contract Engineer (Blockchain Protocol) – Varmeta (Hà Nội)](https://vn.joboko.com/viec-lam-remote-vietnam-senior-smart-contract-engineer-blockchain-protocol-xvi6873177) | EVM (VN) | mở, hạn 2027-01-05 | Hardhat, Foundry; "Familiarity with Web3 tooling and frameworks, such as Hardhat, Foundry, Truffle" |
+| X11 | [Full-Stack Solana Developer – FBYT](https://fbyt.io/careers) | Solana full-stack | mở, 2026-11-04; trang chặn bot hoặc cần JavaScript, chỉ diễn giải | Rust + Anchor + TypeScript, ký giao dịch |
+| X12 | [Custody Software Engineer (Rust) – Backpack](https://sugared-duckling-ec8.notion.site/Custody-Software-Engineer-Rust-379bc95efcca808a813dc649c9fab945) | custody | mở, 2026-11-03; trang chặn bot hoặc cần JavaScript, chỉ diễn giải | custody, ký giao dịch, nạp/rút |
+| X13 | [Web3 Security Triager (AuditAgent & AgentArena) – Nethermind](https://cryptojobslist.com/jobs/web3-security-triager-auditagent-at-nethermind) | bảo mật + AI | đã tuyển xong, 2026-02-03; trang chặn bot hoặc cần JavaScript, chỉ diễn giải | triage finding của AI, viết PoC |
+| U8 | [Upwork – Senior Solana Rust / Anchor Engineer](https://www.upwork.com/jobs/Senior-Solana-Rust-Anchor-Engineer_~022132941143915406483) | freelance Solana | 2026-12, $7.500 trọn gói; trang chặn bot, chỉ diễn giải | vesting SPL, staking, OTC |
+
+| ID | Đề phỏng vấn / take-home | Nội dung |
+|---|---|---|
+| I20 | [OtterSec – Security Researcher application challenge](https://osec.io/careers/security-researcher) | tìm tx.value + tx.data không revert trên contract đã deploy; "Please use Foundry or similar tools to run local tests." |
+| I21 | [OpenZeppelin – Blockchain Security Researcher (quy trình tuyển)](https://boards-api.greenhouse.io/v1/boards/openzeppelin/jobs?content=true) | vòng thử việc có trả lương: review code; "Paid work trial (paid code review assessment)" |
+| I22 | [Olympix take-home (exploit + PoC)](https://github.com/HenryLodge/Olympix-Take-Home) | chọn một vụ hack, dựng PoC và công cụ ngăn nó; "Look through DeFi exploits within the last 18 months" |
+| I23 | [Helius take-home (index token transfer)](https://github.com/SeanC66/helius-take-home) | LaserStream + getBlock backfill + Postgres, dead-letter |
+| I24 | [Take-home Solidity: ERC-20 kiểu WETH chia cổ tức ETH (Hardhat)](https://github.com/pnyishar/Assessment_solidity) | mint/burn có ETH bảo chứng, chia cổ tức theo tỉ lệ, gas |
+
+| ID | Nguồn bảo mật | Nội dung |
+|---|---|---|
+| SEC6 | [Immunefi – 2026 Solana hacks](https://immunefi.com/blog/research/2026-solana-hacks/) | 13 protocol chỉ trên Solana bị hack năm 2026, 347,4 triệu USD; "6 in 10 critical vulnerabilities on Solana projects came after the first year" |
+| SEC7 | [Paradigm – EVMbench](https://www.paradigm.xyz/2026/02/evmbench) | AI khai thác được phần lớn lỗi critical của Code4rena; "Today, GPT-5.3-Codex exploits over 70%." |
+| SEC8 | [Trail of Bits – Becoming a smart contract auditor](https://blog.trailofbits.com/2025/07/23/inside-ethcc8-becoming-a-smart-contract-auditor/) | luyện audit qua contest công khai; "Your performance on these public leaderboards becomes your resume in this highly meritocratic field." |
+
+| ID | Nguồn | Số liệu / thay đổi |
+|---|---|---|
+| M24 | [Solidity Developer Survey 2025](https://www.soliditylang.org/blog/2026/04/15/solidity-developer-survey-2025-results/) | Foundry là framework chính của 57%, Hardhat 33% (v3 18%, v2 15%) |
+| M25 | [Hardhat – Migrate from Foundry](https://hardhat.org/docs/migrate-from-foundry) | Hardhat 3 chạy test Solidity kiểu forge-std và test TypeScript (node:test + viem) trong cùng project Foundry |
+| M26 | [Anchor 1.2.0 release notes](https://www.anchor-lang.com/docs/updates/release-notes/1-2-0) | Solana khuyến nghị 4.1.2, platform-tools v1.57, SBPF v3 |
+| M27 | [Pinocchio](https://github.com/anza-xyz/pinocchio) | thư viện program không phụ thuộc, zero-copy, tiết kiệm CU |
+| M28 | [@solana/kit](https://github.com/anza-xyz/kit) | SDK TypeScript hiện hành cho client Solana (thay web3.js 1.x) |
+
+
 ## 3. Danh mục yêu cầu (requirement catalog)
 
 Mỗi yêu cầu được rút ra từ ít nhất một nguồn ở mục 2. Cột "Nguồn" là bằng chứng.
@@ -291,6 +357,13 @@ Mỗi yêu cầu được rút ra từ ít nhất một nguồn ở mục 2. C�
 | S14 | Pinocchio/no_std: đọc input của entrypoint, view zero-copy | J45, J46, M19, M20 |
 | S15 | Versioned transaction, address lookup table, đóng gói transaction | J44 |
 | S16 | Token-2022 extensions (default account state, freeze/thaw theo KYC) | J43, J44, J50 |
+| S17 | Anchor 1.x chuyên sâu: `dup`, `InterfaceAccount`, `AccountLoader` zero-copy, `realloc`, `emit_cpi!`, `init_if_needed`, upgrade authority | J51, J54, M18, M26 |
+| S18 | Token-2022 extensions trong chương trình: non-transferable, permanent delegate, transfer fee, metadata, interest-bearing, transfer hook, memo, close authority | J51, J57 |
+| S19 | Program không dùng Anchor (Pinocchio) và tối ưu compute unit | J53, J54, J57, M19, M27 |
+| S20 | Kiểm thử program: LiteSVM, tua thời gian, fixture, property/invariant, đường lỗi | J57, J60, J54 |
+| S21 | Program stablecoin, thanh toán, RWA, oracle, lending, multisig, timelock | J52, J57, J51 |
+| S22 | Client TypeScript với `@solana/kit` | X11, J61, J62, M28 |
+| S23 | Hạ tầng off-chain bằng Rust: stream account, transaction landing, indexer, custody | J58, X12, I23 |
 
 ### 3.7 E – EVM & Solidity
 
@@ -310,6 +383,14 @@ Mỗi yêu cầu được rút ra từ ít nhất một nguồn ở mục 2. C�
 | E12 | Typed transaction (EIP-2718) và uỷ quyền EIP-7702 | M8, J29 |
 | E13 | Thực thi song song kiểu Glamsterdam: block-level access list | M7, J27, J29, J37 |
 | E14 | Intent/solver (ERC-7683) và token có kiểm soát (ERC-3643) | J32, J31, M13 |
+| E15 | Foundry nâng cao: invariant theo handler, differential fuzz, fork offline, gas, `forge script`, mutation | J64, J70, J56 |
+| E16 | Hardhat 3 + TypeScript (viem, node:test): test tích hợp, Ignition, script deploy, network helpers | J68, J69, J64, J80, M24, M25 |
+| E17 | Ký off-chain bằng TypeScript: EIP-2612 permit, Permit2, EIP-7702 | J78, J69, J65 |
+| E18 | Toán và giao thức DeFi nâng cao: mulDiv 512-bit, lãi suất, thanh lý, tick math, StableSwap, vault, oracle | J66, J67, J52 |
+| E19 | Stablecoin, RWA, thanh toán trên EVM: minter, compliance, ERC-7540, Permit2, stream, escrow | J76, J68, J71, M16 |
+| E20 | Cross-chain messaging và bridge: nonce, replay, rate limit, burn-mint, challenge period | J31, J79 |
+| E21 | Nâng cấp, governance và vận hành an toàn: beacon, layout, governor/timelock, guard, CREATE3, pause | J65, J56 |
+| E22 | Dịch vụ cạnh contract: indexer, keeper, relayer, address book | J79, J78 |
 
 ### 3.8 T – Trading
 
@@ -349,6 +430,18 @@ Mỗi yêu cầu được rút ra từ ít nhất một nguồn ở mục 2. C�
 | N20 | Vòng kỹ thuật Solana cho freelancer: account model, PDA, CPI, compute unit, priority fee | I14 |
 | N21 | Toán DeFi/MEV khi phỏng vấn: arbitrage, sandwich, liquidation | J33, J48 |
 | N22 | DSA đồ thị, heap, cây Fenwick ở công ty crypto | I06, I08 |
+
+### 3.10 Z – Bảo mật & audit
+
+| ID | Yêu cầu | Nguồn |
+|---|---|---|
+| Z1 | Lớp lỗi EVM: reentrancy, initializer, replay chữ ký, làm tròn, oracle, delegatecall, slippage, DoS, call không kiểm tra | J65, J75, J72, R1 |
+| Z2 | Lớp lỗi Solana: CPI tuỳ ý, PDA dùng chung, has_one, revival, type cosplay, sysvar giả, bẫy Token-2022, oracle cũ | J51, J60, SEC1, SEC2, SEC3, SEC6 |
+| Z3 | Viết PoC exploit và bản vá có test chứng minh | X13, I20, I22, J75 |
+| Z4 | Dùng fuzz, invariant, differential để tìm lỗi | J56, J60, J70 |
+| Z5 | Quy trình audit: mức độ nghiêm trọng, viết finding, lọc báo cáo do AI tạo, review bản vá | J56, X13, SEC7, I21, SEC8 |
+| Z6 | Kiểm tra giao dịch multisig, upgrade và governance trước khi ký | J56, J65 |
+| Z7 | Dựng lại vụ hack có thật từ post-mortem | I22, SEC6, SEC8 |
 
 ## 4. Quyết định thiết kế
 
@@ -417,6 +510,20 @@ Tiêu chí thay bài:
 | 09 | 0804 borsh_struct_vec_option_enum → token2022_extension_tlv; 0810 program_logs_call_tree → v0_message_lookup_tables; 0842 lp_token_liquidity → kyc_gated_token2022_mint | Token-2022 extensions (J43, J44), đóng gói transaction (J44); Pinocchio zero-copy đã có ở 0836; Borsh đã có ở 0803, AMM ở 0841 |
 | 10 | 0922 design_circular_queue (LC 622) → perp_funding_rate; 0924 macro_repetition → mark_price_from_index; 0925 macro_newtype_generator → auto_deleveraging_queue | J37 "liquidation and ADL"; ring buffer đã có ở 0919–0920, macro còn 0923, 0926, 0927 |
 | 11 | mới: 1001–1050 | 7 vòng phỏng vấn theo I08–I19 |
+
+### 4.6 Cập nhật 2026-12-21: level 12–14 (Solana, Solidity, audit)
+
+Bạn yêu cầu (2026-12-21) tập trung hơn vào Rust Solana và Solidity, thêm Hardhat bên cạnh Foundry, học TypeScript và
+nghiên cứu lại thị trường. Mục tiêu: Solana program developer (ưu tiên hơn một chút) và Solidity developer ngang nhau,
+cộng hướng auditor/bảo mật. Báo cáo: `docs/research/2026-12-21-solidity-solana-audit-market.md`. Thiết kế chi tiết:
+`docs/superpowers/specs/2026-12-21-solana-solidity-audit-levels-design.md`.
+
+- Thêm **level 12 Solana Advanced** (1101–1150), **level 13 Solidity Advanced** (1201–1250, Foundry + Hardhat 3 +
+  TypeScript) và **level 14 Security & Audit** (1301–1350, EVM + Solana). Tổng 750 bài.
+- Level 09 chuyển từ Anchor 0.32.1 sang **Anchor 1.2.2** (Agave 4.1.2, LiteSVM 0.18.4).
+- Bài TypeScript nằm ở level 12 (client `@solana/kit`) và 13 (Hardhat 3 + viem); level 08 chỉ thêm cấu hình Hardhat.
+- Lộ trình đề xuất: 01 → 02 → 03 → 04 → 07, rồi hai nhánh song song Solana (09 → 12) và EVM (08 → 13), rồi 14 → 11.
+  Level 05, 06, 10 là tuỳ chọn, dành cho vị trí backend, hạ tầng, trading.
 
 ## 5. Danh sách 500 bài và yêu cầu mà mỗi bài luyện
 
@@ -980,9 +1087,191 @@ quy trình tuyển, vòng behavioral, cách giải thích project, cách dùng A
 | 1049 | exchange_double_entry_ledger | balanced journal entries, idempotency keys, balances by account, audit query | N19, B13 |
 | 1050 | repo_round_capstone | repo round: in a small multi-module service, fix a bug, add a feature and answer a review comment | N16, N18 |
 
+### Level 12 – Solana Advanced (1101–1150)
+
+Level nâng cao cho Solana program developer (nguồn J51–J63, X11–X12, U8). Định dạng ghi ở đầu cột "What you build":
+[Anchor] là chương trình Anchor 1.2.2 test bằng LiteSVM 0.18 trong `anchor/`; [Pinocchio] là chương trình Pinocchio 0.12
+trong cùng workspace; [TS] là client TypeScript (`@solana/kit` + LiteSVM chạy trên Node) trong `ts/`; [Rust] là Rust
+thường (std/Tokio) trong `src/`. Không trùng level 09: level 09 dạy kiểm tra owner/signer/PDA/CPI/SPL cơ bản, level 12
+dạy Anchor 1.x, Token-2022 trong chương trình, Pinocchio, đo CU, kiểm thử sâu, stablecoin/thanh toán, client TypeScript.
+
+| # | Problem | What you build | Traces |
+|---|---|---|---|
+| 1101 | anchor1_duplicate_accounts_and_dup | [Anchor] Anchor 1.x rejects the same mutable account passed twice: a transfer handler that must accept `from == to` only where intended, using the `dup` constraint; tests prove the default rejection and the opt-in | S17, S8 |
+| 1102 | interface_accounts_token_and_2022 | [Anchor] one deposit instruction that accepts both SPL Token and Token-2022 mints through `InterfaceAccount`/`Interface<TokenInterface>` and moves funds with `transfer_checked` | S17, S6 |
+| 1103 | zero_copy_fill_ring | [Anchor] a 10 KB fill history kept in a zero-copy `AccountLoader` ring buffer: append, wrap-around, read the last N without deserialising the whole account | S17, S9 |
+| 1104 | realloc_member_list | [Anchor] grow and shrink a member list with `realloc`: rent top-up from the payer, refund on shrink, zero-initialised new space | S17, S7 |
+| 1105 | emit_cpi_event_log | [Anchor] emit events with `emit_cpi!` and read them back in tests from the inner instructions, so log truncation cannot drop them | S17 |
+| 1106 | init_if_needed_overwrite_guard | [Anchor] `init_if_needed` on a user profile: the second call must not reset balances or change the owner; tests attack the re-init path | S17, S7 |
+| 1107 | require_macros_and_error_context | [Anchor] validation with `require_keys_eq!`, `require_gte!` and custom errors; tests assert the exact error numbers for each rejected input | S17 |
+| 1108 | config_and_user_pda_tree | [Anchor] a config PDA and per-user PDAs derived from it, stored bumps, `has_one` and `seeds` constraints tying them together | S17, S2 |
+| 1109 | upgrade_authority_admin_gate | [Anchor] an admin-only instruction gated on the program's upgrade authority read from its ProgramData account | S17, S12 |
+| 1110 | remaining_accounts_batch_payout | [Anchor] pay N recipients in one instruction through `remaining_accounts`: validate owner, writability and duplicates, stop on the first bad account | S17, S8 |
+| 1111 | non_transferable_credential_mint | [Anchor] issue a soulbound credential with the Token-2022 NonTransferable extension; transfers fail, burn by the holder works | S18 |
+| 1112 | permanent_delegate_clawback | [Anchor] a regulated token whose program is the permanent delegate: claw back only from accounts flagged by the compliance authority, with an on-chain record | S18, S21 |
+| 1113 | transfer_fee_harvest_and_withdraw | [Anchor] harvest withheld transfer fees from holder accounts into the mint and withdraw them to the treasury; the accounting must match the fees charged | S18 |
+| 1114 | metadata_pointer_token_mint | [Anchor] create a Token-2022 mint with MetadataPointer + TokenMetadata (name, symbol, uri) and let the update authority change one field | S18 |
+| 1115 | interest_bearing_ui_amount | [Anchor] an interest-bearing mint: the rate authority changes the rate; compute the UI amount at a timestamp exactly as Token-2022 does | S18, S21 |
+| 1116 | transfer_hook_allowlist | [Anchor] a transfer-hook program: `ExtraAccountMetaList` setup and an `execute` handler that only lets allowlisted wallets receive the token | S18, S21 |
+| 1117 | memo_required_incoming_payments | [Anchor] a merchant account with the MemoTransfer extension: incoming transfers need a memo; the program pays with a memo CPI first | S18 |
+| 1118 | mint_close_authority_reclaim | [Anchor] close a fully burned Token-2022 mint with MintCloseAuthority and return its rent; refuse while supply is not zero | S18, S7 |
+| 1119 | pinocchio_first_program | [Pinocchio] the first program without Anchor: parse the account list, check owner, signer and writability by hand, return precise `ProgramError`s | S19, S4 |
+| 1120 | pinocchio_instruction_decoder | [Pinocchio] decode a tag byte and fixed-layout little-endian arguments from `&[u8]` without allocation; reject short or trailing data | S19, S14 |
+| 1121 | pinocchio_zero_copy_state | [Pinocchio] a `#[repr(C)]` state struct viewed in place over account bytes: size and alignment checks, discriminator, safe accessors | S19, S14 |
+| 1122 | pinocchio_create_pda_account | [Pinocchio] create a PDA account through a System program CPI signed with seeds, owned by the program, rent-exempt | S19, S2, S3 |
+| 1123 | pinocchio_token_vault_transfer | [Pinocchio] move SPL tokens out of a PDA-owned vault with a `pinocchio-token` TransferChecked CPI | S19, S6 |
+| 1124 | cu_budget_optimisation | [Pinocchio] an instruction that must run under a fixed compute-unit budget: remove logging, reuse stored bumps, avoid recomputing hashes; tests read the CU LiteSVM reports | S19, S9 |
+| 1125 | lazy_entrypoint_hot_path | [Pinocchio] a single hot instruction behind Pinocchio's lazy entrypoint, reading only the accounts it needs; CU ceiling checked in tests | S19, S9 |
+| 1126 | cu_regression_gate | [Pinocchio] tests that fail when any instruction of a given program exceeds its compute-unit ceiling, like a CI performance gate | S19, S20 |
+| 1127 | time_travel_dutch_auction | [Anchor] a Dutch auction whose price decays with the clock; tests move the clock with LiteSVM sysvars to hit start, middle, end and after-end | S20, S10 |
+| 1128 | mainnet_fixture_accounts | [Anchor] tests that load fixture accounts (an SPL mint and token account in their exact byte layout) into LiteSVM and run the program against them | S20 |
+| 1129 | instruction_sequence_properties | [Anchor] seeded random sequences of deposit/withdraw/transfer checked against an in-test model after every step: conservation, no negative balance | S20 |
+| 1130 | vault_invariant_harness | [Anchor] an invariant harness for a share vault: after each random operation, total shares and assets keep the exchange rate monotone | S20 |
+| 1131 | cpi_failure_path_tests | [Anchor] cover every failure path of a token swap instruction (insufficient funds, wrong mint, frozen account, wrong authority) with exact errors | S20 |
+| 1132 | chunked_work_with_cursor | [Anchor] process a large account list across several transactions with a stored cursor, so no transaction exceeds the account or CU limits | S20, S9 |
+| 1133 | stablecoin_minter_quotas | [Anchor] a stablecoin issuer program: master minter, per-minter allowances, pause, freeze-based blacklist | S21, S18 |
+| 1134 | payment_stream_program | [Anchor] linear payment streams: the sender deposits, the recipient withdraws what has accrued, cancel splits the balance | S21 |
+| 1135 | oracle_staleness_and_confidence | [Anchor] read a price account in a documented Pyth-style layout: reject stale prices and wide confidence, scale by the exponent | S21, S10 |
+| 1136 | lending_interest_index | [Anchor] a cumulative borrow index accrued on every touch; debts in index units; health check after accrual | S21, S10 |
+| 1137 | multisig_proposal_execution | [Anchor] an m-of-n multisig: create a proposal, collect approvals, execute it exactly once, reject changed members | S21, S11 |
+| 1138 | timelocked_config_changes | [Anchor] queued admin changes that take effect only after a delay; cancel and execute paths | S21, S12 |
+| 1139 | ed25519_signature_introspection | [Anchor] verify an off-chain signed message through the Ed25519 program and the instructions sysvar, checking that the verified data is the data used | S21, S5 |
+| 1140 | rwa_redemption_queue | [Anchor] a tokenised fund's redemption queue: holders request, the operator settles in FIFO order at a posted NAV | S21 |
+| 1141 | kit_transfer_and_confirm | [TS] build, sign and send a SOL transfer with `@solana/kit` against LiteSVM and check both balances and the fee | S22 |
+| 1142 | kit_pda_and_ata_addresses | [TS] derive program addresses and associated token accounts in TypeScript and match the on-chain results | S22, S2 |
+| 1143 | kit_encode_anchor_instruction | [TS] encode an Anchor instruction by hand (discriminator + Borsh arguments) with Kit codecs and call a level-12 program | S22, S5 |
+| 1144 | kit_decode_program_accounts | [TS] decode program accounts with Kit struct codecs and filter them by owner and field values | S22 |
+| 1145 | kit_compute_budget_and_priority_fee | [TS] add compute-budget instructions: simulate to get the CU used, set the limit with a margin and a priority fee | S22, S9 |
+| 1146 | kit_parse_program_events | [TS] read `Program data:` events and errors from transaction logs and turn them into typed objects | S22 |
+| 1147 | slot_stream_gaps_and_rollback | [Rust] consume an account-update stream with commitment levels: detect slot gaps, request backfill, roll back on a fork | S23 |
+| 1148 | transaction_landing_retry | [Rust] resend a transaction until it lands or its blockhash expires: dedupe by signature, back off, stop on final errors (Tokio, paused clock) | S23 |
+| 1149 | idempotent_transfer_indexer | [Rust] index token transfers with idempotent upserts, backfill missing slots and a dead-letter queue | S23 |
+| 1150 | custody_withdrawal_state_machine | [Rust] withdrawals with idempotency keys, a signer trait, retries and reconciliation against the chain | S23 |
+
+### Level 13 – Solidity Advanced (1201–1250)
+
+Level nâng cao cho Solidity developer (nguồn J64–J80, M24, M25). [Foundry] là Solidity + Foundry 1.11 trong
+`solidity/`; [Hardhat TS] là TypeScript (Hardhat 3, viem, node:test) trong `ts/`, gọi các contract cho sẵn trong
+`ts/contracts/`. Không trùng level 08: level 08 dạy EVM từ bên trong, ERC cơ bản, proxy, AMM/TWAP/lending cơ bản;
+level 13 dạy Foundry nâng cao, toán DeFi nâng cao, stablecoin/RWA, cross-chain, governance và Hardhat + TypeScript.
+
+| # | Problem | What you build | Traces |
+|---|---|---|---|
+| 1201 | handler_invariant_ghost_variables | [Foundry] a handler-based invariant campaign for a lending pool with ghost variables that track expected totals | E15 |
+| 1202 | differential_fuzz_math | [Foundry] differential fuzzing of a gas-optimised square root and mulDiv against a slow reference implementation | E15, E18 |
+| 1203 | offline_fork_with_allocs | [Foundry] load a recorded state snapshot with `vm.loadAllocs` and test a liquidation against it without any RPC | E15 |
+| 1204 | gas_snapshot_budget | [Foundry] gas budgets with `vm.snapshotGas`/`gasleft()`: optimise a batch transfer until it meets the budget | E15, E5 |
+| 1205 | forge_script_deploy_sequence | [Foundry] a deployment script (`forge script`) that deploys and wires a system with deterministic addresses; a test runs the script's `run()` | E15 |
+| 1206 | storage_layout_upgrade_check | [Foundry] prove a V1 → V2 upgrade keeps storage: read slots with `vm.load`, use ERC-7201 namespaces, catch a reordered field | E15, E21 |
+| 1207 | mutation_killing_tests | [Foundry] write tests for a fee calculator that fail on every one of the given mutants and pass on the original | E15 |
+| 1208 | precise_events_and_reverts | [Foundry] exact `vm.expectEmit` checks (topics and data), custom errors with arguments, partial matching | E15 |
+| 1209 | full_math_mul_div | [Foundry] `mulDiv` with a 512-bit intermediate product and a rounding-up variant, checked against overflow edge cases | E18 |
+| 1210 | kinked_interest_rate_model | [Foundry] a utilisation-based borrow rate with a kink, per-second rates in WAD | E18 |
+| 1211 | lending_market_index_accrual | [Foundry] a lending market with a borrow index and an exchange rate accrued per second | E18 |
+| 1212 | liquidation_close_factor_bad_debt | [Foundry] liquidation with a close factor and bonus, and bad debt written off when collateral runs out | E18 |
+| 1213 | dutch_auction_liquidation | [Foundry] sell seized collateral in a Dutch auction whose price decays from a start premium to a floor | E18 |
+| 1214 | chainlink_feed_guards | [Foundry] consume a Chainlink-style feed: staleness, answered-in-round, decimals scaling and an L2 sequencer uptime grace period | E18 |
+| 1215 | concentrated_liquidity_tick_math | [Foundry] tick ↔ sqrt price (Q64.96) conversions and the token amounts for a liquidity position in a price range | E18 |
+| 1216 | hook_permission_address_bits | [Foundry] hook permissions encoded in the low bits of a contract address and a CREATE2 salt search that yields them | E18 |
+| 1217 | stableswap_invariant_newton | [Foundry] the StableSwap invariant D and the output amount solved with Newton's method, with convergence limits | E18 |
+| 1218 | vault_strategy_harvest_fees | [Foundry] an ERC-4626 vault with a strategy, harvest and a performance fee taken by minting shares | E18, E6 |
+| 1219 | vault_router_slippage | [Foundry] a router for ERC-4626 deposits and withdrawals with min-shares / max-assets slippage limits | E18, E6 |
+| 1220 | manipulation_resistant_oracle | [Foundry] a price check that compares spot with a TWAP and rejects large deviations; a flash-loan test proves it | E18 |
+| 1221 | fiat_token_minter_allowances | [Foundry] a fiat-backed stablecoin: master minter, minter allowances, blacklist and pause | E19 |
+| 1222 | proof_of_reserve_mint_gate | [Foundry] mint only while a reserve feed covers total supply plus the new amount, with a staleness limit | E19 |
+| 1223 | compliance_modules_permissioned_token | [Foundry] modular transfer compliance for a permissioned token: country rules, holder cap and a daily limit | E19, E14 |
+| 1224 | async_redeem_vault_erc7540 | [Foundry] asynchronous redemption requests for a tokenised fund (ERC-7540 style): request, fulfil, claim | E19 |
+| 1225 | permit2_signature_transfer | [Foundry] a Permit2-style signature transfer with an unordered nonce bitmap and deadlines | E19, E8 |
+| 1226 | linear_payment_streams | [Foundry] linear token streams: create, withdraw accrued, cancel with a fair split | E19 |
+| 1227 | escrow_with_disputes | [Foundry] an escrow with an arbiter, dispute and timeout paths and partial releases | E19 |
+| 1228 | fee_on_transfer_safe_vault | [Foundry] a vault that credits what it actually received from fee-on-transfer tokens, measured by balance difference | E19 |
+| 1229 | crosschain_message_nonces | [Foundry] a cross-chain endpoint with trusted peers, ordered nonces and replay protection | E20 |
+| 1230 | rate_limited_bridge | [Foundry] per-lane token-bucket rate limits on bridge transfers, refilled over time | E20 |
+| 1231 | burn_and_mint_bridge_token | [Foundry] burn on the source chain and mint on the destination after an authenticated message | E20 |
+| 1232 | l2_withdrawal_challenge_period | [Foundry] withdrawals proven against a posted root and finalised only after a challenge period | E20 |
+| 1233 | merkle_batched_messages | [Foundry] messages committed in a Merkle root: verify inclusion and execute each message once | E20 |
+| 1234 | beacon_proxy_fleet_upgrade | [Foundry] many beacon proxies upgraded at once through one beacon, with access control | E21 |
+| 1235 | governor_timelock_lifecycle | [Foundry] propose, vote, queue and execute through a governor and a timelock, with quorum and delays | E21 |
+| 1236 | multisig_transaction_guard | [Foundry] a guard for a multisig that blocks `delegatecall` and selectors outside an allowlist | E21 |
+| 1237 | create3_deterministic_deploy | [Foundry] CREATE3 deployment: the same address on every chain whatever the init code | E21 |
+| 1238 | emergency_pause_roles | [Foundry] a circuit breaker with separate guardian and admin roles and a delayed unpause | E21 |
+| 1239 | hardhat_first_viem_test | [Hardhat TS] the first Hardhat 3 test in TypeScript: deploy a token with viem, transfer, assert balances and events | E16 |
+| 1240 | ignition_deploy_module | [Hardhat TS] an Ignition module that deploys and wires two contracts with parameters | E16 |
+| 1241 | ignition_uups_upgrade | [Hardhat TS] deploy a UUPS proxy with Ignition, upgrade it to V2 and check that state survives | E16, E21 |
+| 1242 | viem_permit_signature | [Hardhat TS] sign an EIP-2612 permit with viem `signTypedData` and submit a gasless approval | E17 |
+| 1243 | viem_permit2_batch | [Hardhat TS] sign a Permit2 batch transfer in TypeScript and execute it | E17 |
+| 1244 | viem_eip7702_authorization | [Hardhat TS] sign an EIP-7702 authorization with viem and send a type-4 batch call | E17, E12 |
+| 1245 | merkle_claims_offchain_tree | [Hardhat TS] build the Merkle tree of an airdrop off-chain, produce proofs and claim on-chain | E16 |
+| 1246 | reorg_safe_event_indexer | [Hardhat TS] index events with paginated `getLogs`, a confirmation depth and rewind after a simulated reorg | E22 |
+| 1247 | time_travel_vesting_tests | [Hardhat TS] test a vesting contract by moving time with Hardhat's network helpers | E16 |
+| 1248 | decode_custom_errors | [Hardhat TS] decode revert data into custom errors with their arguments and map them to user messages | E16 |
+| 1249 | op_chain_l1_fee_estimate | [Hardhat TS] estimate the L1 data fee of a transaction on Hardhat's simulated OP chain | E16 |
+| 1250 | deploy_script_with_config_variables | [Hardhat TS] a deploy script that reads settings through config variables (no secrets in code), writes an address book and is safe to re-run | E16, E22 |
+
+### Level 14 – Security & Audit (1301–1350)
+
+Level bảo mật cho cả EVM và Solana (nguồn J56, J60, J65, J72–J75, X13, I20–I22, SEC1–SEC8). Ba kiểu bài: Exploit
+(viết đòn tấn công; test kiểm tra kẻ tấn công có lời), Fix (starter là code có lỗi, dòng `**Review task:**`; test kiểm
+tra đòn tấn công thất bại và chức năng cũ vẫn đúng) và Report (Rust: phân loại, viết, lọc finding). [Foundry] trong
+`solidity/`, [Anchor]/[Pinocchio] trong `anchor/`, [Rust] trong `src/`. Vụ hack có thật được dựng lại ở dạng rút gọn,
+có link post-mortem chính thức trong Source.
+
+| # | Problem | What you build | Traces |
+|---|---|---|---|
+| 1301 | cross_function_reentrancy | [Foundry] Exploit then fix: re-enter a different function that shares state with the one making the external call | Z1, Z3 |
+| 1302 | read_only_reentrancy_price | [Foundry] Exploit: read a pool's price from a view function during a callback, while its state is inconsistent | Z1, Z3 |
+| 1303 | unprotected_initializer_takeover | [Foundry] Fix: an implementation and a proxy whose initializer anyone can call first | Z1 |
+| 1304 | crosschain_signature_replay | [Foundry] Exploit then fix: a signed withdrawal without chain id and nonce, replayed on a second deployment | Z1, Z3 |
+| 1305 | rounding_direction_drain | [Foundry] Exploit then fix: share math that rounds in the user's favour, repeated until the vault is drained | Z1, Z3 |
+| 1306 | spot_price_oracle_manipulation | [Foundry] Exploit: borrow against collateral valued at a pool's spot price moved inside one transaction | Z1, Z3 |
+| 1307 | delegatecall_storage_clobber | [Foundry] Exploit then fix: a delegatecall into a library whose storage layout overwrites the owner | Z1 |
+| 1308 | missing_slippage_sandwich | [Foundry] Exploit then fix: sandwich a swap that has no minimum output and no deadline | Z1, Z3 |
+| 1309 | unbounded_loop_denial_of_service | [Foundry] Fix: a reward distribution that loops over every holder until it runs out of gas | Z1 |
+| 1310 | push_payment_revert_dos | [Foundry] Exploit then fix: an auction that refunds the previous bidder with a push payment a contract can refuse | Z1, Z3 |
+| 1311 | unchecked_call_return_value | [Foundry] Fix: low-level calls and token transfers whose failure is silently ignored | Z1 |
+| 1312 | upgrade_storage_collision_exploit | [Foundry] Exploit: a V2 implementation whose new variable collides with an existing slot and unlocks an admin path | Z1, Z3 |
+| 1313 | arbitrary_cpi_fake_token_program | [Anchor] Exploit then fix: a program that invokes whatever token program it is given | Z2, Z3 |
+| 1314 | shared_pda_across_users | [Anchor] Exploit then fix: a vault PDA seeded without the user key, so one user withdraws another's funds | Z2, Z3 |
+| 1315 | missing_has_one_drain | [Anchor] Exploit: a withdraw instruction that never ties the vault to its authority | Z2, Z3 |
+| 1316 | closed_account_revival | [Anchor] Exploit then fix: an account closed by draining lamports only, revived in the same transaction | Z2, Z3 |
+| 1317 | pinocchio_type_cosplay | [Pinocchio] Exploit then fix: a native program that reads account data without a type discriminator | Z2, Z3 |
+| 1318 | instructions_sysvar_spoof | [Anchor] Exploit then fix: a program that trusts an instructions sysvar account without checking its address | Z2, Z3 |
+| 1319 | transfer_fee_ignored_accounting | [Anchor] Fix: a deposit that credits the sent amount, not the received amount, for Token-2022 mints with transfer fees | Z2 |
+| 1320 | token_program_mismatch_bypass | [Anchor] Exploit then fix: accepting a mint under the wrong token program so its transfer hook never runs | Z2, Z3 |
+| 1321 | dangerous_mint_extensions_check | [Anchor] Fix: collateral mints accepted without rejecting permanent delegate, freeze authority or transfer hooks | Z2 |
+| 1322 | stale_oracle_borrow | [Anchor] Exploit then fix: borrowing against a price that has not been updated for hours | Z2, Z3 |
+| 1323 | realloc_lamport_drain | [Anchor] Fix: a resize instruction that refunds rent to an account the caller chooses | Z2 |
+| 1324 | pda_signer_privilege_escalation | [Anchor] Exploit then fix: a CPI signed with the program's PDA that passes user-chosen accounts through | Z2, Z3 |
+| 1325 | euler_donation_liquidation_replay | [Foundry] Rebuild in small form the Euler Finance 2023 donate-then-liquidate exploit, then fix it | Z7, Z3 |
+| 1326 | vyper_lock_reentrancy_replay | [Foundry] Rebuild the 2023 Curve pools reentrancy caused by a broken cross-function lock, in Solidity, then fix it | Z7, Z3 |
+| 1327 | nomad_zero_root_replay | [Foundry] Rebuild the 2022 Nomad bridge bug where an initialised zero root made every message valid | Z7, Z3 |
+| 1328 | wormhole_sysvar_spoof_replay | [Anchor] Rebuild the 2022 Wormhole signature-verification bypass with a fake instructions sysvar | Z7, Z2 |
+| 1329 | cashio_fake_collateral_replay | [Anchor] Rebuild the 2022 Cashio exploit: a chain of collateral accounts that is never validated back to a trusted root | Z7, Z2 |
+| 1330 | mango_oracle_pump_replay | [Anchor] Rebuild the 2022 Mango Markets exploit: pump a thin market, borrow against the inflated collateral value | Z7, Z2 |
+| 1331 | safe_tx_hash_verification | [Rust] Compute a Safe transaction hash (EIP-712) and decode its calldata so a signer can see what the hardware wallet signs, as the Bybit 2025 incident showed | Z6, Z7 |
+| 1332 | beanstalk_flash_governance_replay | [Foundry] Rebuild the 2022 Beanstalk flash-loan governance attack and fix it with a voting snapshot and a delay | Z7, Z3 |
+| 1333 | invariant_campaign_finds_bug | [Foundry] write handlers and invariants that find the planted accounting bug in a staking contract | Z4 |
+| 1334 | differential_fuzz_finds_divergence | [Foundry] a differential fuzz test that exposes where an optimised AMM math library diverges from the reference | Z4 |
+| 1335 | property_fuzz_anchor_vault | [Anchor] seeded random instruction sequences that expose a share-accounting bug in a vault program | Z4, Z2 |
+| 1336 | stateful_fuzz_amm_k_invariant | [Foundry] stateful fuzzing of swaps and liquidity changes that must never decrease the constant product | Z4 |
+| 1337 | access_control_matrix_tests | [Foundry] test every role against every privileged function and find the one that is open | Z4 |
+| 1338 | compute_exhaustion_probe | [Anchor] find the attacker-controlled input that makes an instruction exceed its compute budget, then bound it | Z4, Z2 |
+| 1339 | upgrade_simulation_before_signing | [Foundry] simulate an upgrade on recorded state and check the protocol invariants before and after | Z4, Z6 |
+| 1340 | poc_from_finding_report | [Foundry] turn a written finding into a failing proof-of-concept test, then fix the code until it passes | Z3, Z5 |
+| 1341 | severity_matrix_classifier | [Rust] classify findings by impact and likelihood with a published severity matrix, with tie rules | Z5 |
+| 1342 | finding_report_builder | [Rust] build and validate audit findings (id, title, severity, location, description, recommendation) and render a report | Z5 |
+| 1343 | ai_findings_triage | [Rust] triage findings produced by an AI tool: drop false positives using code facts, merge duplicates, keep the rest | Z5 |
+| 1344 | fix_review_regression_check | [Rust] review a fix: decide fixed, partially fixed or not fixed for each finding and flag new risky changes | Z5 |
+| 1345 | multisig_calldata_decoder | [Rust] decode a multisig `execTransaction` call (target, value, data, operation) and flag delegatecalls and dangerous selectors | Z6 |
+| 1346 | timelock_queue_audit | [Rust] scan queued governance actions for risky calls (upgrade, ownership, oracle changes) before their delay ends | Z6 |
+| 1347 | lending_protocol_mini_audit | [Foundry] Capstone: find and fix every bug in a small lending protocol, each proven by a test | Z1, Z3 |
+| 1348 | anchor_vault_mini_audit | [Anchor] Capstone: find and fix every bug in an Anchor staking vault, each proven by a test | Z2, Z3 |
+| 1349 | bridge_mini_audit | [Foundry] Capstone: audit both contracts of a small lock-and-mint bridge | Z1, Z7 |
+| 1350 | timed_audit_with_report | [Rust] Capstone: a time-boxed audit of a Rust model of a program; return the findings as structured data | Z5, Z3 |
+
 ## 6. Ma trận bao phủ (tự sinh bởi script)
 
-Đếm tự động từ cột Traces ở mục 5 (500 bài, cập nhật 2026-12-19): mỗi yêu cầu được bao nhiêu bài luyện, nằm ở level nào, có bao nhiêu nguồn chứng minh.
+Đếm tự động từ cột Traces ở mục 5 (650 bài, cập nhật 2026-12-21): mỗi yêu cầu được bao nhiêu bài luyện, nằm ở level nào, có bao nhiêu nguồn chứng minh.
 
 | ID | Yêu cầu | Nguồn | Số bài | Level |
 |---|---|---|---|---|
@@ -1038,35 +1327,50 @@ quy trình tuyển, vòng behavioral, cách giải thích project, cách dùng A
 | B12 | Chữ ký hậu lượng tử dạng hash-based (Lamport/Winternitz) | 1 | 1 | L07 |
 | B13 | Stablecoin, tài sản token hoá, sổ cái đạt chuẩn compliance và audit | 5 | 4 | L03, L04, L11 |
 | S1 | Account model, lamports, rent, sysvars | 6 | 9 | L02, L03, L05, L07, L09 |
-| S2 | PDA: seeds, bump, canonicalization | 8 | 7 | L09, L11 |
-| S3 | CPI, `invoke_signed`, arbitrary CPI | 7 | 3 | L09 |
-| S4 | Kiểm tra signer/owner/data matching | 7 | 9 | L09, L10, L11 |
-| S5 | Instruction dispatch, discriminator, type cosplay | 4 | 8 | L03, L09, L10 |
-| S6 | SPL Token / Token-2022 | 5 | 9 | L03, L09 |
-| S7 | Init / reinit / close / revival | 3 | 3 | L09 |
-| S8 | Duplicate account, remaining_accounts, reload sau CPI | 1 | 6 | L02, L09, L11 |
-| S9 | Compute units và tối ưu (Pinocchio, zero-copy) | 4 | 4 | L09, L11 |
-| S10 | DeFi primitives: escrow, staking, vesting, AMM, lending, liquidation, oracle, CLOB | 6 | 8 | L03, L09 |
-| S11 | Smart wallet, session keys, subscription, multisig | 2 | 3 | L07, L09 |
-| S12 | Upgradeability, chuyển authority 2 bước | 2 | 4 | L02, L03, L09 |
+| S2 | PDA: seeds, bump, canonicalization | 8 | 10 | L09, L11, L12 |
+| S3 | CPI, `invoke_signed`, arbitrary CPI | 7 | 4 | L09, L12 |
+| S4 | Kiểm tra signer/owner/data matching | 7 | 10 | L09, L10, L11, L12 |
+| S5 | Instruction dispatch, discriminator, type cosplay | 4 | 10 | L03, L09, L10, L12 |
+| S6 | SPL Token / Token-2022 | 5 | 11 | L03, L09, L12 |
+| S7 | Init / reinit / close / revival | 3 | 6 | L09, L12 |
+| S8 | Duplicate account, remaining_accounts, reload sau CPI | 1 | 8 | L02, L09, L11, L12 |
+| S9 | Compute units và tối ưu (Pinocchio, zero-copy) | 4 | 9 | L09, L11, L12 |
+| S10 | DeFi primitives: escrow, staking, vesting, AMM, lending, liquidation, oracle, CLOB | 6 | 11 | L03, L09, L12 |
+| S11 | Smart wallet, session keys, subscription, multisig | 2 | 4 | L07, L09, L12 |
+| S12 | Upgradeability, chuyển authority 2 bước | 2 | 6 | L02, L03, L09, L12 |
 | S13 | Frontrunning / slippage protection | 1 | 3 | L03, L09, L11 |
-| S14 | Pinocchio/no_std: đọc input của entrypoint, view zero-copy | 4 | 1 | L09 |
+| S14 | Pinocchio/no_std: đọc input của entrypoint, view zero-copy | 4 | 3 | L09, L12 |
 | S15 | Versioned transaction, address lookup table, đóng gói transaction | 1 | 1 | L09 |
 | S16 | Token-2022 extensions (default account state, freeze/thaw theo KYC) | 3 | 2 | L09 |
+| S17 | Anchor 1.x chuyên sâu: `dup`, `InterfaceAccount`, `AccountLoader` zero-copy, `realloc`, `emit_cpi!`, `init_if_needed`, upgrade authority | 4 | 10 | L12 |
+| S18 | Token-2022 extensions trong chương trình: non-transferable, permanent delegate, transfer fee, metadata, interest-bearing, transfer hook, memo, close authority | 2 | 9 | L12 |
+| S19 | Program không dùng Anchor (Pinocchio) và tối ưu compute unit | 5 | 8 | L12 |
+| S20 | Kiểm thử program: LiteSVM, tua thời gian, fixture, property/invariant, đường lỗi | 3 | 7 | L12 |
+| S21 | Program stablecoin, thanh toán, RWA, oracle, lending, multisig, timelock | 3 | 11 | L12 |
+| S22 | Client TypeScript với `@solana/kit` | 4 | 6 | L12 |
+| S23 | Hạ tầng off-chain bằng Rust: stream account, transaction landing, indexer, custody | 3 | 4 | L12 |
 | E1 | Ngôn ngữ Solidity: visibility, modifier, error, event, payable/receive/fallback | 4 | 4 | L08 |
 | E2 | Storage layout, slot, packing, mapping | 2 | 5 | L08 |
 | E3 | ABI encoding, selector, calldata | 2 | 6 | L08 |
 | E4 | call/delegatecall/context, proxy và upgradeability | 4 | 7 | L08 |
-| E5 | Gas, opcode, memory, số học U256 | 4 | 7 | L07, L08, L11 |
-| E6 | Token standards ERC-20/721/1155/4626 | 3 | 6 | L08, L11 |
+| E5 | Gas, opcode, memory, số học U256 | 4 | 8 | L07, L08, L11, L13 |
+| E6 | Token standards ERC-20/721/1155/4626 | 3 | 8 | L08, L11, L13 |
 | E7 | Bảo mật smart contract (reentrancy, access control, tx.origin, replay, malleability) | 6 | 16 | L08, L11 |
-| E8 | Hashing & chữ ký: keccak, ecrecover, EIP-712, địa chỉ | 3 | 9 | L08 |
+| E8 | Hashing & chữ ký: keccak, ecrecover, EIP-712, địa chỉ | 3 | 10 | L08, L13 |
 | E9 | Toán DeFi: fixed-point, AMM, lending, staking, vault, TWAP, flash loan | 5 | 6 | L08 |
 | E10 | Testing: Foundry unit, fuzz, invariant | 6 | 6 | L08 |
 | E11 | Tooling EVM phía Rust (RLP, địa chỉ, execution client) | 4 | 4 | L08 |
-| E12 | Typed transaction (EIP-2718) và uỷ quyền EIP-7702 | 2 | 2 | L08 |
+| E12 | Typed transaction (EIP-2718) và uỷ quyền EIP-7702 | 2 | 3 | L08, L13 |
 | E13 | Thực thi song song kiểu Glamsterdam: block-level access list | 4 | 1 | L08 |
-| E14 | Intent/solver (ERC-7683) và token có kiểm soát (ERC-3643) | 3 | 4 | L03, L08 |
+| E14 | Intent/solver (ERC-7683) và token có kiểm soát (ERC-3643) | 3 | 5 | L03, L08, L13 |
+| E15 | Foundry nâng cao: invariant theo handler, differential fuzz, fork offline, gas, `forge script`, mutation | 3 | 8 | L13 |
+| E16 | Hardhat 3 + TypeScript (viem, node:test): test tích hợp, Ignition, script deploy, network helpers | 6 | 8 | L13 |
+| E17 | Ký off-chain bằng TypeScript: EIP-2612 permit, Permit2, EIP-7702 | 3 | 3 | L13 |
+| E18 | Toán và giao thức DeFi nâng cao: mulDiv 512-bit, lãi suất, thanh lý, tick math, StableSwap, vault, oracle | 3 | 13 | L13 |
+| E19 | Stablecoin, RWA, thanh toán trên EVM: minter, compliance, ERC-7540, Permit2, stream, escrow | 4 | 8 | L13 |
+| E20 | Cross-chain messaging và bridge: nonce, replay, rate limit, burn-mint, challenge period | 2 | 5 | L13 |
+| E21 | Nâng cấp, governance và vận hành an toàn: beacon, layout, governor/timelock, guard, CREATE3, pause | 2 | 7 | L13 |
+| E22 | Dịch vụ cạnh contract: indexer, keeper, relayer, address book | 2 | 2 | L13 |
 | T1 | Order book & matching engine (CLOB, price-time priority) | 7 | 19 | L03, L04, L05, L09, L10, L11 |
 | T2 | Risk checks, margin, liquidation, kill switch | 3 | 9 | L03, L10, L11 |
 | T3 | Market data, kết nối sàn, reconciliation | 4 | 12 | L04, L06, L10, L11 |
@@ -1096,6 +1400,13 @@ quy trình tuyển, vòng behavioral, cách giải thích project, cách dùng A
 | N20 | Vòng kỹ thuật Solana cho freelancer: account model, PDA, CPI, compute unit, priority fee | 1 | 4 | L11 |
 | N21 | Toán DeFi/MEV khi phỏng vấn: arbitrage, sandwich, liquidation | 2 | 3 | L11 |
 | N22 | DSA đồ thị, heap, cây Fenwick ở công ty crypto | 2 | 9 | L11 |
+| Z1 | Lớp lỗi EVM: reentrancy, initializer, replay chữ ký, làm tròn, oracle, delegatecall, slippage, DoS, call không kiểm tra | 4 | 14 | L14 |
+| Z2 | Lớp lỗi Solana: CPI tuỳ ý, PDA dùng chung, has_one, revival, type cosplay, sysvar giả, bẫy Token-2022, oracle cũ | 6 | 18 | L14 |
+| Z3 | Viết PoC exploit và bản vá có test chứng minh | 4 | 25 | L14 |
+| Z4 | Dùng fuzz, invariant, differential để tìm lỗi | 3 | 7 | L14 |
+| Z5 | Quy trình audit: mức độ nghiêm trọng, viết finding, lọc báo cáo do AI tạo, review bản vá | 5 | 6 | L14 |
+| Z6 | Kiểm tra giao dịch multisig, upgrade và governance trước khi ký | 2 | 4 | L14 |
+| Z7 | Dựng lại vụ hack có thật từ post-mortem | 3 | 9 | L14 |
 
 ## 7. Đối chiếu với đề phỏng vấn
 

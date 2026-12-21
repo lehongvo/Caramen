@@ -2,7 +2,6 @@
 name = "p0830_cpi_depth_and_reentrancy"
 version = "0.1.0"
 edition.workspace = true
-rust-version.workspace = true
 
 [lib]
 crate-type = ["cdylib", "lib"]

@@ -9,7 +9,7 @@
 //! - **Difficulty:** Hard
 //! - **Topics:** Anchor, Token-2022, `DefaultAccountState` extension, freeze and thaw, PDA as freeze authority, `invoke_signed`, `seeds` and `has_one` constraints, LiteSVM
 //! - **Source:** Original. Read [`DefaultAccountState`](https://docs.rs/spl-token-2022/8.0.1/spl_token_2022/extension/default_account_state/struct.DefaultAccountState.html),
-//!   [`thaw_account`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token_2022/fn.thaw_account.html)
+//!   [`thaw_account`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token_2022/fn.thaw_account.html)
 //!   and [Anchor: PDAs](https://www.anchor-lang.com/docs/basics/pda).
 //!
 //! ## Real-world context
@@ -62,7 +62,7 @@
 //!
 //! The given code defines the accounts structs, the errors and the state. The tests create real Token-2022
 //! mints, send real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!
@@ -101,7 +101,7 @@
 //! 2. `#[account(seeds = [b"kyc", mint.key().as_ref(), token_account.owner.as_ref()], bump = kyc_record.bump)]`
 //!    binds a record to a holder. `has_one = admin @ KycError::NotAdmin` compares `gate.admin` with the
 //!    `admin` account of the same struct.
-//! 3. A PDA signs a CPI with `CpiContext::new_with_signer(program, accounts, &[&[b"gate", mint.as_ref(), &[bump]]])`.
+//! 3. A PDA signs a CPI with `CpiContext::new_with_signer(program_id, accounts, &[&[b"gate", mint.as_ref(), &[bump]]])`.
 //!    The authority account you pass to `thaw_account` / `freeze_account` is the `gate`.
 
 use anchor_lang::prelude::*;

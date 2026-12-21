@@ -1,0 +1,20 @@
+{
+  "name": "solana-advanced-ts",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript problems of this level: Solana clients with @solana/kit, tested against LiteSVM with node:test.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@solana-program/compute-budget": "0.20.0",
+    "@solana-program/system": "0.16.0",
+    "@solana-program/token": "0.19.0",
+    "@solana/kit": "8.7.0",
+    "@solana/kit-plugin-litesvm": "0.23.0",
+    "@solana/kit-plugin-signer": "0.24.0",
+    "@types/node": "26.6.12",
+    "litesvm": "1.6.4",
+    "typescript": "7.1.2"
+  }
+}

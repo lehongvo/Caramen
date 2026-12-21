@@ -182,12 +182,12 @@ Xu hướng kỹ thuật: Anchor 1.x với template test LiteSVM; Firedancer chi
 
 ## 12. Nguồn
 
-Toàn bộ link và trích dẫn nguyên văn nằm trong bốn file ghi chú (ngoài repo):
+Toàn bộ link và trích dẫn nguyên văn nằm trong bốn file ghi chú ở `docs/research/notes/` (cùng thư mục có các ghi chú ngày 19/12 của báo cáo trước):
 
-- `~/.cache/learn11_authoring/research/solidity_jobs_2026b.md` (việc Solidity/EVM, 318 dòng)
-- `~/.cache/learn11_authoring/research/solana_jobs_2026b.md` (việc Rust Solana, 276 dòng)
-- `~/.cache/learn11_authoring/research/foundry_hardhat_2026b.md` (Foundry, Hardhat 3, thử nghiệm, 359 dòng)
-- `~/.cache/learn11_authoring/research/hiring_paths_2026b.md` (phỏng vấn, audit, hồ sơ, Việt Nam, 302 dòng)
+- `docs/research/notes/solidity_jobs_2026b.md` (việc Solidity/EVM, 318 dòng)
+- `docs/research/notes/solana_jobs_2026b.md` (việc Rust Solana, 276 dòng)
+- `docs/research/notes/foundry_hardhat_2026b.md` (Foundry, Hardhat 3, thử nghiệm, 359 dòng)
+- `docs/research/notes/hiring_paths_2026b.md` (phỏng vấn, audit, hồ sơ, Việt Nam, 302 dòng)
 
 Các nguồn mình tự kiểm lại:
 

@@ -48,7 +48,7 @@
 //!    signing as the pool PDA.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html), including a full sandwich.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html), including a full sandwich.
 //!
 //! ## Examples
 //!
@@ -155,7 +155,7 @@ pub mod p0843_slippage_frontrun_guard {
         };
         token::transfer(
             CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 Transfer {
                     from: user_in.to_account_info(),
                     to: vault_in.to_account_info(),
@@ -169,7 +169,7 @@ pub mod p0843_slippage_frontrun_guard {
             &[&[b"pool", pool.mint_a.as_ref(), pool.mint_b.as_ref(), &bump]];
         token::transfer(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 Transfer {
                     from: vault_out.to_account_info(),
                     to: user_out.to_account_info(),

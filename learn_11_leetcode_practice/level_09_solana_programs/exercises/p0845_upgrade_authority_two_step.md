@@ -3,7 +3,7 @@
 - **Difficulty:** Medium
 - **Topics:** Anchor, `has_one`, `Signer`, `Option` state, `Clock`, PDA singleton, custom errors, LiteSVM
 - **Source:** Original. Read [Anchor: account constraints](https://www.anchor-lang.com/docs/references/account-constraints)
-  and [`Signer`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/signer/struct.Signer.html).
+  and [`Signer`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/signer/struct.Signer.html).
 
 ## Real-world context
 
@@ -48,7 +48,7 @@ authority: add `has_one = authority` to their `config` (a wrong signer then fail
 signature Anchor fails with `AccountNotSigner` (3010).
 
 The tests send real transactions to your compiled program in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html).
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html).
 
 ## Examples
 

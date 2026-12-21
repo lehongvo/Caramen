@@ -9,7 +9,7 @@
 //! - **Difficulty:** Hard
 //! - **Topics:** Anchor, PDAs, delegated keys, `has_one`, `close`, lamports of a program-owned account, `Clock`, LiteSVM
 //! - **Source:** Original. Read [Anchor: account constraints](https://www.anchor-lang.com/docs/references/account-constraints)
-//!   and [`Rent`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/prelude/struct.Rent.html).
+//!   and [`Rent`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/prelude/struct.Rent.html).
 //!
 //! ## Real-world context
 //!
@@ -55,7 +55,7 @@
 //! protect the rent-exempt minimum itself).
 //!
 //! The tests send real transactions to your compiled program in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html).
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html).
 //!
 //! ## Examples
 //!
@@ -369,6 +369,8 @@ mod tests {
         wallet: Pubkey,
         key: Keypair,
         target: Pubkey,
+        /// Lamports the target held before any spend.
+        target_start: u64,
     }
 
     fn world(limit: u64) -> World {
@@ -377,6 +379,10 @@ mod tests {
         let wallet = new_wallet(&mut svm, &owner, 5 * SOL);
         let key = Keypair::new();
         let target = Pubkey::new_unique();
+        // The runtime refuses a payment that leaves a new account below the rent-exempt
+        // minimum, so the target starts as an existing account that holds it.
+        let target_start = svm.minimum_balance_for_rent_exemption(0);
+        svm.airdrop(&target, target_start).expect("fund the target");
         create_session(
             &mut svm,
             &owner,
@@ -393,6 +399,7 @@ mod tests {
             wallet,
             key,
             target,
+            target_start,
         }
     }
 
@@ -404,7 +411,7 @@ mod tests {
         assert_eq!(stored.remaining, 2 * SOL);
         let before = lamports(&w.svm, w.wallet);
         spend(&mut w.svm, &w.owner, &w.key, w.wallet, w.target, SOL).expect("1 SOL");
-        assert_eq!(lamports(&w.svm, w.target), SOL);
+        assert_eq!(lamports(&w.svm, w.target) - w.target_start, SOL);
         assert_eq!(lamports(&w.svm, w.wallet), before - SOL);
         let address = session_address(w.wallet, w.key.pubkey());
         assert_eq!(session(&w.svm, address).remaining, SOL);
@@ -415,7 +422,7 @@ mod tests {
             custom_error(&result),
             session_error(SessionError::LimitExceeded)
         );
-        assert_eq!(lamports(&w.svm, w.target), 2 * SOL);
+        assert_eq!(lamports(&w.svm, w.target) - w.target_start, 2 * SOL);
     }
 
     #[test]
@@ -429,7 +436,7 @@ mod tests {
             custom_error(&result),
             session_error(SessionError::SessionExpired)
         );
-        assert_eq!(lamports(&w.svm, w.target), 10);
+        assert_eq!(lamports(&w.svm, w.target) - w.target_start, 10);
     }
 
     #[test]

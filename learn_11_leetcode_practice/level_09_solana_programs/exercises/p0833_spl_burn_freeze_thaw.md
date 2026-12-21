@@ -2,8 +2,8 @@
 
 - **Difficulty:** Medium
 - **Topics:** Anchor, SPL Token freeze authority, `freeze_account`, `thaw_account`, `burn`, frozen account rules, LiteSVM
-- **Source:** Original. Read [`token::freeze_account`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token/fn.freeze_account.html)
-  and [`token::burn`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token/fn.burn.html).
+- **Source:** Original. Read [`token::freeze_account`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token/fn.freeze_account.html)
+  and [`token::burn`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token/fn.burn.html).
 
 ## Real-world context
 
@@ -39,7 +39,7 @@ Policy PDA. You write three instruction bodies:
    than `amount` (error `InsufficientFunds`, 1), and the whole transaction fails.
 
 The given code creates the accounts and checks them (`has_one`, mints, token owners); the tests build real
-transactions and run them in [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against
+transactions and run them in [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against
 your compiled program.
 
 ## Examples
@@ -221,8 +221,8 @@ pub enum PolicyError {
 mod tests {
     use super::*;
     use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
-    use anchor_spl::token::spl_token::instruction::AuthorityType;
-    use anchor_spl::token::spl_token::state::AccountState;
+    use test_utils::token::spl_token::instruction::AuthorityType;
+    use test_utils::token::spl_token::state::AccountState;
     use test_utils::token::{
         get_spl_account, spl_token, CreateAssociatedTokenAccount, CreateMint, MintTo, TOKEN_ID,
     };
@@ -590,7 +590,7 @@ pub mod p0833_spl_burn_freeze_thaw {
         let mint = ctx.accounts.mint.key();
         let seeds: &[&[u8]] = &[b"policy", mint.as_ref(), &[ctx.accounts.policy.bump]];
         token::freeze_account(CpiContext::new_with_signer(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             token::FreezeAccount {
                 account: ctx.accounts.target.to_account_info(),
                 mint: ctx.accounts.mint.to_account_info(),
@@ -611,7 +611,7 @@ pub mod p0833_spl_burn_freeze_thaw {
         let mint = ctx.accounts.mint.key();
         let seeds: &[&[u8]] = &[b"policy", mint.as_ref(), &[ctx.accounts.policy.bump]];
         token::thaw_account(CpiContext::new_with_signer(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             token::ThawAccount {
                 account: ctx.accounts.target.to_account_info(),
                 mint: ctx.accounts.mint.to_account_info(),
@@ -631,7 +631,7 @@ pub mod p0833_spl_burn_freeze_thaw {
         require!(amount > 0, PolicyError::ZeroAmount);
         token::burn(
             CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 token::Burn {
                     mint: ctx.accounts.mint.to_account_info(),
                     from: ctx.accounts.holder_account.to_account_info(),

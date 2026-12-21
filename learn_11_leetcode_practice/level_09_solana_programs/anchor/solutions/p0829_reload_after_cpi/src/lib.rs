@@ -2,7 +2,7 @@
 //!
 //! - **Difficulty:** Medium
 //! - **Topics:** Anchor, stale account data, `Account::reload`, SPL Token CPI, post-condition checks, checked math, LiteSVM
-//! - **Source:** Original. Read [`Account::reload`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/account/struct.Account.html#method.reload)
+//! - **Source:** Original. Read [`Account::reload`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/account/struct.Account.html#method.reload)
 //!   and [Anchor: Cross Program Invocations](https://www.anchor-lang.com/docs/basics/cpi).
 //!
 //! ## Real-world context
@@ -55,7 +55,7 @@
 //! If the vault holds less than `amount`, the Token program fails the transfer itself.
 //!
 //! The given code creates the accounts; the tests build real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!
@@ -161,7 +161,7 @@ pub mod p0829_reload_after_cpi {
 pub fn transfer_in(a: &Deposit<'_>, amount: u64) -> Result<()> {
     token::transfer(
         CpiContext::new(
-            a.token_program.to_account_info(),
+            a.token_program.key(),
             token::Transfer {
                 from: a.source.to_account_info(),
                 to: a.vault.to_account_info(),
@@ -178,7 +178,7 @@ pub fn transfer_out(a: &Withdraw<'_>, amount: u64) -> Result<()> {
     let seeds: &[&[u8]] = &[b"pool", mint.as_ref(), &[a.pool.bump]];
     token::transfer(
         CpiContext::new_with_signer(
-            a.token_program.to_account_info(),
+            a.token_program.key(),
             token::Transfer {
                 from: a.vault.to_account_info(),
                 to: a.destination.to_account_info(),

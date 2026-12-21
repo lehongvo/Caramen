@@ -3,7 +3,7 @@
 - **Difficulty:** Medium
 - **Topics:** Anchor, `invoke_signed`, PDA signer seeds, SPL Token CPI, account constraints, checked math, LiteSVM
 - **Source:** Original. Read [Anchor: Cross Program Invocations](https://www.anchor-lang.com/docs/basics/cpi)
-  and [`CpiContext`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/context/struct.CpiContext.html).
+  and [`CpiContext`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/context/struct.CpiContext.html).
 
 ## Real-world context
 
@@ -47,7 +47,7 @@ runs. If the vault holds less than `amount`, the Token program fails the CPI and
 transaction fails; `total_paid` must not change.
 
 The given code creates the accounts; the tests build real transactions and run them in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 
 ## Examples
 
@@ -76,7 +76,7 @@ pay_out(1_001) while the vault holds 1_000       -> Token program error Insuffic
 1. `seeds = [b"treasury", mint.key().as_ref()], bump = treasury.bump` verifies a PDA with a known bump;
    `has_one = admin` compares the `admin` field of the account with the `admin` account's key;
    `token::mint = mint` and `token::authority = treasury` check a token account's fields.
-2. `CpiContext::new_with_signer(program, accounts, &[seeds])` takes a slice of seed sets; a seed set is
+2. `CpiContext::new_with_signer(program_id, accounts, &[seeds])` takes a slice of seed sets; a seed set is
    a `&[&[u8]]` whose last entry is the bump as a one-byte slice.
 3. The authority account of the `token::Transfer` struct is `treasury.to_account_info()`. The runtime
    sees it as a signer because the seeds derive its address from this program's id.
@@ -486,7 +486,7 @@ pub mod p0828_invoke_signed_pda_authority {
         let seeds: &[&[u8]] = &[b"treasury", mint.as_ref(), &[treasury.bump]];
         token::transfer(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 token::Transfer {
                     from: ctx.accounts.vault.to_account_info(),
                     to: ctx.accounts.destination.to_account_info(),

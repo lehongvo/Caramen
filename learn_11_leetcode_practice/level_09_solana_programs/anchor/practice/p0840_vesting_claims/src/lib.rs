@@ -9,8 +9,8 @@
 //! - **Difficulty:** Medium
 //! - **Topics:** Anchor, token vesting, cliff + linear unlock, `Clock` sysvar, PDA vault, SPL token CPI, checked math, LiteSVM
 //! - **Source:** Original. Read [Anchor: PDAs](https://www.anchor-lang.com/docs/basics/pda),
-//!   [`Clock`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/prelude/struct.Clock.html) and
-//!   [`CpiContext`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/context/struct.CpiContext.html).
+//!   [`Clock`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/prelude/struct.Clock.html) and
+//!   [`CpiContext`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/context/struct.CpiContext.html).
 //!
 //! ## Real-world context
 //!
@@ -55,7 +55,7 @@
 //!    `seeds = [...], bump = vesting.bump`, using the keys stored in `vesting` as seeds, so that a
 //!    wrong beneficiary is reported by `has_one` alone: `anchor_lang::error::ErrorCode::ConstraintHasOne`.
 //!
-//! The tests move the clock of [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html)
+//! The tests move the clock of [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html)
 //! with `set_sysvar` and run real transactions against your compiled program.
 //!
 //! ## Examples

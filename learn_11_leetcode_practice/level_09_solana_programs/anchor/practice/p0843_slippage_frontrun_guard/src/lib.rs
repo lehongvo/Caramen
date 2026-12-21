@@ -54,7 +54,7 @@
 //!    signing as the pool PDA.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html), including a full sandwich.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html), including a full sandwich.
 //!
 //! ## Examples
 //!

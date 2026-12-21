@@ -11,7 +11,7 @@ rejects Vietnamese diacritics).
 
 ```
 learn_11_leetcode_practice/
-├── README.md                    # overview of the 11 levels (learners start here)
+├── README.md                    # overview of the 14 levels (learners start here)
 ├── tools/
 │   ├── CONVENTIONS.md           # this file
 │   ├── generate.py              # generates exercises/*.md, src/practice/ and the README table from src/solutions/
@@ -30,9 +30,11 @@ learn_11_leetcode_practice/
         └── practice/            # GENERATED: starter code with todo!() where learners write and test code
 ```
 
-- Level 1 holds 100 problems (`0001`-`0100`). Levels 2-11 hold exactly 50 problems each, numbered
-  `(k-1)*100+1` to `(k-1)*100+50` (level 2: `0101`-`0150`, ..., level 11: `1001`-`1050`). Always 4 digits.
-- Levels 2-11 are job-aligned. Their problem list (number, name, what to build) is fixed by the design
+- Level 1 holds 100 problems (`0001`-`0100`). Levels 2-14 hold exactly 50 problems each, numbered
+  `(k-1)*100+1` to `(k-1)*100+50` (level 2: `0101`-`0150`, ..., level 14: `1301`-`1350`). Always 4 digits.
+- Levels 12-14 (added 2026-12-21) follow the design `docs/superpowers/specs/2026-12-21-solana-solidity-audit-levels-design.md`;
+  a level may have no Rust package at all (level 13 has only `solidity/` and `ts/`).
+- Levels 2-14 are job-aligned. Their problem list (number, name, what to build) is fixed by the design
   spec `docs/superpowers/specs/2026-12-18-job-aligned-rust-curriculum-design.md` (section 5) at the
   repository root. Do not add, rename or renumber problems without updating the spec.
 - File name: `pNNNN_<snake_case_name>.rs`, e.g. `p0001_fizz_buzz.rs`. For LeetCode problems derive the
@@ -178,14 +180,16 @@ by hand. `tools/progress.py` counts solved problems and updates the table in the
 So write statements and explanations as proper Markdown inside `//!`. Comments inside solution bodies are
 shown in the Answer section, so keep them helpful and in English.
 
-## 8. Solidity (level 8) and Anchor (level 9) problems
+## 8. Solidity, Anchor, Pinocchio and TypeScript problems (levels 8, 9, 12-14)
 
 Some problems are not plain Rust files. `generate.py` and `check.py` handle both kinds with the same markers and
 the same statement format (`//!` lines, `## Real-world context`, `## Solution` in a `// @solution-start remove`
 region; the Solution section of a Solidity file uses **Solidity concepts:**).
 
-**Solidity, `level_08_evm_solidity/solidity/`** (a Foundry project: forge, solc 0.8.33, forge-std vendored in
-`lib/forge-std`):
+**Solidity, `level_NN/solidity/`** (a Foundry 1.11 project: forge, solc 0.8.33, forge-std 1.18 vendored in
+`lib/forge-std`; levels 13-14 also vendor OpenZeppelin Contracts 5.6.1 in `lib/openzeppelin-contracts`, and
+fork-style tests load state with `vm.loadAllocs` from `test-data/*.json` instead of an RPC). Level 8 also has
+an optional Hardhat 3 config that runs the same test files (`npx hardhat test solidity`):
 
 - One file per problem: `src/solutions/pNNNN_name.sol`, holding the statement, the contracts with markers and,
   after them, the test contracts (`contract XTest is Test`). The starter is `src/practice/pNNNN_name.sol`, where
@@ -197,7 +201,8 @@ region; the Solution section of a Solidity file uses **Solidity concepts:**).
 - Check: `forge test --match-path 'src/solutions/*'` passes, `forge test --match-path 'src/practice/*'` has no
   passing test, `forge fmt --check src/solutions` is clean (all run by `check.py`).
 
-**Anchor, `level_09_solana_programs/anchor/`** (a Cargo workspace, edition 2021, Anchor 0.32, LiteSVM 0.7):
+**Anchor and Pinocchio, `level_NN/anchor/`** (a Cargo workspace, edition 2021, Anchor 1.2.2, Pinocchio 0.12,
+LiteSVM 0.18.4; Solana CLI / Agave 4.1 with platform tools v1.54, Rust 1.89):
 
 - One crate per problem: `solutions/pNNNN_name/` (`Cargo.toml` + `src/lib.rs`). The generated starter crate is
   `practice/pNNNN_name/`, package `pNNNN_name_practice`. Every program has a fixed id:
@@ -205,12 +210,32 @@ region; the Solution section of a Solidity file uses **Solidity concepts:**).
 - Tests run the compiled program in LiteSVM through `test-utils` (`setup!`, `send`, `custom_error`,
   `put_account`, ...). Build first, then test:
   `cargo build-sbf --manifest-path solutions/pNNNN_name/Cargo.toml && cargo test -p pNNNN_name`.
-- `cargo build-sbf` compiles with the Solana platform tools (Rust/Cargo 1.84). `Cargo.lock` is resolved for
-  `rust-version = "1.84"` (resolver 3) and pins `blake3` 1.8.2, so every dependency still parses with Cargo
-  1.84. Never run `cargo update` without re-checking `cargo build-sbf`; do not add dependencies.
+- `cargo build-sbf` compiles with the platform tools' Rust 1.89 (edition 2021: no let-chains). Dependencies come
+  from `[workspace.dependencies]`; after a version change rebuild and rerun every test.
+- Anchor 1.x differs from 0.x: `CpiContext::new(program.key(), accounts)` takes the program id, `Context<'info, T>`
+  has one lifetime, `Clock::id()` comes from the `SysvarId` trait, duplicate mutable `Account<T>` fields fail with
+  2040 unless marked `dup` (`AccountLoader`, `UncheckedAccount` and `remaining_accounts` are not checked), and
+  `#[account(zero_copy)]` needs `bytemuck` as a direct dependency. In tests, build SPL Token instructions with
+  `test_utils::token::spl_token` (LiteSVM's crate), not `anchor_spl`'s re-export: the two are different versions.
+- A Pinocchio problem is a crate in the same workspace with its own `entrypoint!`; the statement's tags say
+  `[Pinocchio]`. Compute-unit limits in tests are measured with `compute_units_consumed` and keep a margin.
 - Every test must reach a solution region (a `todo!()` in a handler or a helper it calls), so every starter
   test fails. `test_id`, generated by `declare_id!`, is ignored by the checks.
 - Problems 0801-0810, 0823-0825, 0834, 0836, 0837 and 0848 are plain Rust in the level's normal `src/`.
+
+**TypeScript, `level_NN/ts/`** (levels 12 and 13; Node 22 or newer runs `.ts` files directly):
+
+- One file per problem: `src/solutions/pNNNN_name.ts` with the statement in `//!` lines, the code with markers, then
+  top-level `test(...)` calls from `node:test` with `node:assert/strict`. A plain solution region becomes
+  `throw new Error("Write your solution here");`. The Solution section uses **TypeScript concepts:**.
+- Every exported function has an explicit return type (otherwise the starter's body infers `void` and fails
+  `tsc`); use `import type` for types only (`verbatimModuleSyntax`, `erasableSyntaxOnly`).
+- Level 12 uses `@solana/kit` 8.7 against LiteSVM 1.6 (`litesvm` npm package); a client problem for an Anchor
+  program loads `../../../anchor/target/deploy/<crate>.so`, so build that program first.
+- Level 13 uses Hardhat 3.25 + viem: contracts in `ts/contracts/<Name><NNNN>.sol`, `npx hardhat build` before the
+  tests, `network.create()` per test, typed contracts via `ContractReturnType<"Name">`.
+- Check: `npx tsc --noEmit -p .` is clean, every solution file passes `node --test`, every practice file fails.
+  `node_modules/`, `artifacts/` and `cache/` are git-ignored build outputs.
 
 ## 9. Interview problems (level 11)
 

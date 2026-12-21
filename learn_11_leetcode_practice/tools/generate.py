@@ -24,6 +24,14 @@ Anchor problems (level 9) are Solana programs in the Cargo workspace `anchor/` o
 `anchor/solutions/pNNNN_name/src/lib.rs` (statement, program and LiteSVM tests) with its `Cargo.toml`. They
 generate `anchor/practice/pNNNN_name/` (same files; the package is renamed `pNNNN_name_practice`) plus
 `exercises/pNNNN_name.md`. Build with `cargo build-sbf`, test with `cargo test -p <package>` inside `anchor/`.
+Pinocchio programs (levels 12 and 14) live in the same workspace and use the same layout.
+
+TypeScript problems (levels 12 and 13) live in the Node project `ts/` of the level directory:
+`ts/src/solutions/pNNNN_name.ts` (statement in `//!` lines, code, then `node:test` tests) generates
+`ts/src/practice/pNNNN_name.ts` (a plain `// @solution-start` region becomes
+`throw new Error("Write your solution here");`) plus `exercises/pNNNN_name.md`. Run one file with
+`node --test src/practice/pNNNN_name.ts` inside `ts/`; when `ts/hardhat.config.ts` exists, run
+`npx hardhat build` first so the given contracts in `ts/contracts/` are compiled.
 
 Usage (run from the learn_11_leetcode_practice directory):
 
@@ -55,6 +63,9 @@ SOL_DIR = "solidity"  # Foundry project inside a level directory (level 8)
 SOL_TEST_START = re.compile(r"^contract \w+ is [^{]*\bTest\b")
 ANCHOR_DIR = "anchor"  # Cargo workspace of Anchor programs inside a level directory (level 9)
 ANCHOR_PRACTICE_GLOBS = ("p[0-9]*/src/lib.rs", "p[0-9]*/Cargo.toml")
+TS_DIR = "ts"  # Node project of TypeScript problems inside a level directory (levels 12 and 13)
+TS_TODO_TEXT = 'throw new Error("Write your solution here");'
+TS_TEST_START = re.compile(r"^(?:describe|test)\(")
 
 TITLE = re.compile(r"^//! # Problem (\d{4}): (.+?)\s*$", re.M)
 DIFFICULTY = re.compile(r"^//! - \*\*Difficulty:\*\* (.+?)\s*$", re.M)
@@ -89,7 +100,7 @@ class ProblemInfo:
 
 def to_practice(content: str, file_name: str, module: str, lang: str = "rust") -> str:
     """Strip the marked solution regions and return the starter code (before rustfmt)."""
-    todo_text = SOL_TODO_TEXT if lang == "solidity" else TODO_TEXT
+    todo_text = {"solidity": SOL_TODO_TEXT, "typescript": TS_TODO_TEXT}.get(lang, TODO_TEXT)
     out: list[str] = []
     inside = False
     start_line = 0
@@ -127,6 +138,14 @@ def to_practice(content: str, file_name: str, module: str, lang: str = "rust") -
             f"// PRACTICE {number}: replace every `{SOL_TODO_TEXT}` with your code; keep the tests unchanged.",
             f"// Full problem statement: exercises/{module}.md (in the level directory)",
             f"// Run the tests (inside solidity/): forge test --match-path src/practice/{module}.sol",
+            "// ==================================================================",
+        ]
+    elif lang == "typescript":
+        header = [
+            "// ==================================================================",
+            f"// PRACTICE {number}: replace every `throw new Error(...)` stub with your code; keep the tests unchanged.",
+            f"// Full problem statement: exercises/{module}.md (in the level directory)",
+            f"// Run the tests (inside {TS_DIR}/): node --test src/practice/{module}.ts",
             "// ==================================================================",
         ]
     elif lang == "anchor":
@@ -178,6 +197,8 @@ def _split_doc_and_code(content: str, lang: str = "rust") -> tuple[list[str], li
             code.append(line)
     if lang == "solidity":
         test_at = next((i for i, d in enumerate(code) if SOL_TEST_START.match(d)), len(code))
+    elif lang == "typescript":
+        test_at = next((i for i, d in enumerate(code) if TS_TEST_START.match(d)), len(code))
     else:
         test_at = next((i for i, d in enumerate(code) if d.strip() == "#[cfg(test)]"), len(code))
     return doc, _trim(code[:test_at]), _trim(code[test_at:])
@@ -198,6 +219,11 @@ def to_markdown(solution: str, practice: str, module: str, lang: str = "rust") -
         how = [f"Write your code in [`{SOL_DIR}/src/practice/{module}.sol`](../{SOL_DIR}/src/practice/{module}.sol) "
                f"(replace every `{SOL_TODO_TEXT}`, keep the tests unchanged), then run:",
                "", "```bash", f"cd {SOL_DIR}", f"forge test --match-path src/practice/{module}.sol -vv", "```"]
+    elif lang == "typescript":
+        fence, solution_path = "ts", f"{TS_DIR}/src/solutions/{module}.ts"
+        how = [f"Write your code in [`{TS_DIR}/src/practice/{module}.ts`](../{TS_DIR}/src/practice/{module}.ts) "
+               f"(replace every `{TS_TODO_TEXT}`, keep the tests unchanged), then run:",
+               "", "```bash", f"cd {TS_DIR}", f"node --test src/practice/{module}.ts", "```"]
     elif lang == "anchor":
         fence, solution_path = "rust", f"{ANCHOR_DIR}/solutions/{module}/src/lib.rs"
         how = [f"Write your code in [`{ANCHOR_DIR}/practice/{module}/src/lib.rs`](../{ANCHOR_DIR}/practice/{module}/src/lib.rs) "
@@ -254,7 +280,14 @@ def to_markdown(solution: str, practice: str, module: str, lang: str = "rust") -
 # ---------------------------------------------------------------- module list + README
 
 
+def has_rust(level_dir: Path) -> bool:
+    """False for a level without a Cargo package (level 13 has only Solidity and TypeScript problems)."""
+    return (level_dir / "Cargo.toml").exists()
+
+
 def read_modules(level_dir: Path) -> list[str]:
+    if not has_rust(level_dir):
+        return []
     mod_rs = level_dir / "src" / "solutions" / "mod.rs"
     if not mod_rs.exists():
         raise FormatError(f"missing {mod_rs}")
@@ -285,6 +318,8 @@ def rustfmt(files: list[Path], edition: str = "2024") -> None:
 
 def generate(level_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
     """Return ({file name in src/practice: content}, {file name in exercises: markdown})."""
+    if not has_rust(level_dir):
+        return {}, {}
     modules = read_modules(level_dir)
     practice: dict[str, str] = {"mod.rs": practice_mod_rs(modules)}
     markdown: dict[str, str] = {}
@@ -364,6 +399,24 @@ def generate_anchor(level_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
     return practice, markdown
 
 
+def ts_modules(level_dir: Path) -> list[str]:
+    """TypeScript problems of a level (file stems in ts/src/solutions), in order; [] if none."""
+    return sorted(f.stem for f in (level_dir / TS_DIR / "src" / "solutions").glob("p[0-9]*.ts"))
+
+
+def generate_ts(level_dir: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Return ({file name in ts/src/practice: content}, {file name in exercises: markdown})."""
+    practice: dict[str, str] = {}
+    markdown: dict[str, str] = {}
+    for module in ts_modules(level_dir):
+        src = level_dir / TS_DIR / "src" / "solutions" / f"{module}.ts"
+        solution = src.read_text(encoding="utf-8")
+        text = to_practice(solution, str(src), module, "typescript")
+        practice[f"{module}.ts"] = text
+        markdown[f"{module}.md"] = to_markdown(solution, text, module, "typescript")
+    return practice, markdown
+
+
 def join_wrapped_metadata(text: str) -> str:
     """Join metadata lines such as Topics that continue on indented `//!   ` lines."""
     return re.sub(r"(^//! - \*\*(?:Topics|Source):\*\*[^\n]*(?:\n//!   [^\n]*)+)",
@@ -375,6 +428,7 @@ def read_problem_info(level_dir: Path) -> list[ProblemInfo]:
     files = [(level_dir / "src" / "solutions" / f"{m}.rs", m) for m in read_modules(level_dir)]
     files += [(level_dir / SOL_DIR / "src" / "solutions" / f"{m}.sol", m) for m in sol_modules(level_dir)]
     files += [(level_dir / ANCHOR_DIR / "solutions" / m / "src" / "lib.rs", m) for m in anchor_modules(level_dir)]
+    files += [(level_dir / TS_DIR / "src" / "solutions" / f"{m}.ts", m) for m in ts_modules(level_dir)]
     for f, module in files:
         text = join_wrapped_metadata(f.read_text(encoding="utf-8"))
         t, d, tp, s = TITLE.search(text), DIFFICULTY.search(text), TOPICS.search(text), SOURCE.search(text)
@@ -508,12 +562,13 @@ def main(argv: list[str]) -> int:
         practice, markdown = generate(level_dir)
         sol_practice, sol_markdown = generate_solidity(level_dir)
         anchor_practice, anchor_markdown = generate_anchor(level_dir)
+        ts_practice, ts_markdown = generate_ts(level_dir)
         readme = updated_readme(level_dir)
     except FormatError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
-    a = write_practice(level_dir / "src" / "practice", practice, reset)
-    b = write_dir(level_dir / "exercises", {**markdown, **sol_markdown, **anchor_markdown}, True)
+    a = write_practice(level_dir / "src" / "practice", practice, reset) if practice else (0, 0, 0)
+    b = write_dir(level_dir / "exercises", {**markdown, **sol_markdown, **anchor_markdown, **ts_markdown}, True)
     (level_dir / "README.md").write_text(readme, encoding="utf-8")
     print(
         f"{level_dir.name}: exercises/*.md written {b[0]}, removed {b[2]}; "
@@ -526,6 +581,9 @@ def main(argv: list[str]) -> int:
         s = write_practice(level_dir / ANCHOR_DIR / "practice", anchor_practice, reset,
                            patterns=ANCHOR_PRACTICE_GLOBS)
         print(f"{ANCHOR_DIR}/practice written {s[0]}, kept {s[1]} edited by you, removed {s[2]}.")
+    if ts_practice:
+        s = write_practice(level_dir / TS_DIR / "src" / "practice", ts_practice, reset, "ts")
+        print(f"{TS_DIR}/src/practice written {s[0]}, kept {s[1]} edited by you, removed {s[2]}.")
     return 0
 
 

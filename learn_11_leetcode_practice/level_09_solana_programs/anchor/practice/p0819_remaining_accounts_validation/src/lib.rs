@@ -8,8 +8,8 @@
 //!
 //! - **Difficulty:** Medium
 //! - **Topics:** Anchor, `ctx.remaining_accounts`, `Account::try_from`, `Account::exit`, duplicate accounts, custom errors, LiteSVM
-//! - **Source:** Original. Read [`Context`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/context/struct.Context.html)
-//!   and [`Account`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/account/struct.Account.html).
+//! - **Source:** Original. Read [`Context`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/context/struct.Context.html)
+//!   and [`Account`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/account/struct.Account.html).
 //!
 //! ## Real-world context
 //!
@@ -59,7 +59,7 @@
 //! declared `pool`. Saving the new points is part of your job.
 //!
 //! The given code creates the pools and members; the tests build real transactions and run them in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!
@@ -115,7 +115,7 @@ pub mod p0819_remaining_accounts_validation {
     }
 
     pub fn credit_members<'info>(
-        ctx: Context<'_, '_, 'info, 'info, CreditMembers<'info>>,
+        ctx: Context<'info, CreditMembers<'info>>,
         amounts: Vec<u64>,
     ) -> Result<()> {
         todo!("Write your solution here")

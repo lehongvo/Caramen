@@ -1,0 +1,19 @@
+[package]
+name = "p1317_pinocchio_type_cosplay"
+version = "0.1.0"
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+pinocchio.workspace = true
+pinocchio-system.workspace = true
+pinocchio-token.workspace = true
+solana-address.workspace = true
+
+[dev-dependencies]
+test-utils.workspace = true
+
+[lints]
+workspace = true

@@ -3,7 +3,7 @@
 - **Difficulty:** Medium
 - **Topics:** Anchor, AMM, x*y=k, swap fee in basis points, rounding direction, `u128` math, PDA signer, SPL token CPI, LiteSVM
 - **Source:** Original. Read [Anchor: CPIs](https://www.anchor-lang.com/docs/basics/cpi) and
-  [`anchor_spl::token::transfer`](https://docs.rs/anchor-spl/0.32.1/anchor_spl/token/fn.transfer.html).
+  [`anchor_spl::token::transfer`](https://docs.rs/anchor-spl/1.2.2/anchor_spl/token/fn.transfer.html).
   The formula is the one of the [Uniswap v2 whitepaper](https://uniswap.org/whitepaper.pdf).
 
 ## Real-world context
@@ -43,7 +43,7 @@ So `(reserve_in + amount_in) * (reserve_out - amount_out)` is never smaller than
    `amount_out` from the output vault to the user's output account, signing as the pool PDA.
 
 The tests run real transactions in
-[LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your program.
+[LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your program.
 (There is deliberately no minimum-output argument here: `swap` as specified can be sandwiched.
 Problem 0843 adds the protection.)
 
@@ -533,7 +533,7 @@ pub mod p0841_constant_product_swap {
         };
         token::transfer(
             CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 Transfer {
                     from: user_in.to_account_info(),
                     to: vault_in.to_account_info(),
@@ -547,7 +547,7 @@ pub mod p0841_constant_product_swap {
             &[&[b"pool", pool.mint_a.as_ref(), pool.mint_b.as_ref(), &bump]];
         token::transfer(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 Transfer {
                     from: vault_out.to_account_info(),
                     to: user_out.to_account_info(),

@@ -9,7 +9,7 @@
 //! - **Difficulty:** Easy
 //! - **Topics:** Anchor, `Signer`, missing signer check, `has_one`, direct lamport transfer, rent-exempt minimum, LiteSVM
 //! - **Source:** Original. Read [Anchor: account types](https://www.anchor-lang.com/docs/references/account-types)
-//!   and [`Signer`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/accounts/signer/struct.Signer.html).
+//!   and [`Signer`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/signer/struct.Signer.html).
 //!
 //! ## Real-world context
 //!
@@ -44,7 +44,7 @@
 //!    fail with `TreasuryError::Overflow`.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled program.
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled program.
 //!
 //! ## Examples
 //!

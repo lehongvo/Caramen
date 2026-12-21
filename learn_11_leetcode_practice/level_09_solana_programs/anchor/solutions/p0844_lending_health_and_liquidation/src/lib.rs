@@ -3,7 +3,7 @@
 //! - **Difficulty:** Hard
 //! - **Topics:** Anchor, oracle freshness, health factor, liquidation, `has_one`, `u128` math, `Clock`, LiteSVM
 //! - **Source:** Original. Read [Anchor: account constraints](https://www.anchor-lang.com/docs/references/account-constraints)
-//!   and [`Clock`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/prelude/struct.Clock.html).
+//!   and [`Clock`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/prelude/struct.Clock.html).
 //!
 //! ## Real-world context
 //!
@@ -56,7 +56,7 @@
 //!    fails with Anchor's `ConstraintHasOne`, code 2001).
 //!
 //! The tests send real transactions to your compiled program in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html), moving the clock and the
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html), moving the clock and the
 //! price between calls.
 //!
 //! ## Examples

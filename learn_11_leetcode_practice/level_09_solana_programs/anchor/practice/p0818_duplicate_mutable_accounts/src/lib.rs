@@ -7,9 +7,10 @@
 //! # Problem 0818: Rejecting the Same Mutable Account Twice
 //!
 //! - **Difficulty:** Medium
-//! - **Topics:** Anchor, duplicate mutable accounts, account aliasing, `Account<T>` write-back order, slices and `contains`, checked arithmetic, LiteSVM
-//! - **Source:** Original. Read [Anchor: account types](https://www.anchor-lang.com/docs/references/account-types)
-//!   and [`Key`](https://docs.rs/anchor-lang/0.31.1/anchor_lang/trait.Key.html).
+//! - **Topics:** Anchor, duplicate mutable accounts, account aliasing, zero-copy `AccountLoader`, slices and `contains`, checked arithmetic, LiteSVM
+//! - **Source:** Original. Read [Anchor: account types](https://www.anchor-lang.com/docs/references/account-types),
+//!   [`AccountLoader`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/accounts/account_loader/struct.AccountLoader.html)
+//!   and [`Key`](https://docs.rs/anchor-lang/1.2.2/anchor_lang/trait.Key.html).
 //!
 //! ## Real-world context
 //!
@@ -17,34 +18,42 @@
 //! accounts among its vulnerability classes, next to signer, owner, closing and reload bugs
 //! ([Helius: A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
 //!
-//! A transaction may list the same account in several slots of one instruction. Each slot of an
-//! Anchor `Accounts` struct then holds its own copy of the data, and the copies are written back
-//! one after the other, so the last write wins and the handler's arithmetic no longer adds up.
-//! Reviewers ask of every instruction with two or more mutable accounts of the same type: what
-//! happens when two of them are the same account?
+//! A transaction may list the same account in several slots of one instruction. Anchor 1.x
+//! rejects that on its own for mutable `Account<T>` fields (error 2040,
+//! `ConstraintDuplicateMutableAccount`), but its check skips zero-copy `AccountLoader<T>` fields,
+//! `UncheckedAccount`, `remaining_accounts` and fields marked `dup`. Zero-copy accounts are common
+//! in DeFi programs with large state, such as order books, and there two slots of one account are
+//! two views of the same bytes: a handler that loads, changes and releases one slot after the
+//! other reads the shared account twice, and its arithmetic no longer adds up. Reviewers ask of
+//! every instruction with two or more mutable accounts of the same type: what happens when two of
+//! them are the same account?
 //!
 //! ## Problem
 //!
-//! A liquidity program keeps `Position { owner, liquidity }` accounts. `open_position(liquidity)`
+//! A liquidity program keeps zero-copy `Position { owner, liquidity }` accounts, loaded through
+//! `AccountLoader<'info, Position>`. `open_position(liquidity)`
 //! (given) creates one. `consolidate()` merges two positions into a third: the liquidity of `a`
 //! and `b` moves to `target`, and `a` and `b` end at zero. All three positions belong to the same
 //! `owner`, who signs (`has_one = owner`, given).
 //!
 //! `has_one` does not help here: the three accounts can all be the same position of that owner,
-//! and Anchor 0.32 does not detect it. If `a` and `b` are the same account, its liquidity is
-//! counted twice; if `target` is the same as `a`, the write-back of `target` overwrites the zero
-//! that was written for `a`. Either way the owner ends with more liquidity than they had. Your job:
+//! and the duplicate check of Anchor 1.x does not look at `AccountLoader` fields. In a handler that
+//! loads one slot at a time, the liquidity of a position passed as `a` and `b` is counted twice,
+//! and with `target` the same as `a` the total written through `target` replaces the zero written
+//! through `a`. Either way the owner ends with more liquidity than they had. (A handler that holds
+//! all three borrows at once fails on a duplicate as well, but with the runtime's generic
+//! `AccountBorrowFailed`, which tells the client nothing.) Your job:
 //!
 //! 1. Write `require_distinct(keys)`: fail with `ConsolidateError::DuplicateAccount` if any key
 //!    appears twice in the slice; an empty slice or a single key is fine.
 //! 2. Write the body of `consolidate`, in this order:
 //!    - call `require_distinct` on the keys of `a`, `b` and `target`;
-//!    - add the liquidity of `a`, `b` and `target` with checked arithmetic, failing with
-//!      `ConsolidateError::Overflow`;
+//!    - borrow the three positions with `load_mut`, then add the liquidity of `a`, `b` and
+//!      `target` with checked arithmetic, failing with `ConsolidateError::Overflow`;
 //!    - set `a` and `b` to zero and `target` to the sum.
 //!
 //! The tests run real transactions in
-//! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html) against your compiled
+//! [LiteSVM](https://docs.rs/litesvm/0.18.4/litesvm/struct.LiteSVM.html) against your compiled
 //! program, including transactions that list one position in two or three slots.
 //!
 //! ## Examples
@@ -54,8 +63,8 @@
 //! consolidate()                      -> ok: a = 0, b = 0, target = 390
 //!
 //! the same position P (liquidity 100) as `a` and `b`
-//! consolidate()                      -> error DuplicateAccount (6000); without the check the target
-//!                                       would gain 200 for 100 of liquidity
+//! consolidate()                      -> error DuplicateAccount (6000); without the check, a handler
+//!                                       that loads one slot at a time credits 200 for 100
 //! P as `a` and as `target`           -> error DuplicateAccount (6000)
 //!
 //! require_distinct(&[k1, k2, k3])    -> Ok
@@ -69,7 +78,8 @@
 //!
 //! ## Hints
 //!
-//! 1. `ctx.accounts.a.key()` is the address of an `Account<'info, T>` (the `Key` trait).
+//! 1. `ctx.accounts.a.key()` is the address of an `AccountLoader<'info, T>` (the `Key` trait), and
+//!    `ctx.accounts.a.load_mut()?` borrows its data as a `RefMut<Position>`.
 //! 2. `keys[i + 1..].contains(&keys[i])` compares one key with all later ones; every pair is
 //!    checked once if you do that for each `i`.
 //! 3. Do the check before you touch any balance, and compute the sum before you write any field,
@@ -84,10 +94,9 @@ pub mod p0818_duplicate_mutable_accounts {
     use super::*;
 
     pub fn open_position(ctx: Context<OpenPosition>, liquidity: u64) -> Result<()> {
-        ctx.accounts.position.set_inner(Position {
-            owner: ctx.accounts.owner.key(),
-            liquidity,
-        });
+        let mut position = ctx.accounts.position.load_init()?;
+        position.owner = ctx.accounts.owner.key();
+        position.liquidity = liquidity;
         Ok(())
     }
 
@@ -103,8 +112,8 @@ pub fn require_distinct(keys: &[Pubkey]) -> Result<()> {
 
 #[derive(Accounts)]
 pub struct OpenPosition<'info> {
-    #[account(init, payer = owner, space = 8 + Position::INIT_SPACE)]
-    pub position: Account<'info, Position>,
+    #[account(init, payer = owner, space = 8 + std::mem::size_of::<Position>())]
+    pub position: AccountLoader<'info, Position>,
     #[account(mut)]
     pub owner: Signer<'info>,
     pub system_program: Program<'info, System>,
@@ -113,16 +122,15 @@ pub struct OpenPosition<'info> {
 #[derive(Accounts)]
 pub struct Consolidate<'info> {
     #[account(mut, has_one = owner)]
-    pub a: Account<'info, Position>,
+    pub a: AccountLoader<'info, Position>,
     #[account(mut, has_one = owner)]
-    pub b: Account<'info, Position>,
+    pub b: AccountLoader<'info, Position>,
     #[account(mut, has_one = owner)]
-    pub target: Account<'info, Position>,
+    pub target: AccountLoader<'info, Position>,
     pub owner: Signer<'info>,
 }
 
-#[account]
-#[derive(InitSpace)]
+#[account(zero_copy)]
 pub struct Position {
     pub owner: Pubkey,
     pub liquidity: u64,
@@ -139,7 +147,7 @@ pub enum ConsolidateError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
+    use anchor_lang::{InstructionData, ToAccountMetas};
     use test_utils::*;
 
     const SYSTEM: Pubkey = anchor_lang::system_program::ID;
@@ -182,11 +190,11 @@ mod tests {
         send(svm, owner, &[ix], &[])
     }
 
+    /// A zero-copy `Position` is the 8-byte discriminator, then `owner` (32 bytes), then `liquidity`.
     fn liquidity(svm: &LiteSVM, position: Pubkey) -> u64 {
         let account = svm.get_account(&position).expect("position exists");
-        Position::try_deserialize(&mut account.data.as_slice())
-            .expect("a Position")
-            .liquidity
+        let bytes: [u8; 8] = account.data[40..48].try_into().expect("a Position");
+        u64::from_le_bytes(bytes)
     }
 
     fn duplicate() -> Option<u32> {
