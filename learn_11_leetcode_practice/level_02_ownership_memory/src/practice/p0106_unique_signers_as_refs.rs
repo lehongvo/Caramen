@@ -56,7 +56,12 @@
 use std::collections::HashSet;
 
 pub fn unique_signers(signers: &[String]) -> Vec<&str> {
-    todo!("Write your solution here")
+    let mut seen = HashSet::new();
+    signers
+        .iter()
+        .map(String::as_str)
+        .filter(|signers| seen.insert(*signers))
+        .collect()
 }
 
 #[cfg(test)]
