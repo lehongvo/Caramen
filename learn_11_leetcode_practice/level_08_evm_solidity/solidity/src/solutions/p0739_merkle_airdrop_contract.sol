@@ -69,7 +69,7 @@
 //! ## Solution
 //!
 //! **Idea:** recompute the root from the claimed leaf and the sibling hashes and compare it with the stored root.
-//! A claim is valid only for the exact `(account, amount)` pair that was hashed into the tree, and a bitmap-style
+//! A claim is valid only for the exact `(account, amount)` pair that was hashed into the tree, and a per-account
 //! `hasClaimed` flag makes it a one-time right.
 //!
 //! **Solidity concepts:**

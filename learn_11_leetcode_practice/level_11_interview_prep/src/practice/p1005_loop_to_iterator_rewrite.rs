@@ -64,8 +64,9 @@
 //! fills_within_budget(A.fills, 6)    -> [(100, 5), (120, 1)]     (running qty 5, 6, then 16 > 6: stop)
 //! best_venue(venues)                 -> Some(("A", 120))          (A and C tie at 120; A comes first)
 //!
-//! [100, 100, 101, 101, 101, 100].dedup_by_key(|p| *p)   -> [100, 101, 100]
-//! (0u64..).dedup_by_key(|n| n / 3).take(4)              -> [0, 3, 6, 9]
+//! [100, 100, 101, 101, 101, 100].into_iter().dedup_by_key(|p| *p)   -> 100, 101, 100
+//! (0u64..).dedup_by_key(|n| n / 3).take(4)                          -> 0, 3, 6, 9
+//!   (keys 0,0,0,1,1,1,2,...: the first item of each run of equal keys)
 //! ```
 //!
 //! ## Constraints

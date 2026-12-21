@@ -7,7 +7,7 @@
 ## Real-world context
 
 **From interviews:** a list of Rust interview questions includes mock problems such as a
-leaderboard, next to Meeting Rooms, K nearest points and a rate limiter ([interviewing.io: Rust interview questions](https://interviewing.io/rust-interview-questions)).
+leaderboard, next to Meeting Rooms, K nearest restaurants and a rate limiter ([interviewing.io: Rust interview questions](https://interviewing.io/rust-interview-questions)).
 
 Trading competitions, airdrop campaigns and game backends all rank wallets by a score that
 changes all the time. The interview version asks for fast updates and a fast top-N query, and

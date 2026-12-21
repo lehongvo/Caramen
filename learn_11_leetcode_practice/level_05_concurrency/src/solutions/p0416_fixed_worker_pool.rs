@@ -2,7 +2,7 @@
 //!
 //! - **Difficulty:** Medium
 //! - **Topics:** thread pool, `Box<dyn FnOnce() + Send>`, `Arc<Mutex<Receiver>>`, shutdown, lock guard scope
-//! - **Source:** Original · [The Rust Book 20.2](https://doc.rust-lang.org/book/ch20-02-multithreaded.html), [The Rust Book 20.3](https://doc.rust-lang.org/book/ch20-03-graceful-shutdown-and-cleanup.html)
+//! - **Source:** Original · [The Rust Book 21.2](https://doc.rust-lang.org/book/ch21-02-multithreaded.html), [The Rust Book 21.3](https://doc.rust-lang.org/book/ch21-03-graceful-shutdown-and-cleanup.html)
 //!
 //! ## Real-world context
 //!

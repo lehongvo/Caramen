@@ -49,7 +49,7 @@
 //! has `confirmations` confirmations, where the block containing it counts as the first one:
 //! with the tip at block `t`, a deposit in block `b` has `t - b + 1` confirmations. A value `0`
 //! is treated as `1`. The watcher keeps the last `max(keep_blocks, confirmations)` blocks it has
-//! accepted (its *window*). `watch(address, user)` maps a deposit address to a user; addresses are
+//! accepted (its *window*; use the `confirmations` value after the `0` to `1` rule). `watch(address, user)` maps a deposit address to a user; addresses are
 //! compared exactly as given.
 //!
 //! `process_block(block)` returns the events that this block caused, in order:

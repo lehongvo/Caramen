@@ -15,16 +15,18 @@ every request and swaps them on an admin push wants the same rule from an `RwLoc
 ## Problem
 
 `HotConfig` holds the trading limits that request threads read constantly and an admin thread
-replaces rarely. `Config` and `HotConfig::new` are given:
+replaces rarely. `Config` is given. The starter `HotConfig` has no fields yet: you add them
+(see hint 1) and write the constructor too:
 
 ```text
 pub struct Config { pub version: u64, pub max_order_lamports: u64, pub fee_bps: u16 }
 ```
 
-Implement these methods of `HotConfig` (all take `&self`; the type must be shareable between
-threads by reference):
+Implement these methods of `HotConfig` (all take `&self` except `new`; the type must be
+shareable between threads by reference):
 
 ```text
+pub fn new(initial: Config) -> HotConfig
 pub fn snapshot(&self) -> Config
 pub fn with_read<R>(&self, f: impl FnOnce(&Config) -> R) -> R
 pub fn update(&self, f: impl FnOnce(&mut Config))

@@ -49,7 +49,12 @@
 //! - `MarginError::InvalidInput`: `size == 0`, `entry_price == 0`, `price == 0` or `mark == 0` where
 //!   one is passed, `imr_bps` not in `1..=10_000`, or `mmr_bps` not in `1..=9_999`.
 //! - `MarginError::Overflow`: an intermediate value does not fit in `i128` (or `u128`), or the final
-//!   result does not fit in its return type (`u64` or `i64`). Never wrap and never saturate.
+//!   result does not fit in its return type (`u64` or `i64`). Never wrap and never saturate. The
+//!   check is on the intermediate values, not only on the final answer: for example
+//!   `liquidation_price(&short(u64::MAX, u64::MAX), u64::MAX, 500)` is `Err(Overflow)` although the
+//!   exact price would fit in a `u64`, because the numerator of the short formula,
+//!   `(entry_price * size + collateral) * 10_000`, does not fit in a `u128`. Likewise
+//!   `is_liquidatable` reports `Overflow` when `size * mark * mmr_bps` does not fit.
 //!
 //! ## Examples
 //!

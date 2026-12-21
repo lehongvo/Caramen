@@ -62,7 +62,7 @@ section names the job requirement it trains.
 | 0313-0325 | Iterators and collections: adapters, `HashMap`/`entry`, `BTreeMap`, `HashSet`, `VecDeque`, `BinaryHeap`, `fold`/`scan`, `windows`, `flat_map`, multi-key sort, `partition_point` |
 | 0326-0331 | Custom iterators and closures: pagination, `Peekable`, batching, lazy input, `Fn`/`FnMut`/`FnOnce`, `sort_by_cached_key` |
 | 0332-0336 | Take-home style tasks: payment engine, CSV rows with line errors, ledger reconciliation, matching fills to orders |
-| 0337-0347 | LeetCode design and heap problems: time-based store, snapshot array, a stablecoin reserve ledger (original), accounts merge, top-k, meeting rooms, TTL, LRU and LFU caches, order backlog |
+| 0337-0347 | LeetCode design and heap problems: time-based store, snapshot array, a stablecoin reserve ledger (original), accounts merge, top-k, meeting rooms, TTL, LRU and LFU caches, stock price with corrections, order backlog |
 | 0348-0350 | Original designs: leaderboard, signature index by account, OHLCV candles |
 
 ## How to work on a problem

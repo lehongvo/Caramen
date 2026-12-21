@@ -35,7 +35,8 @@ pub trait Rule {
 
 The notional is computed in `u128`, so it never overflows. Equal to the limit is allowed.
 
-**Part 2.** `RiskEngine` stores its rules as a `Vec<Box<dyn Rule>>` in insertion order. Implement:
+**Part 2.** `RiskEngine` stores its rules as a `Vec<Box<dyn Rule>>` in insertion order. The starter
+struct is empty: add that field yourself. Implement:
 
 ```text
 pub fn add_rule(&mut self, rule: Box<dyn Rule>)

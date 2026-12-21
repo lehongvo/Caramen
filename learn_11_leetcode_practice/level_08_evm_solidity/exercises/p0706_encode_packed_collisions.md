@@ -63,7 +63,7 @@ forge_collision([Str("admin"), Str("bob")])   = Some([Str("adminb"), Str("ob")])
 forge_collision([Str("ab"), Str("c")])        = Some([Str("abc"), Str("")])
 forge_collision([Str("ab"), Uint{8, 1}, Str("c")]) = None   (not neighbours)
 
-packed_hash(["admin", "bob"]) == packed_hash(["adminb", "ob"])   (both hash 61646d696e626f62)
+packed_hash(["admin", "bob"]) == packed_hash(["adminb", "ob"])   (both hash the bytes 61646d696e626f62)
 abi_hash(["admin", "bob"])    != abi_hash(["adminb", "ob"])
 ```
 

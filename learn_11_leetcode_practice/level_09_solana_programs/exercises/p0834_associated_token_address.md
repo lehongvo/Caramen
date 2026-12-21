@@ -25,9 +25,9 @@ seeds = [ wallet (32 bytes), token_program_id (32 bytes), mint (32 bytes) ]
 ata   = find_program_address(seeds, ASSOCIATED_TOKEN_PROGRAM_ID).0
 ```
 
-The token program id is part of the seeds because the same mint address could be handled by the
-classic Token program or by Token-2022 (the token program that owns the mint account decides).
-They give different token accounts.
+The token program id is part of the seeds, so the same wallet and mint bytes give a different
+token account under Token-2022 than under the classic Token program. The token program that
+owns the mint account decides which one applies.
 
 The given code reuses `Pubkey`, `find_program_address` and `pubkey` from problem 0823 and declares
 the three program ids (`TOKEN_PROGRAM_ID`, `TOKEN_2022_PROGRAM_ID`,
@@ -52,6 +52,8 @@ the three program ids (`TOKEN_PROGRAM_ID`, `TOKEN_2022_PROGRAM_ID`,
    - If the destination is not in `existing`, the first step is
      `Step::CreateAssociatedAccount { payer: sender, wallet: recipient, mint, address: destination }`.
    - The last step is always `Step::Transfer { source, destination, amount }`.
+   - The two errors are checked in the order listed: when both apply, the result is
+     `UnsupportedTokenProgram`.
 
 The two mints in the examples were created with `spl-token` on a local `solana-test-validator`
 (one with `--program-2022`), and the real ATA program created alice's two token accounts at the

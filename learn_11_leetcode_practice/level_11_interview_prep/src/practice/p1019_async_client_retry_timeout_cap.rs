@@ -74,7 +74,9 @@
 //!      `CallError::GaveUp { attempts, last }`, with no sleep after it.
 //!    - Any other retryable failure: sleep `backoff(attempt)`, then start the next attempt.
 //! 4. **The cap.** At any moment at most `max_in_flight` attempts may be inside `transport.send`,
-//!    across all concurrent `call`s. Use a `tokio::sync::Semaphore`. Two rules decide the design:
+//!    across all concurrent `call`s. Use a `tokio::sync::Semaphore` (`RpcClient` is given with the
+//!    fields `transport` and `config`; add the semaphore as a new private field). Two rules decide
+//!    the design:
 //!    - The `call_timeout` clock starts when the attempt gets its slot. Time spent waiting for a
 //!      slot does not count, or a busy client would time out requests it never sent.
 //!    - A call that sleeps for its backoff does **not** hold a slot, so other calls can use it.

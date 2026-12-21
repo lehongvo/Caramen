@@ -31,7 +31,8 @@
 //! file send the exploit transactions to your compiled program in
 //! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html); each one passes only when
 //! the exploit is rejected with the error listed below **and** honest use still works. Do not
-//! change the tests, the instruction signatures or the account fields.
+//! change the tests, the instruction signatures or the fields of `Config` and `Vault` (the types
+//! and constraints in the `#[derive(Accounts)]` structs are yours to change).
 //!
 //! Accounts:
 //!

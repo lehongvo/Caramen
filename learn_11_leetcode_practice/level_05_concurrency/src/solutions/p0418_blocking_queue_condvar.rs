@@ -59,6 +59,8 @@
 //! - Treat a poisoned mutex as a bug: `expect` with a message is fine.
 //! - A `Condvar` can wake up with nothing to do (spurious wakeups), and another consumer can take
 //!   the item between the notification and your wakeup. Re-check the condition every time you wake.
+//! - A push that forgets `notify_one` leaves a consumer asleep forever. The tests have no timeout,
+//!   so a missing notification shows up as a test that never finishes: stop it with Ctrl-C.
 //! - Tests use up to 4 producers and 4 consumers and about 1000 items.
 //!
 //! ## Hints

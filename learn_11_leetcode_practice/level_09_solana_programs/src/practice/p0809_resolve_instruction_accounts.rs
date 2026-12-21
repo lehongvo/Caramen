@@ -37,7 +37,8 @@
 //! ```
 //!
 //! The types `Message`, `MessageHeader`, `CompiledInstruction` and `Pubkey` come from problem 0808
-//! (already imported). The new types and the functions to write are:
+//! (the given code imports `Message` and `Pubkey`; you reach the header and the instructions through
+//! the fields of `Message`). The new types and the functions to write are:
 //!
 //! ```text
 //! pub struct AccountMeta { pub pubkey: Pubkey, pub is_signer: bool, pub is_writable: bool }

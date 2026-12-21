@@ -15,9 +15,9 @@ can the front-run be before the victim's minimum output makes the victim's trans
 revert, and what does the round trip earn? The same function also shows a wallet developer how
 much room a slippage setting gives away.
 
-**Time box:** 45 minutes
-
 ## Problem
+
+**Time box:** 45 minutes.
 
 A Uniswap V2 pair holds `reserve_in` of token X and `reserve_out` of token Y. A swap of
 `amount_in` X for Y pays a 0.3% fee on the input and follows the library formula, with integer
@@ -97,9 +97,9 @@ victim_min_out = 24_318_852_599 (one more than the victim can ever get) -> None
 
 ## Follow-ups
 
-1. Is the profit largest at the largest front-run? Look at the profit of a victim who allows
-   99.9% slippage on a small trade, and describe how you would search for the best
-   `front_in` instead.
+1. Is the profit largest at the largest front-run? Look at a small victim trade whose
+   `victim_min_out` is 99.9% of the quote (only 0.1% slippage allowed), where the largest
+   front-run loses money, and describe how you would search for the best `front_in` instead.
 2. A wallet sets `victim_min_out` to 99% of the quote instead of 95%. What happens to the
    bound and to the profit, and what does that tell you about default slippage settings?
 

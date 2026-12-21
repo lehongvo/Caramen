@@ -83,8 +83,9 @@
 //! `PostOnly` call it before touching the book, so a rejection is free of side effects. `Gtc` and
 //! `Ioc` share the same `cross` call and differ only in what they do with the remainder.
 //!
-//! **Complexity:** `fillable` is `O(L)` for the `L` levels of the opposite side (it stops at the
-//! first level that does not cross); `submit` adds the cost of `cross`.
+//! **Complexity:** `fillable` is linear in the number of orders on the opposite side, because
+//! `Book::levels` builds the whole list first (`take_while` only stops the summing early);
+//! `submit` adds the cost of `cross`.
 //!
 //! **Rust concepts:**
 //! - An enum with one `match` arm per TIF makes every case explicit and checked by the compiler.

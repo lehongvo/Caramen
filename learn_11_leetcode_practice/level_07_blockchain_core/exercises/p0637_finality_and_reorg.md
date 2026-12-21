@@ -17,7 +17,7 @@ consumers should only trust rows that are deep enough to count as final.
 
 Implement an `Indexer` that follows the **canonical chain** announced by a node. The node
 sends one block at a time, and the newest block it sends is its current head. The types are
-given (a `Hash` stands for a 32-byte block hash):
+given (`Hash` is a plain `u64` here, standing in for a 32-byte block hash):
 
 ```text
 pub struct Block { pub height: u64, pub hash: Hash, pub parent: Hash }

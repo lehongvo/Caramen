@@ -13,7 +13,7 @@
 //! ## Real-world context
 //!
 //! **From security reviews:** the Helius guide to Solana program security lists seed collision among
-//! its 21 classes of vulnerabilities ([Helius: A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
+//! the classes of vulnerabilities it covers ([Helius: A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
 //!
 //! Reviewers read the `seeds = [...]` list of every account type and ask whether two different
 //! account types, or two different users, can ever land on the same address. This problem is that
@@ -31,8 +31,8 @@
 //! If a program derives one account from `[b"vault", name]` (a user-chosen name) and another from
 //! `[b"vault-", id]`, a user can pick the name `-7` and get the address of vault `7`.
 //!
-//! The given code reuses `Pubkey` and `find_program_address` from problem 0823 and declares
-//! `Layout`. Implement four functions:
+//! The given code imports `MAX_SEEDS` and `MAX_SEED_LEN` from problem 0823 and declares `Layout`.
+//! Implement four functions:
 //!
 //! 1. `seeds_collide(a: &[&[u8]], b: &[&[u8]]) -> bool`: `true` when the two lists are **different
 //!    lists** (different number of seeds, or any seed differs) whose concatenations are identical.
@@ -52,6 +52,7 @@
 //! seeds = [prefix, fixed_1, ..., fixed_k, tail]
 //! ```
 //!
+//! - `name: &str` is only a label for reports; it plays no part in the logic.
 //! - `prefix: &[u8]` is the constant first seed (`b"vault"`).
 //! - `fixed: &[usize]` lists the widths in bytes of the fixed-size seeds that follow, in order
 //!   (`32` for a pubkey, `8` for a `u64`).
@@ -86,6 +87,10 @@
 //! can_collide(vault, vault_fee)  = true   ("vault-fee" + 8 bytes is also "vault" + a 12-byte name)
 //! can_collide(user, user_name)   = false  (at 36 bytes both are ["user", 32 bytes]: the same list)
 //! ```
+//!
+//! The `user` / `user_name` pair above is still worth a look in a real review (a 32-byte name that
+//! equals a wallet's pubkey gives the same address as that wallet's `user` account), but it is not
+//! a collision caused by seed boundaries, so this problem does not count it.
 //!
 //! The tests also contain a full audit of a seven-account-type program and the same program with
 //! its prefixes fixed.

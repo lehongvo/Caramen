@@ -78,7 +78,7 @@
 //!
 //! - Prices and quantities are `u64`; every order has a positive quantity; ids are unique.
 //! - Resting an order moves it into the book: no copy of it may be made.
-//! - Keep `submit` and `cancel` free of any new allocation.
+//! - Do not add any allocation to `submit` or `cancel`.
 //!
 //! ## Follow-ups
 //!

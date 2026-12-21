@@ -21,7 +21,8 @@
 //! ## Problem
 //!
 //! Account data is a plain byte slice, and a field such as a length or a version is stored as four
-//! little-endian bytes at some offset. Implement
+//! little-endian bytes at some offset (little-endian means the least significant byte comes
+//! first, so the bytes `[1, 0, 0, 0]` are the number 1). Implement
 //! `read_u32_le(data: &[u8], offset: usize) -> Option<u32>`, which decodes the four bytes
 //! `data[offset..offset + 4]` as a little-endian `u32`.
 //!

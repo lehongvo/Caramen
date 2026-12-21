@@ -31,7 +31,8 @@ impl VestingAccount {
 }
 ```
 
-`VestingError` is given: `ZeroDuration`, `CliffLongerThanDuration`, `NothingToClaim`.
+`VestingError` is given: `ZeroDuration`, `CliffLongerThanDuration`, `NothingToClaim`. `Schedule` and
+`VestingAccount` are empty structs in the starter: declare their private fields yourself.
 
 - `Schedule::new` returns `ZeroDuration` when `duration == 0`. Otherwise it returns
   `CliffLongerThanDuration` when `cliff > duration`. A cliff equal to the duration is allowed

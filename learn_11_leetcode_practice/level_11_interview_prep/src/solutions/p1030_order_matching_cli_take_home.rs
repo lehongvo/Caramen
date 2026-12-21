@@ -26,8 +26,9 @@
 //! PRINT
 //! ```
 //!
-//! `price` and `quantity` are decimal integers from 1 to 1,000,000,000 (prices are in ticks).
-//! `order_id` is any single token. **GFD** (good for day) rests in the book if it is not filled;
+//! `price` and `quantity` are decimal integers from 1 to 1,000,000,000 (prices are in ticks),
+//! written with ASCII digits only: a sign (`+1`, `-1`), a decimal point or a value outside that
+//! range makes the token invalid. `order_id` is any single token. **GFD** (good for day) rests in the book if it is not filled;
 //! **IOC** (immediate or cancel) never rests: whatever it cannot fill at once is dropped.
 //!
 //! You write:
@@ -118,8 +119,9 @@
 //!
 //! ## Constraints
 //!
-//! - Up to 200,000 commands; each must be handled in about `O(log n)`, so `CANCEL` must not scan
-//!   the whole book (look the order up by id first).
+//! - Up to 200,000 commands; each must be fast (about `O(log n)` per price level it touches), so
+//!   `CANCEL` must not scan the whole book: look the order up by id first, then look only at the
+//!   queue at its price.
 //! - Std only. Output goes through return values; the engine never prints.
 //! - Quantities add up to far less than `u64::MAX`.
 //!

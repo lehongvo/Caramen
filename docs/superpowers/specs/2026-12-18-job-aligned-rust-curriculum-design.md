@@ -92,7 +92,7 @@ Ghi chú trung thực: nhiều tin tuyển dụng đã đóng, chặn bot (403) 
 
 | ID | Nguồn | Nội dung |
 |---|---|---|
-| SEC1 | [Helius – A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security) | 21 lớp lỗ hổng: signer, owner, data matching, type cosplay, init, arbitrary CPI, bump, seed collision, closing, duplicate mut, reload, realloc, authority transfer, frontrunning, overflow, precision, sysvar, remaining_accounts, unsafe, panics |
+| SEC1 | [Helius – A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security) | các lớp lỗ hổng: signer, owner, data matching, type cosplay, init, arbitrary CPI, bump, seed collision, closing, duplicate mut, reload, realloc, authority transfer, frontrunning, overflow, precision, sysvar, remaining_accounts, unsafe, panics |
 | SEC2 | [Neodyme – Solana common pitfalls](https://neodyme.io/en/blog/solana_common_pitfalls) | owner, signer, overflow/casts, arbitrary invoke, account confusion |
 | SEC3 | [crytic/solana-lints (Sealevel Attacks)](https://github.com/crytic/solana-lints) | lint cho arbitrary_cpi, bump, close, owner, signer, sysvar, type_cosplay |
 

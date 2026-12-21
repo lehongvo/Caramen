@@ -980,7 +980,7 @@ fields; `O(a)` expected for `resolve_accounts` in the number `a` of accounts (ha
 - [`HashSet::insert`](https://doc.rust-lang.org/std/collections/struct.HashSet.html#method.insert)
   returns `false` when the value was already there, which is the whole duplicate check.
 - Not trusting a length before the bytes exist (no `Vec::with_capacity(n)` from the input) is
-  the same discipline as in the entrypoint parser of problem 0804.
+  the same discipline as in the legacy message parser of problem 0808.
 
 ```rust
 use std::collections::{HashMap, HashSet};

@@ -14,8 +14,7 @@ resolves and chargebacks with four-digit decimal amounts and the locking of an a
 
 The take-home is usually graded by reading the code and replaying a fixed input file. A
 reviewer checks the transitions of the dispute state machine first, because that is where money
-is created or destroyed: a deposit that can be charged back twice, or a withdrawal that can be
-disputed, makes the totals wrong without any crash.
+is created or destroyed: one illegal transition makes the totals wrong without any crash.
 
 ## Problem
 
@@ -42,11 +41,12 @@ Chargeback ends a dispute the other way: the amount leaves `held` for good, the 
            locked, and the deposit is final: it cannot be disputed, resolved or charged back
            again.
 
-A locked account accepts no new deposits or withdrawals. Disputes that were already open when
-the account got locked can still be resolved or charged back.
+A locked account accepts no new deposits or withdrawals. Dispute, resolve and chargeback are
+not blocked by the lock: disputes that were already open when the account got locked can still
+be resolved or charged back.
 ```
 
-Errors (a rejected transaction changes nothing):
+Errors (a rejected transaction changes no balance and no record):
 
 - `AccountLocked`: a deposit or withdrawal on a locked account.
 - `DuplicateTx`: a deposit or withdrawal that reuses a transaction id.

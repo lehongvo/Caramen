@@ -16,6 +16,10 @@ Storage and routing layers find the common parent of object keys or HTTP routes,
 
 Implement `common_path_prefix<'a>(paths: &[&'a str]) -> &'a str`.
 
+(`'a` is a lifetime name. It says that the returned `&str` points into one of the input strings
+and stays valid as long as those strings do. [Book 10.3](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)
+explains the syntax.)
+
 - Split every path on `'/'`. Let `k` be the number of leading segments that are equal in **all**
   paths.
 - Return the slice of the **first** path made of its first `k` segments joined by `'/'`.
@@ -145,7 +149,7 @@ position in every other path, and return the first path up to the end of the las
 - The result has lifetime `'a`, the lifetime of the **strings**, and not the lifetime of the
   outer `&[&'a str]`. The answer is a sub-slice of the first string, not of the slice that holds
   the references. So the caller can drop that temporary array of paths and keep the result,
-  which the last test checks.
+  which the test `result_outlives_the_array_of_paths` checks.
 - `split_first` destructures `&[&'a str]` into the first `&'a str` and the rest. Copying the
   inner reference out (`&first`) keeps its `'a` lifetime.
 - `Iterator::all` short-circuits, and `Option<&str> == Some(segment)` compares a possibly

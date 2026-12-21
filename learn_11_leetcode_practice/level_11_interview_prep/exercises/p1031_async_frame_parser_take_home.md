@@ -61,7 +61,9 @@ impl SeqChecker {
   allocate `len` bytes first (a peer can claim a 4 GiB payload).
 - `Err(FrameError::UnknownKind(byte))`: the kind byte is not 1, 2 or 3. The length check
   comes first; when both are wrong the error is `PayloadTooLarge`.
-- `Err(FrameError::Io(kind))`: the stream returned an I/O error (`std::io::ErrorKind`).
+- `Err(FrameError::Io(kind))`: the stream returned an I/O error (`std::io::ErrorKind`). This
+  is the error even when it happens inside a frame (an I/O error is not a clean end, so it is
+  not `Truncated`).
 
 Every error is **sticky**: after `next_frame` returned one, every later call returns the same
 error (a framing error cannot be recovered because you no longer know where the next frame

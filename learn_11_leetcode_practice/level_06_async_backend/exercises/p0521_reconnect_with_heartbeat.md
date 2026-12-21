@@ -327,7 +327,14 @@ mod tests {
         let start = Instant::now();
         let log = Log::default();
         let (tx, mut rx) = mpsc::unbounded_channel();
-        let result = run_session(config, connector(start, &log, plan), &tx).await;
+        // The clock is paused, so this limit costs no real time. It turns a session that waits
+        // forever (for example one that never sends a ping) into a failure instead of a hang.
+        let result = tokio::time::timeout(
+            Duration::from_secs(86_400),
+            run_session(config, connector(start, &log, plan), &tx),
+        )
+        .await
+        .expect("run_session did not return: is it waiting for a frame that never comes?");
         let elapsed = start.elapsed();
         drop(tx);
         let mut events = Vec::new();

@@ -8,7 +8,7 @@
 //!
 //! - **Difficulty:** Medium
 //! - **Topics:** traits, static vs dynamic dispatch, `impl Trait`, `&dyn Trait`, `Box<dyn Trait + Send>`, dyn compatibility (E0038), extension traits
-//! - **Source:** Original · [The Rust Book 17.2](https://doc.rust-lang.org/book/ch17-02-trait-objects.html) · [Traits: dyn compatibility](https://doc.rust-lang.org/reference/items/traits.html)
+//! - **Source:** Original · [The Rust Book 18.2](https://doc.rust-lang.org/book/ch18-02-trait-objects.html) · [Traits: dyn compatibility](https://doc.rust-lang.org/reference/items/traits.html)
 //!
 //! ## Real-world context
 //!

@@ -166,7 +166,7 @@ impl TxGuard<'_> {
 
 impl Drop for TxGuard<'_> {
     fn drop(&mut self) {
-        // @solution-start replace: let _ = &self.ledger;
+        // @solution-start replace: let _ = &self.ledger; // placeholder: write the Drop logic here
         if !self.committed {
             self.ledger.balances = std::mem::take(&mut self.snapshot);
         }

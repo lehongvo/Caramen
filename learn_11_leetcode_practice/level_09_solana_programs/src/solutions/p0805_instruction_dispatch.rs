@@ -6,8 +6,8 @@
 //!
 //! ## Real-world context
 //!
-//! **From security reviews:** the Helius guide to Solana program security counts type cosplay among its
-//! 21 classes of vulnerability
+//! **From security reviews:** the Helius guide to Solana program security lists type cosplay among its
+//! classes of vulnerability
 //! ([Helius: A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
 //!
 //! A native program's entrypoint receives one byte slice and must decide what it means: SPL Token
@@ -74,9 +74,9 @@
 //!    `ok_or`.
 //! 2. `from_slice::<u64>(payload)` already rejects short and long payloads; use `map_err` to turn
 //!    its error into `ProgramError::InvalidInstructionData`.
-//! 3. In `process_instruction`, `match` on the unpacked `Instruction` and call the handler for each
-//!    variant. A match guard (`3 if payload.is_empty() => ...`) can handle the empty payload of
-//!    tag 3.
+//! 3. In `unpack`, `match` on the tag; a match guard (`3 if payload.is_empty() => ...`) can handle
+//!    the empty payload of tag 3. In `process_instruction`, `match` on the unpacked `Instruction`
+//!    and call the handler for each variant.
 // @solution-start remove
 //!
 //! ## Solution

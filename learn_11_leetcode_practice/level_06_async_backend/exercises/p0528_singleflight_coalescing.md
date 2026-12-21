@@ -122,15 +122,21 @@ mod tests {
     use tokio::task::JoinHandle;
     use tokio::time::{Instant, sleep, timeout};
 
-    /// Runs a test body on a single-threaded runtime with a paused clock. This is exactly what
-    /// `#[tokio::test(start_paused = true)]` expands to, written out as a plain `#[test]`.
+    /// Runs a test body on a single-threaded runtime with a paused clock. This is what
+    /// `#[tokio::test(start_paused = true)]` expands to, written out as a plain `#[test]`, plus a
+    /// time limit: a body that waits forever fails (the paused clock makes the limit free)
+    /// instead of hanging the test run.
     fn run_paused<F: std::future::Future>(body: F) -> F::Output {
         tokio::runtime::Builder::new_current_thread()
             .enable_time()
             .start_paused(true)
             .build()
             .expect("failed to build the test runtime")
-            .block_on(body)
+            .block_on(async {
+                tokio::time::timeout(std::time::Duration::from_secs(86_400), body)
+                    .await
+                    .expect("the test body never finished: is something waiting forever?")
+            })
     }
 
     type Balances = Arc<Singleflight<&'static str, u64>>;

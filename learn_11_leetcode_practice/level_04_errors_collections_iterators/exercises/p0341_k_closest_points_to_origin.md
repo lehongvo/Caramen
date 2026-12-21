@@ -6,7 +6,7 @@
 
 ## Real-world context
 
-**From interviews:** interviewing.io lists K nearest points among its Rust mock-interview
+**From interviews:** interviewing.io lists K nearest restaurants among its Rust mock-interview
 problems, next to Meeting Rooms and a leaderboard
 ([interviewing.io: Rust interview questions](https://interviewing.io/rust-interview-questions)).
 

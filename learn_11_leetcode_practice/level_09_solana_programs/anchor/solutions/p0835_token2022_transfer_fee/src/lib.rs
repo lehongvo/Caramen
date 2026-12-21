@@ -84,8 +84,9 @@
 //! 2. To gross up: `ceil(net * 10_000 / (10_000 - bps))` is the raw amount, assuming no cap. If that raw
 //!    amount minus `net` is already `>= max_fee`, the cap applies and the answer is `net + max_fee`.
 //!    Handle `bps == 0`, `net == 0` and `bps == 10_000` (division by zero) before the general case.
-//! 3. `TransferFeeConfig` has `older_transfer_fee` and `newer_transfer_fee`; their fields are `PodU64` and
-//!    `PodU16`, which convert with `u64::from(..)` and `u16::from(..)`.
+//! 3. `TransferFeeConfig` has `older_transfer_fee` and `newer_transfer_fee`; each has the fields `epoch`,
+//!    `maximum_fee` (both `PodU64`) and `transfer_fee_basis_points` (`PodU16`), which convert with
+//!    `u64::from(..)` and `u16::from(..)`.
 
 // @solution-start remove
 //! ## Solution

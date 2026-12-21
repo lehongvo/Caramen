@@ -12,9 +12,14 @@ network frames. Each problem's **Real-world context** section names the job requ
 
 ## Prerequisites
 
-- Level 1, or chapters 1-6 of [The Rust Book](https://doc.rust-lang.org/book/).
+- Level 1, plus these parts of [The Rust Book](https://doc.rust-lang.org/book/) that level 1 does not
+  cover: [chapters 5](https://doc.rust-lang.org/book/ch05-00-structs.html) and
+  [6](https://doc.rust-lang.org/book/ch06-00-enums.html) (structs, enums),
+  [chapter 8](https://doc.rust-lang.org/book/ch08-00-common-collections.html) (`Vec`, `String`, `HashMap`),
+  [9.1-9.2](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html) (`Result` and `?`)
+  and [13.1-13.2](https://doc.rust-lang.org/book/ch13-01-closures.html) (closures and iterators).
 - Read [Book chapter 4](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) before
-  problem 0101, [10.3](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html) before 0129 and
+  problem 0101, [10.3](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html) before 0106 and
   [chapter 15](https://doc.rust-lang.org/book/ch15-00-smart-pointers.html) before 0137.
 
 ## What you will practice

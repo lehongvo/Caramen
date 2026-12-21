@@ -195,8 +195,8 @@ the arithmetic before it writes.
 - Safe Rust allows only one `&mut` to a value at a time, and it cannot see that `items[i]` and
   `items[j]` are different elements. `split_at_mut` hands out two `&mut` halves that provably do
   not overlap.
-- Since Rust 1.86, `items.get_disjoint_mut([i, j])` does the same job in one call and also
-  rejects equal or out-of-range indices. It returns an array of two `&mut T`.
+- Since Rust 1.86, `items.get_disjoint_mut([i, j])` does the same job in one call. It returns
+  `Ok` with an array of two `&mut T`, and an `Err` for equal or out-of-range indices.
 - `Option::ok_or` turns the `None` of `pair_mut` into `TransferError::OutOfRange`, and `?` then
   returns early.
 - `checked_sub` and `checked_add` return `Option`, so an overdraft or an overflow becomes a

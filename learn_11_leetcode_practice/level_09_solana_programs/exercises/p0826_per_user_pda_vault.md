@@ -56,6 +56,9 @@ alice.withdraw(3_000_001) -> error InsufficientFunds (6001)
 
 bob signs deposit/withdraw but passes V_a as `vault`   -> Anchor error ConstraintSeeds (2006)
 bob runs initialize with an address of his choice      -> Anchor error ConstraintSeeds (2006)
+bob has no vault yet and withdraws from his own PDA    -> Anchor error AccountNotInitialized (3012)
+alice runs initialize a second time                    -> the System Program refuses with AccountAlreadyInUse
+                                                          (custom error 0); the vault is untouched
 someone sends lamports to V_a's address before alice has a vault: alice's initialize still works
 ```
 
@@ -70,8 +73,9 @@ someone sends lamports to V_a's address before alice has a vault: alice's initia
 ## Hints
 
 1. `seeds = [b"vault", owner.key().as_ref()], bump` makes Anchor derive the address and compare it with
-   the account passed (with `init` it also stores the canonical bump in `ctx.bumps.vault`). Naming
-   the stored value, `bump = vault.bump`, checks the address with that bump.
+   the account passed (with `init` it also makes the canonical bump available as `ctx.bumps.vault`; you
+   still have to copy it into the `Vault`). Naming the stored value, `bump = vault.bump`, checks the
+   address with that bump.
 2. `system_program::transfer(CpiContext::new(program, Transfer { from, to }), amount)` is the CPI.
    The `Lamports` trait (in the Anchor prelude) has `get_lamports`, `add_lamports` and `sub_lamports`.
 3. `Rent::get()?.minimum_balance(data_len)` is the rent-exempt minimum; `vault.to_account_info().data_len()`

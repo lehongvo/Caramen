@@ -21,7 +21,10 @@
 //! ## Problem
 //!
 //! `Noisy` is a value that records its own destruction. Several `Noisy` values share one `Log`
-//! (an `Rc<RefCell<Vec<String>>>`). The type, its constructor and the `Log` alias are given:
+//! (an `Rc<RefCell<Vec<String>>>`: `Rc` is a shared pointer and `RefCell` lets you push to the
+//! `Vec` through it, see [Book 15.4](https://doc.rust-lang.org/book/ch15-04-rc.html) and
+//! [15.5](https://doc.rust-lang.org/book/ch15-05-interior-mutability.html)). The type, its
+//! constructor and the `Log` alias are given:
 //!
 //! ```text
 //! pub type Log = Rc<RefCell<Vec<String>>>;
@@ -43,8 +46,9 @@
 //!
 //! - Local variables drop in the reverse order of their declaration.
 //! - A `Vec` drops its elements in index order, and a struct drops its fields in declaration order.
-//! - `let _ = value;` drops the value immediately, while `let _guard = value;` keeps it until the
-//!   end of the scope. Shadowing a variable does not drop the old value.
+//! - `let _ = Noisy::new(..);` drops the new value immediately, while `let _guard = Noisy::new(..);`
+//!   keeps it until the end of the scope. (`let _ = x;` on an existing variable `x` does nothing:
+//!   it neither moves nor drops `x`.) Shadowing a variable does not drop the old value.
 //!
 //! ## Examples
 //!
@@ -96,7 +100,7 @@ impl Noisy {
 
 impl Drop for Noisy {
     fn drop(&mut self) {
-        let _ = (&self.name, &self.log);
+        let _ = (&self.name, &self.log); // placeholder: write the Drop logic here
     }
 }
 

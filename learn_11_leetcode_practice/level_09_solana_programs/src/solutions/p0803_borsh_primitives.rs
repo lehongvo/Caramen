@@ -45,7 +45,8 @@
 //!    it returns `TrailingBytes(count_left)`.
 //!
 //! Strings and byte counts are shorter than 2^32, so `serialize` may assume the count fits a `u32`.
-//! `InvalidTag` is not used in this problem; the next one needs it for `Option` and enums.
+//! `InvalidTag` is never returned in this problem: it is the error a decoder gives for an unknown
+//! tag byte of an `Option` or an enum, and this problem only covers integers, `bool` and `String`.
 //!
 //! ## Examples
 //!

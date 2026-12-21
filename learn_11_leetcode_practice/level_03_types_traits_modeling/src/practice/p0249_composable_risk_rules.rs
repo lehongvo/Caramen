@@ -102,6 +102,8 @@
 //!    `?Sized` is what admits `Box<dyn RiskRule>`.
 //! 3. In `from_limits`, keep a `Box<dyn RiskRule>` and replace it with
 //!    `Box::new(rule.and(next))` for every present limit.
+//! 4. An `AtomicBool` is read with `flag.load(Ordering::Relaxed)`. `Relaxed` is enough for a plain
+//!    on/off flag, and the starter already imports `Ordering`.
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

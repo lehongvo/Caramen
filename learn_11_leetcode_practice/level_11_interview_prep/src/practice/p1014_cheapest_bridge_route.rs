@@ -48,8 +48,8 @@
 //!
 //! ## Constraints
 //!
-//! - `1 <= chain_count <= 100`, `bridges.len() <= chain_count * (chain_count - 1)`, `0 <= max_hops <= 100`.
-//! - Every chain index in `bridges`, `from` and `to` is smaller than `chain_count`.
+//! - `1 <= chain_count <= 100`, `bridges.len() <= 10_000`, `0 <= max_hops <= 100`.
+//! - Every chain index in `bridges`, `from` and `to` is smaller than `chain_count`. Several bridges may join the same pair of chains, and a bridge may start and end on the same chain.
 //!
 //! ## Follow-ups
 //!

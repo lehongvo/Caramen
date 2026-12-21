@@ -335,7 +335,12 @@ mod tests {
         for slot in 1..=3 {
             in_tx.send(token_update(1, slot, 1, 5)).await.unwrap();
         }
-        let stats = run_dedup(in_rx, out_tx).await;
+        // `in_tx` is still open, so a pipeline that ignores the failed send would wait for more
+        // input forever: fail after 5 s instead.
+        let stats =
+            tokio::time::timeout(std::time::Duration::from_secs(5), run_dedup(in_rx, out_tx))
+                .await
+                .expect("run_dedup did not stop after a failed send");
         assert_eq!(stats, DedupStats::default());
     }
 

@@ -15,7 +15,9 @@
 //! ## Problem
 //!
 //! A single-threaded `Lock` protects a critical section, such as one writer at a time for an
-//! account. It stores a `Cell<bool>` that says whether it is taken. `Lock::new`, `is_locked` and
+//! account. A guard value releases the lock automatically when it is dropped (this pattern is
+//! called RAII: acquire a resource when a value is created, release it when the value is dropped).
+//! The lock stores a `Cell<bool>` that says whether it is taken. `Lock::new`, `is_locked` and
 //! the `LockGuard` struct are given. Implement:
 //!
 //! ```text
@@ -103,7 +105,7 @@ pub struct LockGuard<'a> {
 
 impl Drop for LockGuard<'_> {
     fn drop(&mut self) {
-        // @solution-start replace: let _ = self.lock;
+        // @solution-start replace: let _ = self.lock; // placeholder: write the Drop logic here
         self.lock.locked.set(false);
         // @solution-end
     }

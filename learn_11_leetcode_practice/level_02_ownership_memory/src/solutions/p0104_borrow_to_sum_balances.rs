@@ -45,7 +45,8 @@
 //! ## Hints
 //!
 //! 1. `u64::checked_add` returns `None` instead of overflowing.
-//! 2. `Iterator::try_fold` stops at the first `None` and carries the running total otherwise.
+//! 2. `Iterator::try_fold` stops at the first `None` and carries the running total otherwise. A
+//!    plain `for` loop works too: keep a running `total` and apply `?` to `total.checked_add(..)`.
 // @solution-start remove
 //!
 //! ## Solution

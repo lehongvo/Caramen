@@ -66,9 +66,9 @@
 //! 4. `parse_chunks_parallel(chunks)`: spawn one thread per chunk. A chunk is a list of decimal
 //!    `u64` strings (surrounding whitespace is ignored); its thread returns their sum. Return
 //!    the sums in chunk order. If any chunk fails, join all threads first and return the error of
-//!    the **lowest-index** failing chunk. A bad number returns the `parse` error, a sum that does
-//!    not fit in a `u64` returns an error whose message is `chunk sum overflows u64`. An empty
-//!    chunk sums to 0. The error type is `Box<dyn Error + Send + Sync>`.
+//!    the **lowest-index** failing chunk. A bad number (including an empty or blank string, and a
+//!    value above `u64::MAX`) returns the `parse` error as it is; a sum that does not fit in a
+//!    `u64` returns an error whose message is `chunk sum overflows u64`. An empty chunk sums to 0. The error type is `Box<dyn Error + Send + Sync>`.
 //!
 //! ## Examples
 //!

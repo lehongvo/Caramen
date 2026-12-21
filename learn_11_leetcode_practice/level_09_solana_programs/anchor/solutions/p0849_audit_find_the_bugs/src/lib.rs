@@ -25,7 +25,8 @@
 //! file send the exploit transactions to your compiled program in
 //! [LiteSVM](https://docs.rs/litesvm/0.7.1/litesvm/struct.LiteSVM.html); each one passes only when
 //! the exploit is rejected with the error listed below **and** honest use still works. Do not
-//! change the tests, the instruction signatures or the account fields.
+//! change the tests, the instruction signatures or the fields of `Config` and `Vault` (the types
+//! and constraints in the `#[derive(Accounts)]` structs are yours to change).
 //!
 //! Accounts:
 //!
@@ -100,8 +101,9 @@
 //!
 //! 1. **Re-initialization**: `create_vault` wrote the vault without checking that the account was
 //!    still zeroed. An attacker could overwrite a live vault (new authority, balance 0). The fix
-//!    is to require an all-zero discriminator before writing; `#[account(init)]` and
-//!    `#[account(zero)]` do the same for you.
+//!    is to require an all-zero discriminator before writing (`#[account(zero)]` does the same
+//!    check, but it fails with Anchor's own `ConstraintZero` instead of the
+//!    program's `AlreadyInitialized` that the test expects).
 //! 2. **Missing signer**: the authority was an `UncheckedAccount`, so a transaction could name the
 //!    victim's key without the victim's signature. `Signer` makes the runtime-checked
 //!    `is_signer` flag mandatory.

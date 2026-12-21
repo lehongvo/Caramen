@@ -2,7 +2,7 @@
 //!
 //! - **Difficulty:** Medium
 //! - **Topics:** `Drop`, closing a channel, `JoinHandle::join`, `Option::take`, background worker
-//! - **Source:** Original · [The Rust Book 20.3](https://doc.rust-lang.org/book/ch20-03-graceful-shutdown-and-cleanup.html), [`Drop`](https://doc.rust-lang.org/std/ops/trait.Drop.html)
+//! - **Source:** Original · [The Rust Book 21.3](https://doc.rust-lang.org/book/ch21-03-graceful-shutdown-and-cleanup.html), [`Drop`](https://doc.rust-lang.org/std/ops/trait.Drop.html)
 //!
 //! ## Real-world context
 //!

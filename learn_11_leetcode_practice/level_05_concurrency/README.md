@@ -17,7 +17,7 @@ setting. Each problem's **Real-world context** section names the job requirement
   moves and `Drop` guards (level 2), traits and `dyn Trait` (level 3), and `Result`, closures and
   collections such as `HashMap`, `VecDeque` and `BinaryHeap` (level 4).
 - Read [Book chapter 16](https://doc.rust-lang.org/book/ch16-00-concurrency.html) before problem 0401,
-  [20.2](https://doc.rust-lang.org/book/ch20-02-multithreaded.html) before 0416 and the
+  [21.2](https://doc.rust-lang.org/book/ch21-02-multithreaded.html) before 0416 and the
   [Nomicon chapter on atomics](https://doc.rust-lang.org/nomicon/atomics.html) before 0421.
 
 ## What you will practice
@@ -38,8 +38,8 @@ setting. Each problem's **Real-world context** section names the job requirement
   [`std::sync::mpsc`](https://doc.rust-lang.org/std/sync/mpsc/index.html),
   [`sync_channel`](https://doc.rust-lang.org/std/sync/mpsc/fn.sync_channel.html).
 - Worker pools, graceful shutdown and surviving a panicking job:
-  [Book 20.2](https://doc.rust-lang.org/book/ch20-02-multithreaded.html),
-  [20.3](https://doc.rust-lang.org/book/ch20-03-graceful-shutdown-and-cleanup.html),
+  [Book 21.2](https://doc.rust-lang.org/book/ch21-02-multithreaded.html),
+  [21.3](https://doc.rust-lang.org/book/ch21-03-graceful-shutdown-and-cleanup.html),
   [`catch_unwind`](https://doc.rust-lang.org/std/panic/fn.catch_unwind.html).
 - Blocking and coordination with `Condvar`, `Barrier` and `OnceLock`:
   [`Condvar`](https://doc.rust-lang.org/std/sync/struct.Condvar.html),
@@ -73,7 +73,7 @@ cargo test solutions::p0401     # run the tests against the reference solution
 
 1. Read the statement in `exercises/` (click a problem in the table below).
 2. Write your code in the file with the same name in `src/practice/`: replace each `todo!(...)`. **Do not edit the tests.**
-3. Run `cargo test practice::pNNNN` until every test passes. Some tests stop with a timeout message instead of hanging when a solution deadlocks or forgets to close a channel.
+3. Run `cargo test practice::pNNNN` until every test passes. Some tests stop with a timeout message instead of hanging when a solution deadlocks or forgets to close a channel. A few cannot: in 0408, 0409, 0418 and 0425 a lock-order bug, a missing `notify` or a missing unlock makes the test hang. If `cargo test` stops printing, press Ctrl-C and look for that bug.
 4. Open the **Answer** section at the bottom of the Markdown file to compare.
 
 ## Problems

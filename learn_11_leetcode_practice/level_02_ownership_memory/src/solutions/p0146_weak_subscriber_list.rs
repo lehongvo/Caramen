@@ -18,7 +18,8 @@
 //! `Rc<Subscriber>`, and its owner decides how long it stays alive.
 //!
 //! A `Feed` broadcasts slot numbers to subscribers **without keeping them alive**. Store only
-//! `Weak` references inside `Feed`. Implement:
+//! `Weak` references inside `Feed` (the starter `Feed` has no fields yet: add the private field
+//! yourself). Implement:
 //!
 //! - `Feed::new() -> Feed` creates a feed with no subscribers.
 //! - `subscribe(&mut self, sub: &Rc<Subscriber>)` registers a subscriber. It must not change the

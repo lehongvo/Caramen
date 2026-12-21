@@ -128,7 +128,7 @@ impl TxGuard<'_> {
 
 impl Drop for TxGuard<'_> {
     fn drop(&mut self) {
-        let _ = &self.ledger;
+        let _ = &self.ledger; // placeholder: write the Drop logic here
     }
 }
 

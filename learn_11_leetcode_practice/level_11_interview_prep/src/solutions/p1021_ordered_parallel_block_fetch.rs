@@ -69,7 +69,7 @@
 //! range 100..120, window 4; block 100 takes 500 ms, every other block takes 10 ms
 //!   at t = 0 blocks 100..=103 are requested; nothing above 103 is requested before 500 ms
 //!
-//! range 100..110; block 105 fails at once with "pruned", blocks 100..=104 take 50 ms
+//! range 100..110, window 6; block 105 fails at once with "pruned", blocks 100..=104 take 50 ms
 //!   the receiver gets 100, 101, 102, 103, 104; the result is Err(Source { block: 105, message: "pruned" })
 //!
 //! range 5..5 -> Ok(()), no request.   range 9..3 -> Ok(()), no request.

@@ -71,7 +71,8 @@
 //!    an ask locks `remaining` base, moving the amount from the free to the locked balance, else
 //!    `InsufficientFunds`) and insert the order after every order of the same price, so that time
 //!    priority holds. If that side already has `MAX_ORDERS` orders, fail with
-//!    `ClobError::BookFull`.
+//!    `ClobError::BookFull` (when both `BookFull` and `InsufficientFunds` apply, `BookFull` is
+//!    the error to return).
 //! 5. Return `Placed { order_id, fills, resting_qty }`. On an error `self` may be left
 //!    half-updated: Solana discards the account changes of a failed instruction (the LiteSVM
 //!    tests check this).

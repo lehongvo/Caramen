@@ -23,10 +23,15 @@ RevertBatch(uint256 indexed batchIndex, bytes32 indexed batchHash)
 FinalizeBatch(uint256 indexed batchIndex, bytes32 indexed batchHash, bytes32 stateRoot, bytes32 withdrawRoot)
 ```
 
+In an EVM log, `topics[0]` (`topic0`) is the hash of the event signature, each `indexed`
+argument follows as one 32-byte topic (`topics[1]` is `batchIndex`, `topics[2]` is
+`batchHash`), and the non-indexed arguments are packed into `data`, 32 bytes each
+([Solidity docs: events](https://docs.soliditylang.org/en/latest/contracts.html#events)).
+
 The given code has the types `RawLog`, `BatchEvent`, `DecodeError`, `Block`, `Chain`,
-`Notification`, `BatchStatus`, `BatchRecord`, `IndexError` and the constants for the contract
-address and the three `topic0` values (`keccak256` of each event signature, computed with
-`cast sig-event`). You write:
+`Notification`, `BatchStatus`, `BatchRecord`, `IndexError`, the struct `BatchIndex` (with its
+constructor `new()`) and the constants for the contract address and the three `topic0` values
+(`keccak256` of each event signature, computed with `cast sig-event`). You write:
 
 ```text
 pub fn decode_log(log: &RawLog) -> Result<Option<BatchEvent>, DecodeError>
@@ -72,7 +77,9 @@ checks as a revert); undoing a revert puts the batch back as `Committed` with th
 
 **Atomic:** if `apply` returns `Err`, the index (batches **and** tip) is exactly as it was
 before the call, even when the error happens in the third block of five. A decode error in
-a log of an applied or reverted block is returned as `IndexError::Decode(error)`.
+a log of an applied or reverted block is returned as `IndexError::Decode(error)`. For each block
+the number check (`NotContiguous`) or tip check (`TipMismatch`) runs before any of its logs is
+decoded.
 
 ## Examples
 
@@ -781,8 +788,7 @@ revert.
 - `BTreeMap` keeps batches sorted by index, so `batches()` is a plain `values()` walk
   ([`BTreeMap`](https://doc.rust-lang.org/std/collections/struct.BTreeMap.html)).
 - `Result::and_then` chains "revert, then apply" and stops at the first error.
-- `split_first_chunk::<32>` / `as_chunks::<32>` view a byte slice as fixed-size arrays
-  without copying
+- `as_chunks::<32>` views a byte slice as fixed-size arrays without copying
   ([`as_chunks`](https://doc.rust-lang.org/std/primitive.slice.html#method.as_chunks)).
 - `let ... else` keeps the early returns of `decode_log` flat
   ([let-else](https://doc.rust-lang.org/rust-by-example/flow_control/let_else.html)).

@@ -29,10 +29,14 @@ algorithm appends one extra seed, the **bump**, and tries bumps from 255 downwar
 candidate falls off the curve.
 
 The given code declares `Pubkey` (`[u8; 32]`), the limits `MAX_SEEDS` (16) and `MAX_SEED_LEN`
-(32), `PdaError`, `pubkey("<base58>")` (a `const fn` that decodes an address), and
-`is_on_curve(&Pubkey) -> bool`. `is_on_curve` is the real test the Solana runtime applies: it
-decodes the 32 bytes as a compressed edwards25519 point (RFC 8032) using 256-bit modular
-arithmetic. You do not need to read it. Implement two functions:
+(32), the constant `PDA_MARKER` (the bytes of `"ProgramDerivedAddress"`), `PdaError`,
+`pubkey("<base58>")` (a `const fn` that decodes an address), and the curve test
+`is_on_curve(bytes: &Pubkey) -> bool`. `is_on_curve` is the real test the Solana runtime
+applies: it decodes the 32 bytes as a compressed edwards25519 point (RFC 8032) using 256-bit
+modular arithmetic. You do not need to read it, only call it. The hash comes from
+`src/hash.rs`: the file already has `use crate::hash::sha256;`, where
+`sha256(data: &[u8]) -> [u8; 32]` is the SHA-256 of level 7 (problem 0613), provided here so
+that this level stands on its own. Implement two functions:
 
 1. `create_program_address(seeds: &[&[u8]], program_id: &Pubkey) -> Result<Pubkey, PdaError>`
    - If there are more than `MAX_SEEDS` seeds, or any seed is longer than `MAX_SEED_LEN` bytes,
@@ -79,7 +83,9 @@ create_program_address(&[&[0u8; 33]], &program)
 
 1. `seeds.concat()` joins a `&[&[u8]]` into one `Vec<u8>`; then append the program id and the
    marker `PDA_MARKER` (given as a constant).
-2. For the bump seed, build a `Vec<&[u8]>` from `seeds.to_vec()` and push `&[bump]`.
+2. For the bump seed, build a `Vec<&[u8]>` from `seeds.to_vec()` and push a reference to the
+   bump. Keep the bump in a variable first (`let bump_seed = [bump];`, then push `&bump_seed`):
+   a reference to a temporary such as `&[bump]` is dropped too early and does not compile.
 3. `(1..=u8::MAX).rev()` yields 255, 254, ..., 1.
 
 ## Starter code

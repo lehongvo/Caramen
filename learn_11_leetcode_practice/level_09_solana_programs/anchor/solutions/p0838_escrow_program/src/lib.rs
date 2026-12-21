@@ -29,7 +29,7 @@
 //! constraints, and every token account of the exchange must already exist). You write:
 //!
 //! 1. `initialize(seed, deposit, receive)`: fail with `EscrowError::SameMint` when `mint_a` equals
-//!    `mint_b`, and with `EscrowError::ZeroAmount` when `deposit` or `receive` is 0. Otherwise store
+//!    `mint_b`, then with `EscrowError::ZeroAmount` when `deposit` or `receive` is 0. Otherwise store
 //!    the `Escrow` (including the bump Anchor found) and move `deposit` tokens from `maker_ata_a` to
 //!    the vault.
 //! 2. `exchange()`: the taker pays exactly `escrow.receive` tokens of mint B from `taker_ata_b` to

@@ -159,9 +159,14 @@ mod tests {
 
     async fn drain(sub: &mut Subscription) -> Vec<String> {
         let mut out = Vec::new();
-        while let Some(m) = sub.recv().await {
-            out.push(m);
-        }
+        // A subscription that is never closed would wait here forever: fail after 5 s instead.
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            while let Some(m) = sub.recv().await {
+                out.push(m);
+            }
+        })
+        .await
+        .expect("recv never returned None: was the sender dropped when the subscriber left?");
         out
     }
 
@@ -262,7 +267,10 @@ mod tests {
         let publisher = bus.clone();
         let sent = tokio::spawn(async move { publisher.publish("slot.confirmed", "slot 301") });
         assert_eq!(sent.await.unwrap(), 1);
-        assert_eq!(waiter.await.unwrap().as_deref(), Some("slot 301"));
+        let received = tokio::time::timeout(std::time::Duration::from_secs(5), waiter)
+            .await
+            .expect("the subscriber never received the message");
+        assert_eq!(received.unwrap().as_deref(), Some("slot 301"));
     }
 }
 ```

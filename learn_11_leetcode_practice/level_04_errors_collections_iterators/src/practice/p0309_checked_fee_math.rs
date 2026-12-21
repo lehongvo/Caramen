@@ -40,8 +40,9 @@
 //!   `amount` (a fee above 100 percent), return `Underflow`.
 //! - `total_with_fees(amounts: &[u64], fee_numerator, fee_denominator) -> Result<u64, MathError>`:
 //!   the sum over all amounts of `amount + trade_fee(amount, ...)`, which is what a payer must
-//!   send. Any overflow in the fee, in `amount + fee` or in the running total is `Overflow`.
-//!   Amounts are processed in order and the first error wins. An empty slice is `Ok(0)`, even with
+//!   send. Any overflow in the fee, in `amount + fee` or in the running total is `Overflow`, and a
+//!   zero denominator is `DivisionByZero`, as in `trade_fee`. Amounts are processed in order and the
+//!   first error wins. An empty slice is `Ok(0)`, even with
 //!   a zero denominator, because no fee is computed.
 //!
 //! ## Examples

@@ -17,9 +17,9 @@
 //!
 //! A Token-2022 mint keeps its transfer fee, its default account state and its close authority in
 //! the same account as the supply and the decimals, and a token account keeps its extension state
-//! after the owner and the amount. An indexer, a fuzz harness or a Pinocchio program that wants one
-//! of those values has to find it inside the raw account bytes, without copying the account and
-//! without trusting a single length field in it.
+//! after the owner and the amount. An indexer, a fuzz harness or a Pinocchio program (a lightweight
+//! Solana program framework) that wants one of those values has to find it inside the raw account
+//! bytes, without copying the account and without trusting a single length field in it.
 //!
 //! ## Problem
 //!

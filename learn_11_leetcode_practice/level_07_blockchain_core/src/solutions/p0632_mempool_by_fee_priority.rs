@@ -17,7 +17,7 @@
 //!
 //! A mempool holds pending transactions `Tx { id, fee, size }`. `fee` is the total fee in
 //! lamports and `size` is the size in bytes. The **fee rate** of a transaction is `fee / size`.
-//! `Tx`, `MempoolError` and the `Mempool` struct are given. Implement:
+//! `Tx`, `MempoolError` and an empty `Mempool` struct (add your own fields) are given. Implement:
 //!
 //! ```text
 //! pub fn cmp_fee_rate(a: &Tx, b: &Tx) -> Ordering

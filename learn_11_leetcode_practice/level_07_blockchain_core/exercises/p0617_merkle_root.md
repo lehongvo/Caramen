@@ -219,7 +219,8 @@ about `n + n/2 + n/4 + ... = 2n` hashes.
 - Rebuilding the level with `map(...).collect()` replaces the old `Vec` in one assignment.
 - Known weakness of this rule (CVE-2012-2459 in Bitcoin): `[a, b, c]` and `[a, b, c, c]` have the
   same root, so a root alone does not tell the two lists apart. RFC 6962 avoids it with a
-  different split rule and domain-separated hashes (a later problem in this level).
+  different split rule (no duplicated nodes) and domain-separated hashes (problem 0620 covers
+  the hashes).
 
 ```rust
 use crate::hash::sha256;

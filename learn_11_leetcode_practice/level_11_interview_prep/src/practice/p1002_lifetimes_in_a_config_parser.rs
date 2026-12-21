@@ -103,7 +103,7 @@
 //! split_key("no separator here", "=")                  -> None
 //!
 //! Config::parse("a = 1\n# note\n\nb = 2 = 3\na = 9")
-//!     len() == 4, get("a") == Some("9"), get("b") == Some("2 = 3"), get("c") == None
+//!     len() == 3 (a, b, a again), get("a") == Some("9"), get("b") == Some("2 = 3"), get("c") == None
 //!
 //! Config::parse("a = 1\nbroken line")   -> Err(MissingSeparator { line: 2 })
 //! Config::parse("# c\n = 5")            -> Err(EmptyKey { line: 2 })

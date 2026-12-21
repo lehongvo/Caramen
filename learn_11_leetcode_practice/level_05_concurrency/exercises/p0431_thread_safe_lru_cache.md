@@ -15,10 +15,11 @@ the entry to the front.
 
 ## Problem
 
-`LruCore<K, V>` is given. It is the single-threaded cache from problem 0344: `get` and `put`
-take `&mut self` because they update the recency of the entries, and eviction scans all entries,
-which is fine for small capacities. Wrap it into a `SharedLru<K, V>` that many threads can use
-through a shared reference, for example `&SharedLru` inside `thread::scope` or an `Arc`.
+`LruCore<K, V>` is given. It is a generic, simpler version of the single-threaded cache from
+problem 0344: `get` and `put` take `&mut self` because they update the recency of the entries,
+and eviction scans all entries, which is fine for small capacities. Wrap it into a
+`SharedLru<K, V>` that many threads can use through a shared reference, for example
+`&SharedLru` inside `thread::scope` or an `Arc`.
 
 ```text
 impl<K: Hash + Eq + Clone, V: Clone> SharedLru<K, V> {

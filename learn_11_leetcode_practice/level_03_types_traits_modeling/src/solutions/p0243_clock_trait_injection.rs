@@ -78,6 +78,8 @@
 //!    full, its front is the oldest counting request.
 //! 3. `RateLimiter::new(&clock, ..)` works because of the given `impl Clock for &C`: the limiter
 //!    owns a `&ManualClock`, and the test keeps its own handle to move time.
+//! 4. `ManualClock` and `RateLimiter` need private fields of your own (the starter shows only
+//!    `clock`). `advance` changes the time through `&self`, so keep the time in a `Cell<u64>`.
 // @solution-start remove
 //!
 //! ## Solution

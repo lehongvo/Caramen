@@ -59,7 +59,7 @@
 //! ## Constraints
 //!
 //! - `0 <= txs.len() <= 2000`; ids are unique; the parent relation has no cycles.
-//! - `fee` is any `u64`; `1 <= weight <= u32::MAX`; `max_weight` is any `u64`.
+//! - `fee` is any `u64`; `1 <= weight <= u32::MAX`; `max_weight` is any `u64`. The sum of the fees of a package can be larger than `u64::MAX`, so keep package fees in `u128`.
 //! - A transaction whose package never fits is simply left out.
 //!
 //! ## Follow-ups

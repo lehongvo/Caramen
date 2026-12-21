@@ -46,7 +46,7 @@ Two things go wrong in the obvious first version:
 // Part 1, publish() that keeps the registry borrowed while it calls observers:
 let inner = self.inner.borrow();
 for (_, observer) in inner.observers.iter() {
-    (observer.borrow_mut())(update, self);   // observer calls registry.unsubscribe(id)
+    (*observer.borrow_mut())(update, self);   // observer calls registry.unsubscribe(id)
 }
 // thread panicked: RefCell already borrowed
 
@@ -61,9 +61,10 @@ With `Arc<Mutex<_>>` the first mistake does not panic, it **deadlocks**: the obs
 a lock that `publish` already holds. The fix is the same in both parts: copy the list of
 observer handles while holding the lock or borrow, release it, then call the observers.
 
-Extra rules for `SharedRegistry`: a panic inside one observer poisons only that observer's own
-mutex; later calls to `publish` must still call it (recover with
-`PoisonError::into_inner`) and must still work for everyone else.
+Extra rules for `SharedRegistry`: a panic inside one observer is not caught, so it still
+unwinds out of the `publish` call that ran it (the observers after it are skipped for that
+update). It poisons only that observer's own mutex; later calls to `publish` must still call
+that observer (recover with `PoisonError::into_inner`) and must still work for everyone else.
 
 ## Examples
 

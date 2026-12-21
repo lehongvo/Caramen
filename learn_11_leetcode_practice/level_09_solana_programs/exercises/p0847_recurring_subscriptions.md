@@ -542,6 +542,19 @@ mod tests {
             anchor_error(anchor_lang::error::ErrorCode::ConstraintHasOne),
             "another token account"
         );
+        // The real subscriber, but a token account that is not the subscription's `source`: the
+        // revoke would hit the wrong account and leave the PDA as the delegate of the real one.
+        let other_mint = CreateMint::new(&mut w.svm, &w.payer)
+            .decimals(6)
+            .send()
+            .expect("another mint");
+        let spare = new_token_account(&mut w.svm, &w.payer, &other_mint, &w.subscriber.pubkey(), 0);
+        let result = cancel(&mut w.svm, &w.subscriber, w.subscription, spare);
+        assert_eq!(
+            custom_error(&result),
+            anchor_error(anchor_lang::error::ErrorCode::ConstraintHasOne),
+            "the subscriber, but not the subscription's token account"
+        );
         assert_eq!(token_account(&w.svm, w.source).delegated_amount, 20);
         assert!(w.svm.get_account(&w.subscription).is_some());
     }

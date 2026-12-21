@@ -28,7 +28,7 @@
 //! - `BalanceIndex::new(balances: &[u64])`, `len()`, `is_empty()`, `balance(&self, index) -> u64`.
 //! - `set_balance(&mut self, index: usize, balance: u64)` replaces one balance.
 //! - `total_in_range(&self, left: usize, right: usize) -> u128` is the sum of the balances at `left..=right`. The total of many `u64` balances can exceed `u64::MAX`, hence `u128`.
-//! - `transfer(&mut self, from: usize, to: usize, amount: u64) -> Result<(), TransferError>` moves `amount` from one account to another. Check in this order: if `balance(from) < amount` return `Err(TransferError::InsufficientBalance)`; if `balance(to) + amount` would overflow a `u64` return `Err(TransferError::BalanceOverflow)`. On an error nothing changes. If `from == to` the transfer succeeds (when the balance is sufficient) and changes nothing.
+//! - `transfer(&mut self, from: usize, to: usize, amount: u64) -> Result<(), TransferError>` moves `amount` from one account to another. Check in this order: if `balance(from) < amount` return `Err(TransferError::InsufficientBalance)`; if `balance(to) + amount` would overflow a `u64` return `Err(TransferError::BalanceOverflow)`. On an error nothing changes. If `from == to` the transfer succeeds whenever `balance(from) >= amount` and changes nothing, so the overflow check does not apply to it.
 //!
 //! The LeetCode version is a thin wrapper that is already written for you: `NumArray` forwards `new`, `update` and `sum_range` to a `FenwickTree` of the numbers.
 //!

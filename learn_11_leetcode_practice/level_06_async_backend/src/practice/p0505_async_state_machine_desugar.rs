@@ -18,8 +18,8 @@
 //!
 //! Cancelling a task in Tokio means dropping its future, and that is only safe to reason about
 //! once you know what a future is: an enum with one variant per `.await`, holding exactly the
-//! locals that are alive at that point. The question what happens to my variables when this
-//! task is cancelled is answered by this picture.
+//! locals that are alive at that point. This picture answers the question "what happens to my
+//! variables when this task is cancelled?".
 //!
 //! ## Problem
 //!

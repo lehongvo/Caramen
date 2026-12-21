@@ -13,7 +13,7 @@
 //! ## Real-world context
 //!
 //! **From interviews:** interviewing.io lists Meeting Rooms among its Rust mock-interview
-//! problems, next to K nearest points and a leaderboard
+//! problems, next to K nearest restaurants and a leaderboard
 //! ([interviewing.io: Rust interview questions](https://interviewing.io/rust-interview-questions)).
 //!
 //! Handing timed jobs to the lowest-numbered free worker, and delaying a job when every worker is

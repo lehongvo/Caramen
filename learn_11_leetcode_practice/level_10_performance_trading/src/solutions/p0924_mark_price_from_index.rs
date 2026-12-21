@@ -26,8 +26,9 @@
 //! ```
 //!
 //! (The Binance page lists "Contract Price" as the third input and the last price of the contract
-//! among the inputs; this exercise reads it as the last trade.) The page says nothing about
-//! missing data, so the freshness rules below are this exercise's own. All math is integer.
+//! among the inputs; this exercise reads it as the last trade.) The page does not say what to do
+//! when one of these three inputs is missing or stale, so the freshness rules below are this
+//! exercise's own. All math is integer.
 //!
 //! **Units.** A price is a `u64` number of ticks (1 tick = 0.01 of the quote currency). A time is
 //! `u64` milliseconds. A funding rate is an `i64` in units of 10^-8 (`RATE_SCALE = 100_000_000` is
@@ -63,7 +64,8 @@
 //!    `now_ms - ts_ms <= max_age_ms` (`max_index_age_ms` for the index, `max_trade_age_ms` for the
 //!    last trade). A tick from the future is not fresh.
 //! 3. Build the candidates in this order, each only when usable:
-//!    - `Source::FundingAdjustedIndex`: always (the index is fresh).
+//!    - `Source::FundingAdjustedIndex`: always (the index is fresh). If `funding_adjusted_index`
+//!      itself fails with `OutOfRange`, `mark_price` returns that error.
 //!    - `Source::IndexPlusBasis`: `index + basis`, when `average_basis` over
 //!      `config.basis_window_ms` returns at least `config.min_basis_samples` samples.
 //!    - `Source::LastTrade`: when a last trade exists, its price is above 0 and it is fresh.

@@ -41,7 +41,7 @@
 //!   checks them one after the other, so the first problem it meets decides the error:
 //!   1. the input ends before the prefix is complete (this includes empty input):
 //!      `Err(UnexpectedEnd)`;
-//!   2. a byte at position 1 or 2 is exactly `0x00`: `Err(Alias)`. That would be a second,
+//!   2. the second or the third byte is exactly `0x00`: `Err(Alias)`. That would be a second,
 //!      non-minimal way to write a smaller number (`[0x80, 0x00]` is an alias of `0`), and Solana
 //!      rejects it. A first byte of `0x00` is fine: it is the value `0`;
 //!   3. the third byte has its high bit set (a fourth byte would follow): `Err(Overflow)`;

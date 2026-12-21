@@ -49,7 +49,7 @@
 //!      would have a lower degree, and fewer than `threshold` shares would be enough).
 //! - `validate_shares` scans the slice in order and reports the first problem: `NoShares` for an empty
 //!   slice; `InvalidShare(i)` if share `i` has `x == 0`, `x >= P` or `y >= P`; `DuplicateShare(i)` if
-//!   the `x` of share `i` equals the `x` of an earlier share.
+//!   the `x` of share `i` equals the `x` of an earlier share (a share that is both counts as invalid).
 //! - `interpolate_at(shares, at)` first calls `validate_shares`, then returns the value at `at % P` of
 //!   the unique polynomial of degree `< shares.len()` through the points (Lagrange). With
 //!   `at = 0` and at least `t` shares this is the secret.
@@ -71,7 +71,7 @@
 //! recover(shares 1, 3 and 5)                = Ok(1234567890123456789)
 //! recover(shares 1 and 2)                   = Ok(123456779012345679)       (two of three: wrong, not an error)
 //! recover_checked(shares 1 and 2, 3)        = Err(NotEnoughShares)
-//! recover_checked(all five, with y of share 4 changed by 1, 3) = Err(InconsistentShare(3))
+//! recover_checked(all five, y at x = 4 changed by 1, 3) = Err(InconsistentShare(3))   (x = 4 is index 3)
 //! split(5, 3, 2, &[1, 2])                   = Err(InvalidParameters)
 //! ```
 //!

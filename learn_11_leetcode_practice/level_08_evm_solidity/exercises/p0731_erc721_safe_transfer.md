@@ -425,7 +425,7 @@ contract TicketNFTTest is Test {
     }
 
     function testFuzz_safe_transfer_to_an_eoa_moves_the_token(address to, uint256 tokenId) public {
-        vm.assume(to != address(0) && to.code.length == 0);
+        vm.assume(to != address(0) && to != alice && to.code.length == 0);
         nft.mint(alice, tokenId);
 
         vm.prank(alice);

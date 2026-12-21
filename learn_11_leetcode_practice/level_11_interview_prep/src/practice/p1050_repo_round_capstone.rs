@@ -41,7 +41,7 @@
 //!
 //! ### Ticket A: bug (WD-198)
 //!
-//! Support reports that a customer with a 1,000,000 sat daily limit withdrew 1,200,000 sat in three requests on the same day. Find the cause, fix it and make sure a test pins it down.
+//! Support reports that a customer with a 1,000,000 sat daily limit withdrew 1,200,000 sat in three requests on the same day. Find the cause and fix it. Write a failing reproduction first (as a new test function; leave the given tests as they are). The given tests already pin the fixed behaviour down, so they must pass at the end.
 //!
 //! ### Ticket B: feature (WD-212)
 //!

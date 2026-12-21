@@ -38,7 +38,8 @@
 //! }
 //! ```
 //!
-//! Implement `StablecoinIssuer`. In `new(owner, master_minter, pauser, blocklister)` the token is
+//! Implement `StablecoinIssuer`. The starter struct is empty: declare its private fields yourself.
+//! In `new(owner, master_minter, pauser, blocklister)` the token is
 //! not paused, nothing is minted and `attested_reserves` is `0`. Every operation takes the
 //! `caller` first (like `msg.sender`).
 //!

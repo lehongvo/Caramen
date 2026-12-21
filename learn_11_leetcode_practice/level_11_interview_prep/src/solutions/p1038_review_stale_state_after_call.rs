@@ -9,8 +9,9 @@
 //! ## Real-world context
 //!
 //! **From security reviews:** Zellic's write-up of the vulnerabilities programs written with Anchor
-//! still contain covers account data that is stale after a CPI, the case where the program keeps
-//! reading a deserialized account that the called program has already changed
+//! still contain covers account data that is stale after a CPI (cross-program invocation: one
+//! program calls another), the case where the program keeps reading a deserialized account that
+//! the called program has already changed
 //! ([Zellic: The vulnerabilities you'll write with Anchor](https://www.zellic.io/blog/the-vulnerabilities-youll-write-with-anchor)).
 //!
 //! A vault program that mints shares for a deposit reads the vault balance, calls the token

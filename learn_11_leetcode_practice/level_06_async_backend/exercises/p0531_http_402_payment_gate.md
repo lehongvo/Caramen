@@ -57,7 +57,7 @@ request; the `error` value is exactly the text shown.
 | 3 | `x402Version` is not 2 | 400 | `invalid_x402_version` |
 | 4 | `Idempotency-Key` missing, empty or not text | 400 | `missing_idempotency_key` |
 | 5 | the key already has a stored result | see below | |
-| 6 | `accepted` differs from the configured `Requirements` (any field) | 402 | `invalid_payment_requirements` |
+| 6 | `accepted` differs from the configured `Requirements` (any field, compared exactly) | 402 | `invalid_payment_requirements` |
 | 7 | `from` is not a configured payer, or `signature` differs from `sign(secret, authorization)` | 402 | `invalid_exact_evm_payload_signature` |
 | 8 | `to` differs from `payTo` | 402 | `invalid_exact_evm_payload_recipient_mismatch` |
 | 9 | `value` differs from the required `amount` (numeric compare, so under- and overpayment both fail) | 402 | `invalid_exact_evm_payload_authorization_value_mismatch` |
@@ -66,7 +66,8 @@ request; the `error` value is exactly the text shown.
 | 12 | the `(from, nonce)` pair was already used or is in flight | 402 | `nonce_already_used` |
 
 Addresses (`from`, `to`, the configured payers, `payTo`), the nonce and the signature are hex and
-compare **ignoring ASCII case**. The validity window is exclusive on both ends, as in EIP-3009
+compare **ignoring ASCII case** (rule 6 is the exception: it is an exact comparison). The `payer` in
+`PAYMENT-RESPONSE` is `from` exactly as the client wrote it. The validity window is exclusive on both ends, as in EIP-3009
 (`validAfter < now < validBefore`). `nonce_already_used` is this exercise's own code; x402 leaves
 replay protection to the token contract.
 

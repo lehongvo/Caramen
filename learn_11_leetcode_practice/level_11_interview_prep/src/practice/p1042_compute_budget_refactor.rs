@@ -29,7 +29,8 @@
 //! A reward pool pays a batch of recipients from its vault, a program derived address (PDA). The
 //! handler `distribute` is correct, but it spends so many compute units (CU) that a batch of 40
 //! payouts does not even fit in the default limit of 200,000 CU. Your budget is **3,000 CU for 40
-//! payouts**.
+//! payouts**. The starter wastes compute units in **four places** across `check_vault` and
+//! `distribute`.
 //!
 //! The program runs on a small simulated runtime (already written). It charges the same syscall
 //! costs as the Agave runtime and ignores ordinary instructions:
@@ -51,6 +52,7 @@
 //! Given types:
 //!
 //! ```text
+//! pub type Pubkey = [u8; 32];
 //! pub struct Pool { pub program_id: Pubkey, pub pool_id: Pubkey, pub vault: Pubkey, pub bump: u8 }
 //! pub struct Payout { pub recipient: Pubkey, pub amount: u64 }
 //! pub struct Receipt { pub total: u64, pub count: usize, pub digest: [u8; 32] }
@@ -64,7 +66,9 @@
 //! returned when the pool was created, and `pool.bump` is the canonical bump found at that time.
 //! `check_vault` returns `Err(WrongVault)` unless the vault derives from the seeds.
 //!
-//! `distribute` must behave exactly like the starter:
+//! `distribute` must keep the results of the starter. The rules below describe them. Rule 1 is
+//! the one place where the starter spends more than it needs to (it writes the summary line even
+//! for an empty batch), so the new version must be cheaper there too:
 //!
 //! 1. An empty batch returns `Ok(Receipt { total: 0, count: 0, digest: [0; 32] })`, writes no log
 //!    and spends no CU.

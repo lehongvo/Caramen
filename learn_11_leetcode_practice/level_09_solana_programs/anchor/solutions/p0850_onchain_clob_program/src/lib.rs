@@ -65,7 +65,8 @@
 //!    an ask locks `remaining` base, moving the amount from the free to the locked balance, else
 //!    `InsufficientFunds`) and insert the order after every order of the same price, so that time
 //!    priority holds. If that side already has `MAX_ORDERS` orders, fail with
-//!    `ClobError::BookFull`.
+//!    `ClobError::BookFull` (when both `BookFull` and `InsufficientFunds` apply, `BookFull` is
+//!    the error to return).
 //! 5. Return `Placed { order_id, fills, resting_qty }`. On an error `self` may be left
 //!    half-updated: Solana discards the account changes of a failed instruction (the LiteSVM
 //!    tests check this).
@@ -126,8 +127,9 @@
 //! at the end of an instruction can never overflow it. Real programs use the same idea with
 //! zero-copy arrays or crit-bit trees to make this cheaper in compute units.
 //!
-//! **Complexity:** `O(k + n)` time for an order that matches `k` resting orders on a book of `n`
-//! orders (the insertion shifts at most `MAX_ORDERS` entries), `O(1)` extra space.
+//! **Complexity:** `O(k * n)` time for an order that matches `k` resting orders on a book of `n`
+//! orders (each `remove(0)` and the final insertion shift at most `n <= MAX_ORDERS` entries, so
+//! with the fixed capacity this is `O(k)`), `O(k)` space for the returned fills.
 //!
 //! **Rust concepts:** `Vec::{first, remove, insert, partition_point}`, `let ... else`, matching on
 //! an enum to pick a side, `Copy` structs to end a borrow early, `checked_mul` with `ok_or`,

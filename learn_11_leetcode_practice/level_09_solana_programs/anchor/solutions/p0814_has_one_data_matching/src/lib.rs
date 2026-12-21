@@ -28,8 +28,8 @@
 //! - `subscribe()`: the `subscriber` pays `plan.price` lamports to the plan's payout wallet with a
 //!   System Program transfer and `plan.subscribers` goes up by one (checked, `PlanError::Overflow`).
 //!
-//! In the starter the `plan` fields carry no `has_one` constraint, so the program trusts whatever
-//! accounts the transaction lists. Your job:
+//! In the starter the `plan` accounts of `SetPrice` and `Subscribe` carry no `has_one` constraint, so
+//! the program trusts whatever accounts the transaction lists. Your job:
 //!
 //! 1. `SetPrice`: add `has_one = creator`. A signer that is not the stored creator fails with
 //!    Anchor's `ErrorCode::ConstraintHasOne` (2001).

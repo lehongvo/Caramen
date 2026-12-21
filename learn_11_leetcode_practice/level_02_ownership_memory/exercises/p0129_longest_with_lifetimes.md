@@ -128,8 +128,9 @@ mod tests {
 - With two reference parameters the compiler cannot pick the output lifetime by elision, so you
   write it. Using one `'a` for both inputs and the output says the result is valid in the
   region where both inputs are valid.
-- The caller sees the shorter of the two input lifetimes. That is why the last test may use the
-  result only inside the block where `inner` is alive.
+- The caller sees the shorter of the two input lifetimes. That is why the test
+  `result_is_valid_while_both_inputs_are_alive` may use the result only inside the block where
+  `inner` is alive.
 - Returning a reference needs no allocation and no `clone`: the caller gets a view into data
   that someone else owns.
 

@@ -22,7 +22,9 @@ section names the job requirement it trains.
 - Level 7 (bytes, endianness, varints, SHA-256) helps for 0803-0810 and 0823. `src/hash.rs` gives you a
   SHA-256, so this level also works on its own.
 - For the Anchor problems (0811 and later): the Solana CLI / Agave tools, which provide `cargo build-sbf`
-  ([install guide](https://docs.anza.xyz/cli/install); check it with `cargo build-sbf --version`). The workflow
+  ([install guide](https://docs.anza.xyz/cli/install); check it with `cargo build-sbf --version`). The programs
+  were tested with Agave 2.3.13 (`solana-cargo-build-sbf 2.3.13`, platform-tools v1.48, Rust 1.84.1); use 2.3 or
+  newer. The first `cargo build-sbf` downloads the platform tools, so it needs a network connection. The workflow
   below uses `cargo` only, so the `anchor` CLI is not needed.
 - Read the [Anchor docs](https://www.anchor-lang.com/docs) basics before 0811: the
   [program structure](https://www.anchor-lang.com/docs/basics/program-structure) page, then
@@ -115,7 +117,9 @@ cargo test -p p0811_owner_check                                          # run i
    older than `src/lib.rs`.
 4. The first Anchor build compiles Anchor and LiteSVM and takes several minutes; later builds are faster.
    Do not run `cargo update` in `anchor/`: `Cargo.lock` pins versions that the Solana platform tools (Rust 1.84)
-   can build.
+   can build. Run the `cargo` commands inside `anchor/`, which is its own Cargo workspace: `cargo test` in the
+   level directory does not run the Anchor tests, and `cargo test` in `anchor/` without `-p` would try
+   every crate (66 programs). The tests look for the program in `anchor/target/deploy/`, so do not set `CARGO_TARGET_DIR`.
 5. Problem 0849 is different: its starter is a working program with six planted vulnerabilities, not `todo!()`
    stubs. Read it, find the bugs and fix them in place until the attack tests pass. Problem 0850 is an on-chain
    order book that you build from stubs.

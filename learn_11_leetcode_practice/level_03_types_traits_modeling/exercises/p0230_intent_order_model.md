@@ -21,8 +21,9 @@ ERC-7683 describes cross-chain intents: a user locks funds on an **origin chain*
 pays the filler on the origin chain. The wire types below follow the revision of the ERC from
 January 2025 (the one that defines `ResolvedCrossChainOrder`, `Output` and `FillInstruction`;
 the live page now describes a newer resolver-based design and lists this one under "Previous
-Draft"). Amounts and chain ids are `uint256` in Solidity and `u128` and `u64` here; deadlines are `uint32`. Tokens, recipients and settlers are
-`bytes32` in the ERC so that non-EVM addresses fit; the user is a 20-byte `address`.
+Draft"). Amounts and chain ids are `uint256` in Solidity; here they are `u128` and `u64`.
+Deadlines are `uint32`. Tokens, recipients and settlers are `bytes32` in the ERC so that non-EVM
+addresses fit; the user is a 20-byte `address`.
 
 ```text
 pub type Address = [u8; 20];   pub type Bytes32 = [u8; 32];   pub type ChainId = u64;
@@ -56,12 +57,13 @@ settlement system):
 | 1 | `NoFillInstructions` | `fill_instructions` is empty |
 | 2 | `ZeroAmount` | any output in `max_spent` or `min_received` has `amount == 0` |
 | 3 | `ReceiveOnWrongChain { chain_id }` | a `min_received` output is not on `origin_chain_id`; report the first offender's chain |
-| 4 | `DuplicateLeg { chain_id }` | two instructions share a `destination_chain_id`; report that chain |
+| 4 | `DuplicateLeg { chain_id }` | two instructions share a `destination_chain_id`; report the chain of the first instruction (in input order) whose chain an earlier instruction already used |
 | 5 | `OutputWithoutInstruction { chain_id }` | a `max_spent` output (first offender in input order) is on a chain that has no instruction |
 | 6 | `InstructionWithoutOutput { chain_id }` | an instruction (first offender in input order) targets a chain with no `max_spent` output |
 
 **Part 2: the lifecycle.** An order moves through three types. Each type has private fields, so
-the only way to get an `OpenOrder` is `OpenOrder::open`:
+the only way to get an `OpenOrder` is `OpenOrder::open`. The three structs are empty in the
+starter: declare their fields yourself.
 
 ```text
 OpenOrder::open(order: ResolvedCrossChainOrder, now: u32) -> Result<OpenOrder, OpenError>

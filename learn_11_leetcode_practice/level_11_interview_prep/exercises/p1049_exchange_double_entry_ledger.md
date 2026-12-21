@@ -46,7 +46,7 @@ pub struct AuditLine { pub seq: u64, pub ts: u64, pub key: String, pub memo: Str
                        pub side: Side, pub amount: u128, pub balance_after: i128 }
 ```
 
-The types and the error enum `LedgerError` are given. Implement `Ledger`:
+The types and the error enum `LedgerError` are given. The `Ledger` struct is empty in the starter and derives `Default`: add the fields you need (every field type must implement `Default`, or remove the derive and build the value in `new`). Implement `Ledger`:
 
 - `Ledger::new() -> Ledger`: an empty ledger.
 - `open_account(&mut self, name: &str, normal: Side, allow_negative: bool) -> Result<(), LedgerError>`: `Err(AccountExists)` if the name is taken. `allow_negative = false` means the balance may never drop below 0 in any asset.

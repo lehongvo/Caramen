@@ -52,7 +52,7 @@
 //!
 //! capacity 2, cost 100 ms, 6 ticks, Block
 //! -> Outcome { processed: [0, 1, 2, 3, 4, 5], dropped: [] } after 600 ms
-//!    produce itself needs 300 ms: it can only send tick k + 3 when the consumer takes tick k
+//!    produce itself needs 300 ms: it can only send tick k + 2 when the consumer takes tick k
 //! ```
 //!
 //! ## Constraints
@@ -215,7 +215,7 @@ mod tests {
 
         let (dropped, elapsed) = timed(produce(tx, ticks(6), Overflow::Block)).await;
         assert!(dropped.is_empty());
-        // Tick k + 3 can only be sent when the consumer takes tick k: the last send is at 300 ms.
+        // Tick k + 2 can only be sent when the consumer takes tick k: the last send is at 300 ms.
         assert_eq!(elapsed, ms(300));
         assert_eq!(consumer.await.unwrap(), vec![0, 1, 2, 3, 4, 5]);
     }

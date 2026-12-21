@@ -75,6 +75,10 @@
 //!
 //! Every body the gateway builds is `{"jsonrpc":"2.0","id":<id>,"result":<result>}` or `{"jsonrpc":"2.0","id":<id>,"error":{"code":<code>,"message":<message>}}`. The helpers `ok_reply` and `err_reply` are given.
 //!
+//! #### `Gateway::new(upstreams: Vec<Box<dyn Upstream>>, config: Config) -> Gateway`
+//!
+//! The `Gateway` struct is empty in the starter: add the fields you need (the upstreams, the config, a bucket per key and one health record per upstream). `upstreams[0]` has the highest priority. There are no keys yet, and every health record starts at `failures = 0`, `down_until_ms = 0`.
+//!
 //! #### `Gateway::add_key(&mut self, key: &str, burst: u32, per_second: u32, now_ms: u64)`
 //!
 //! Registers (or replaces) a key. Its bucket starts **full** at `now_ms`.

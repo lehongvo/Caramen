@@ -58,7 +58,7 @@
 //! pub fn attest(&self, bank_balance: u64) -> AttestationReport
 //! ```
 //!
-//! - `deposit`: the account wired `fiat` to the reserve account, so it is minted `fiat` tokens.
+//! - `deposit`: the account wired `fiat` to the reserve account, so it is minted (created) `fiat` tokens.
 //!   Returns the account's new balance. `ZeroAmount` when `fiat == 0`. `SupplyOverflow` when the
 //!   outstanding tokens (balances **plus** queued redemptions) plus `fiat` would not fit in a
 //!   `u64`. A refused deposit changes nothing.
@@ -73,7 +73,7 @@
 //! - `settle_redemptions`: the bank can wire out at most `budget` units in this run. Pay the queue
 //!   **strictly first in, first out**: take the oldest request while its amount fits into what is
 //!   left of the budget; stop at the first request that does not fit, even if a later, smaller one
-//!   would fit. A paid request is removed from the queue and its tokens are burned. Returns the
+//!   would fit. A paid request is removed from the queue and its tokens are burned (destroyed). Returns the
 //!   paid requests, oldest first.
 //! - `attest`: builds the report. `backing` is `Full { surplus: bank_balance - outstanding }` when
 //!   `bank_balance >= outstanding` and `Shortfall { missing: outstanding - bank_balance }`
@@ -118,8 +118,9 @@
 //! 2. Keep a running total of outstanding tokens, then `checked_add` turns the overflow case of
 //!    `deposit` into `SupplyOverflow` before anything is changed.
 //! 3. For `top_holders`, collect the non-zero balances in map order (ascending names) and sort them
-//!    with `sort_by_key(|(_, balance)| Reverse(balance))`. `sort_by_key` is stable, so equal balances
-//!    stay in name order.
+//!    with `sort_by_key(|&(_, balance)| Reverse(balance))`. The `&` in the closure parameter copies
+//!    the balance: a key that borrows from the element does not compile. `sort_by_key` is stable, so
+//!    equal balances stay in name order.
 // @solution-start remove
 //!
 //! ## Solution

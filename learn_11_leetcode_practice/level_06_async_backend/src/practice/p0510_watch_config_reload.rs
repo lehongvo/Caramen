@@ -42,8 +42,8 @@
 //! - `run_worker` sends to `applied`, in this order: the config the receiver sees when the worker
 //!   starts (including a reload that happened after the receiver was created but before the worker
 //!   ran), then every later config. A `watch` channel stores one value, so if several reloads
-//!   happen before the worker gets to run, it applies only the newest one. No config is applied
-//!   twice in a row.
+//!   happen before the worker gets to run, it applies only the newest one. A single reload is
+//!   never applied twice.
 //! - `run_worker` returns when the publisher is dropped (after applying the last config it had not
 //!   yet seen) or when `applied` has no receiver any more.
 //!

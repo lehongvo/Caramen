@@ -12,8 +12,8 @@
 //!
 //! ## Real-world context
 //!
-//! **From security reviews:** the Helius guide to Solana program security lists panics among its
-//! 21 classes of vulnerabilities ([Helius: A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
+//! **From security reviews:** the Helius guide to Solana program security has a section on panics
+//! and error management among its vulnerability classes ([Helius: A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
 //!
 //! The fix is to reject bad input with a typed error instead. An error enum that implements
 //! `Display` and `Error` gives a trading or settlement service a readable log message, and lets

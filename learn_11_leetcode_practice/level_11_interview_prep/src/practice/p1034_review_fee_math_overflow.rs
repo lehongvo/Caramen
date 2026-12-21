@@ -155,7 +155,7 @@ mod tests {
             percentage_fee(2_000_000_000_000_000_000, 150),
             Ok(30_000_000_000_000_000)
         );
-        // 10^19 + 1 at 30 bps is 3 * 10^16 + 0.0003, which rounds up.
+        // 10^19 + 1 at 30 bps is 3 * 10^16 + 0.003, which rounds up.
         assert_eq!(
             percentage_fee(10_000_000_000_000_000_001, 30),
             Ok(30_000_000_000_000_001)

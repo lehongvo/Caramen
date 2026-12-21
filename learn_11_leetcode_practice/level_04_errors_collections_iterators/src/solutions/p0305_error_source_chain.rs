@@ -18,8 +18,9 @@
 //!
 //! The error types `WithContext` (a message plus a boxed cause) and `RpcTimeout` (a leaf error)
 //! are already written, and `WithContext` implements `source()`. You write three functions
-//! that walk the chain from the outermost error to the root. All of them take
-//! `&'a (dyn Error + 'static)`; the two that return a reference tie it to `'a`.
+//! that walk the chain from the outermost error to the root. All of them take a reference to an
+//! error, `&(dyn Error + 'static)`; the two that return a reference name its lifetime `'a`, so the
+//! result stays tied to the input.
 //!
 //! - `error_chain(err) -> Vec<String>`: the `to_string()` of `err`, then of its `source()`, then of
 //!   that error's `source()`, and so on until an error has no source. The outermost error comes

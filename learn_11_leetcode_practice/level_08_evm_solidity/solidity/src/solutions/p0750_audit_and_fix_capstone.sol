@@ -27,7 +27,7 @@
 //! - Keep every function signature, error, event and state variable of `IVault0750`; only change the code inside the functions. The tests call exactly this interface.
 //! - Failing owner checks revert with `NotOwner(msg.sender)`.
 //! - `voucherDigest(id, to, amount)` is the hash that the `signer` signs; the tests ask the contract for it. A fixed digest must bind the contract address and `block.chainid`.
-//! - A voucher (`id`, `to`, `amount`) pays at most once, however its signature is written (the tests try the malleable twin `(v ^ 1 flipped, r, n - s)` of a valid signature).
+//! - A voucher (`id`, `to`, `amount`) pays at most once, however its signature is written (the tests try the malleable twin `(flipped v, r, n - s)` of a valid signature: 27 becomes 28 and 28 becomes 27).
 //! - A reentrant `withdraw()` must not pay more than the caller's own deposit; other depositors are never touched.
 //!
 //! ## Examples

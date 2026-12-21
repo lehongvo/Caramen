@@ -101,8 +101,8 @@
 //! **Complexity:** `O(n^2)` time, `O(n)` space (each input symbol walks the digits produced so far).
 //!
 //! **Rust concepts:**
-//! - A `u32` carry is enough: a base-58 digit (at most 57) plus `255 * 256` plus a carry stays far
-//!   below `u32::MAX`, so no overflow is possible.
+//! - A `u32` carry is enough: a base-58 digit (at most 57) times 256, plus a carry of at most a few
+//!   hundred, stays far below `u32::MAX`, so no overflow is possible.
 //! - `Iterator::position` gives the digit value of a character, and `ok_or` turns the `None`
 //!   into the typed error with the character index from `chars().enumerate()`.
 //! - [`slice::split_at`](https://doc.rust-lang.org/std/primitive.slice.html#method.split_at)

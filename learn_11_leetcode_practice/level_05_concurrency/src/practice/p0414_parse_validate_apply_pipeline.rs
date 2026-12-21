@@ -32,8 +32,9 @@
 //! ```
 //!
 //! `parse_line` (`line_no` is 1-based): split `text` on `,`, trim every field.
-//! - Not exactly 4 fields, or an empty `from` or `to`: `Rejection::Malformed { line }`.
-//! - `slot` or `lamports` is not a valid `u64`: `Rejection::BadNumber { line }`.
+//! - Not exactly 4 fields, or an empty `from` or `to`: `Rejection::Malformed { line }`. Check this
+//!   first: `"x,,bob,5"` is `Malformed`, not `BadNumber`.
+//! - Otherwise, `slot` or `lamports` is not a valid `u64`: `Rejection::BadNumber { line }`.
 //! - Otherwise `Event { line, slot, from, to, lamports }`.
 //!
 //! Stage 2 checks the events that stage 1 parsed, in this order, and keeps one piece of state:

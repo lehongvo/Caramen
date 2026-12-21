@@ -77,7 +77,7 @@
 //! ## Examples
 //!
 //! ```text
-//! B.code = [StoreSender{0}, StoreSelf{1}, StoreValue{2}]       A.balance = 10
+//! B.code = [StoreSender{0}, StoreSelf{1}, StoreValue{2}]       A.balance = 10, EOA.balance = 100
 //!
 //! A.code = [Call{B, 5}],   transact(EOA, A, 0)
 //!     B.storage = {0: A, 1: B, 2: 5}   A.storage = {}   balances: A 5, B 5

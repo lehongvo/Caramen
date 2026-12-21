@@ -46,7 +46,7 @@
 //! ```text
 //! program = 6jMZNgu8q4AzrNJFqAgD19EVqAE4Jqz81U1KbCdjBih1
 //! alice   = Da7xC9an3sdTFuqUCKH9JEGkfkxg29mrkHSBiccJLi8m
-//! seeds   = [b"vault", alice]
+//! seeds   = [b"vault", alice]       (the `program_id` argument is left out of the calls below)
 //!
 //! valid_pdas(seeds)[..3] = [(255, EiyP6EBfsEqaVCb39ZMy7hqqu8WFyTpMdDLNX67WNsHh),
 //!                           (253, CYrPyfDUrenvW2XDuHWyhmdc5V9Qtuk7xP5U7oBxnPWW),

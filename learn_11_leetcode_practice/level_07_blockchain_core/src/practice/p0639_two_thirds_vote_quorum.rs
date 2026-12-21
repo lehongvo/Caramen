@@ -16,7 +16,8 @@
 //! ([Ritual: Core Protocol Engineer](https://weworkremotely.com/listings/ritual-core-protocol-engineer)).
 //!
 //! Tendermint-style chains, Ethereum's Casper FFG and Solana's optimistic confirmation treat a
-//! block as final once votes worth more than two thirds of the stake agree. The test is three
+//! block as final once votes worth a two-thirds supermajority of the stake agree (the exact edge
+//! differs between chains; this problem uses strictly more than two thirds). The test is three
 //! lines of arithmetic, but a stake sum that overflows, a validator counted twice or an off-by-one
 //! at exactly two thirds each break the safety guarantee.
 //!
@@ -74,9 +75,9 @@
 //!
 //! ## Hints
 //!
-//! 1. `voted * 3 > total * 2` avoids floating point and any rounding. Do not write
-//!    `voted > total * 2 / 3`: the integer division rounds down and accepts exactly two thirds
-//!    in some cases.
+//! 1. `voted * 3 > total * 2` avoids floating point and any rounding. Be careful with the division
+//!    form: `total * 2 / 3` rounds down, so `voted >= total * 2 / 3` would accept 66 votes of 100,
+//!    and exactly two thirds.
 //! 2. Keep a map from validator to the block it voted for, and a map from block to its weight.
 //! 3. `*weights.entry(block).or_insert(0) += stake` updates the weight whether or not the block
 //!    already has an entry.

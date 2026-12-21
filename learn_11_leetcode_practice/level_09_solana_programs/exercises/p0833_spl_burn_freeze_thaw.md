@@ -45,7 +45,7 @@ your compiled program.
 ## Examples
 
 ```text
-Alice holds 1_000 tokens. freeze(Alice)
+Alice and Bob hold 1_000 tokens each (supply 2_000). freeze(Alice)
   -> Alice's account is Frozen, frozen = 1
 Alice transfers to Bob (Token program)   -> error AccountFrozen (17)
 Alice burn(100)                          -> error AccountFrozen (17)
@@ -54,7 +54,7 @@ freeze(Alice) again                      -> error AlreadyFrozen (6000)
 thaw(Alice)                              -> Initialized again, frozen = 0
 thaw(Alice) again                        -> error NotFrozen (6001)
 
-Alice burn(300) -> balance 700, supply 700 (was 1_000), burned 300
+Alice burn(300) -> balance 700, supply 1_700 (was 2_000), burned 300
 Alice burn(0)   -> error ZeroAmount (6002)
 Alice burn(701) -> Token program error InsufficientFunds (1)
 ```

@@ -58,7 +58,8 @@ Equal to the limit is allowed.
 **Part 3.** `PermissionedToken<R: IdentityRegistry>` holds a registry of type `R` (a generic:
 static dispatch, one registry type per token) and its compliance rules as `Vec<Box<dyn Rule>>`
 (dynamic dispatch: the set of rules is chosen at runtime). Its state is given as public fields:
-`registry`, `paused`, `balances`, `frozen_wallets` and `frozen_tokens`. Implement:
+`registry`, `paused`, `balances`, `frozen_wallets` and `frozen_tokens`. The starter struct has only
+these five: add the private `rules` field yourself. Implement:
 
 ```text
 pub fn new(registry: R) -> Self                                   // not paused, no balances, no rules

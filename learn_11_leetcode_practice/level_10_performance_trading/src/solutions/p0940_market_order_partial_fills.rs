@@ -38,8 +38,8 @@
 //! the asks run out. Return `BudgetReport { fills, spent }`. The unspent amount is `budget - spent`.
 //!
 //! **`average_price`.** The volume-weighted average price of `fills`: the sum of `price * qty`
-//! divided by the sum of `qty`, rounded down. Return `None` if there are no fills. Sums can exceed
-//! `u64`; use `u128` for the accumulators.
+//! divided by the sum of `qty`, rounded down. Return `None` if there are no fills or if the
+//! quantities add up to 0. Sums can exceed `u64`; use `u128` for the accumulators.
 //!
 //! ## Examples
 //!

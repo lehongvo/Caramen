@@ -81,6 +81,9 @@
 //!   commitment `R` and a response `s` first, and *then* finds a statement `y` that makes the proof
 //!   verify: `weak_verify(y, &Proof { commitment, response })` must be `true`. It returns `None` if the
 //!   commitment is not a group element, `response >= Q`, or `weak_challenge(commitment)` is `0`.
+//!   One degenerate pair has no valid answer: if `G^response == commitment`, the formula in hint 3
+//!   gives `y = 1`, and `weak_verify` rejects it because 1 is not a group element. Do not special-case
+//!   it; the tests never use such a pair.
 //!
 //! ## Examples
 //!

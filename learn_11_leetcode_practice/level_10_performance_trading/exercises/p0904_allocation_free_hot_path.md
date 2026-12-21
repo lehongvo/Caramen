@@ -288,9 +288,11 @@ struct Counting;
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         ALLOCS.fetch_add(1, Relaxed);
+        // SAFETY: the caller upholds the `GlobalAlloc::alloc` contract and we pass `layout` on unchanged.
         unsafe { System.alloc(layout) }
     }
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        // SAFETY: `ptr` came from `alloc` above, i.e. from `System`, with this same `layout`.
         unsafe { System.dealloc(ptr, layout) }
     }
 }

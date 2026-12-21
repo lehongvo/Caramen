@@ -17,7 +17,8 @@
 //!
 //! Build a graph of accounts where one account can delegate to another. Nodes live in `Vec`s inside
 //! an `AccountGraph`, and they are named by a `NodeId(usize)` index (given). There are no
-//! references between nodes, so cycles are harmless.
+//! references between nodes, so cycles are harmless. The starter `AccountGraph` has no fields yet:
+//! add the private `Vec`s yourself.
 //!
 //! - `AccountGraph::new() -> AccountGraph` creates an empty graph.
 //! - `add_account(&mut self, name: &str) -> NodeId` adds an account. Ids are `NodeId(0)`,

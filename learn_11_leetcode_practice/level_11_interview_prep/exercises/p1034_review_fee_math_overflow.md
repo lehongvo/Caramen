@@ -165,7 +165,7 @@ mod tests {
             percentage_fee(2_000_000_000_000_000_000, 150),
             Ok(30_000_000_000_000_000)
         );
-        // 10^19 + 1 at 30 bps is 3 * 10^16 + 0.0003, which rounds up.
+        // 10^19 + 1 at 30 bps is 3 * 10^16 + 0.003, which rounds up.
         assert_eq!(
             percentage_fee(10_000_000_000_000_000_001, 30),
             Ok(30_000_000_000_000_001)
@@ -262,7 +262,8 @@ mod tests {
 <details>
 <summary>Show the answer</summary>
 
-**Idea:** each function had one numeric mistake of a different kind.
+**Idea:** five numeric mistakes of different kinds, two of them in `percentage_fee` and one in
+each of the other three functions that do arithmetic. `quote_withdrawal` was correct.
 
 1. **Unchecked multiplication** in `percentage_fee`: the product `amount * rate_bps` passes
    2^64 long before the fee itself does (at 30 bps for any amount above about 6 * 10^17 base

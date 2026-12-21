@@ -3,7 +3,7 @@
 **Review task:** the starter compiles and runs, but it has a bug. Find it, fix it and explain the fix.
 
 - **Difficulty:** Hard
-- **Topics:** `tokio::select!` in a loop, cancellation safety, `read_exact` vs `read_buf`, state that survives a dropped future, `Interval`, `io::duplex`, paused test clock
+- **Topics:** `tokio::select!` in a loop, cancellation safety, state that survives a dropped future, `Interval`, `io::duplex`, paused test clock
 - **Source:** Original · [`tokio::select!`](https://docs.rs/tokio/latest/tokio/macro.select.html), [`AsyncReadExt`](https://docs.rs/tokio/latest/tokio/io/trait.AsyncReadExt.html), [Tokio tutorial: select](https://tokio.rs/tokio/tutorial/select)
 
 ## Real-world context
@@ -34,10 +34,9 @@ loop {
 }
 ```
 
-`select!` drops the futures of the branches that did not win. After a few hours the session returns
-too few frames, or stops with a strange error, and it only happens when a heartbeat tick lands while
-a frame is half received. Find out why and fix it. The loop in `run_session` is correct as written;
-keep its shape.
+After a few hours the session returns too few frames, or stops with a strange error, and it only
+happens when a heartbeat tick lands while a frame is half received. Find out why and fix it. The
+loop in `run_session` is correct as written; keep its shape.
 
 The contract of `FrameReader::next_frame(&mut self) -> io::Result<Vec<u8>>`:
 
@@ -65,7 +64,7 @@ ping_every 100 ms. The peer writes:
   t = 50 ms:   00 00 00 05 68 65          (length 5, then "he")
   t = 150 ms:  6c 6c 6f                   ("llo"), then it closes the connection
 expected: frames ["hello"], pings 1, closed UnexpectedEof
-starter:  frames [],        pings 1, closed UnexpectedEof     <- the tick at 100 ms dropped 6 bytes
+starter:  frames [],        pings 1, closed UnexpectedEof     <- the frame is lost
 
 t = 50 ms:   00 00 00 01 61  00 00 00 02 62 63  00 00 00 03 64   (two frames and 5 bytes of a third)
 t = 250 ms:  65 66, then the peer closes

@@ -13,16 +13,16 @@
 //! ## Real-world context
 //!
 //! **From security reviews:** Helius's guide to Solana program security lists seed collision
-//! among its 21 classes of vulnerabilities
+//! among its vulnerability classes
 //! ([Helius – A Hitchhiker's Guide to Solana Program Security](https://helius.dev/blog/a-hitchhikers-guide-to-solana-program-security)).
 //!
 //! A reviewer reads the `seeds = [...]` lines of an Anchor program and asks one question per
 //! account type: can two different accounts end up at the same address? This problem automates
 //! the question for a small schema language and then asks you to write the fix.
 //!
-//! **Time box:** 45 minutes
-//!
 //! ## Problem
+//!
+//! **Time box:** 45 minutes.
 //!
 //! A program derived address (PDA) is `SHA-256(seed_1 ‖ seed_2 ‖ ... ‖ seed_n ‖ program_id ‖
 //! "ProgramDerivedAddress")` (plus a check that the result is not a valid ed25519 point, which

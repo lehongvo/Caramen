@@ -65,8 +65,9 @@
 //!
 //! 1. A counter is `*map.entry(key).or_insert(0) += 1;`.
 //! 2. For a maximum, `or_insert(latency)` handles the first sighting; `and_modify(|m| ...)` placed
-//!    before it handles later ones. Or write `let m = map.entry(key).or_insert(latency);` and
-//!    update `*m` yourself.
+//!    before it handles later ones (if the compiler cannot infer the closure's type, write
+//!    `|m: &mut u64|`). Or write `let m = map.entry(key).or_insert(latency);` and update `*m`
+//!    yourself.
 //! 3. `or_insert` does nothing when the key already exists, which is exactly keep-first. Plain
 //!    `insert` would keep the last value instead.
 use std::collections::HashMap;

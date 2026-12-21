@@ -60,7 +60,8 @@
 //!
 //! ## Hints
 //!
-//! 1. `AtomicU64::fetch_add(1, Ordering::Relaxed)` returns the old value and increments in one
+//! 1. The starter `Sequencer` has no field: add an `AtomicU64` (it is `Default`, so the given `new`
+//!    keeps working). `fetch_add(1, Ordering::Relaxed)` returns the old value and increments in one
 //!    indivisible step. The numbers only have to be unique and gap-free, so `Relaxed` is enough.
 //! 2. Because every log is already sorted, you can merge like the merge step of merge sort, using a
 //!    `BinaryHeap<Reverse<(seq, log, index)>>` that holds the next event of each log.

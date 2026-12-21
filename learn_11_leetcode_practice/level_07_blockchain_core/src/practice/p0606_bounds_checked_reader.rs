@@ -22,7 +22,8 @@
 //! ## Problem
 //!
 //! Write a `Reader` that walks over a byte slice and reads fixed-size values from the front.
-//! The error type and the struct are already written:
+//! The error type is already written, and the struct already holds its `data` slice; add the other
+//! field you need (a position counter):
 //!
 //! ```text
 //! pub enum ReadError {

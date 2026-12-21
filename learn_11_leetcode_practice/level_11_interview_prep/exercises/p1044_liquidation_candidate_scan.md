@@ -14,16 +14,16 @@ A risk engine, or a DeFi liquidation bot, scans every borrower position and deci
 may be liquidated and which ones are worth the gas. The scan below uses the rules of Aave V3,
 the lending protocol whose liquidation math interviewers like to ask about.
 
-**Time box:** 45 minutes
-
 ## Problem
+
+**Time box:** 45 minutes.
 
 A borrower has one collateral asset and one debt asset. All amounts are already converted into
 the market's base currency, USD with 8 decimals, so `100 * 10^8` means 100 USD. The model keeps
 the parts of Aave V3 that decide who can be liquidated and what the liquidator earns; it leaves
 out several reserves, e-mode, interest accrual and the rule that forbids leaving dust behind.
-The rounding follows the current `aave-v3-origin` source (older deployments can differ by a
-unit).
+The rounding follows the style of the current `aave-v3-origin` source (half-up helpers, protocol
+favoured), simplified here; the contracts can differ from this model by a unit.
 
 Types (already written):
 
@@ -43,7 +43,7 @@ name says otherwise): `percent_mul(v, bps)` is `(v * bps + 5000) / 10_000` (half
 
 Implement four functions:
 
-1. `health_factor(p: &Position) -> u128`, as a 18-decimal number (`10^18` means 1.0). With
+1. `health_factor(p: &Position) -> u128`, as an 18-decimal number (`10^18` means 1.0). With
    `debt == 0` it is `u128::MAX`. Otherwise
    `wad_div(collateral * liquidation_threshold_bps, debt) / 10_000`.
 2. `max_debt_to_cover(p: &Position) -> u128`, the close factor. A liquidator may repay at most

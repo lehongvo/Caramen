@@ -42,7 +42,9 @@ impl Drop for SpinGuard<'_> { fn drop(&mut self) }
   section.
 
 The lock is not reentrant: a thread that calls `lock` while it already holds the lock spins
-forever.
+forever. For the same reason, write `Drop for SpinGuard` early: while its body is the empty
+starter placeholder, the lock is never released and a test that takes the lock twice spins
+forever instead of failing. The tests have no timeout here; stop a stuck run with Ctrl-C.
 
 ## Examples
 

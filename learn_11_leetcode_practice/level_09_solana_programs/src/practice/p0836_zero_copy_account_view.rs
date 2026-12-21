@@ -90,11 +90,13 @@
 //!    129..165 close_authority: COption<Pubkey>
 //!    ```
 //!
-//!    `new` checks, in this order: the length is exactly `TOKEN_ACCOUNT_LEN`
-//!    (`TokenViewError::WrongLength`); the state byte is not 0 (`Uninitialized`) and not above 2
-//!    (`InvalidState`); every `COption` tag is 0 or 1 (`InvalidOption`). Then the accessors
-//!    `mint`, `owner`, `amount`, `delegate` (`Option<&'a Pubkey>`), `state` (`AccountState`),
-//!    `native_reserve` (`Option<u64>`), `delegated_amount` and `close_authority` read the fields.
+//!    `new` checks, in this order: the length must be exactly `TOKEN_ACCOUNT_LEN`
+//!    (else `TokenViewError::WrongLength`); the state byte must be 1 or 2 (0 gives
+//!    `Uninitialized`, anything above 2 gives `InvalidState`); every `COption` tag must be 0 or 1
+//!    (else `InvalidOption`). When several checks fail, the first one in this order is reported.
+//!    The accessors are `mint`, `owner`, `amount`, `delegate` (`Option<&'a Pubkey>`), `state`
+//!    (`AccountState`), `native_reserve` (`Option<u64>`), `delegated_amount` and
+//!    `close_authority`; each reads its field.
 //!
 //! The tests use three real token accounts: the Token program itself created them on a local
 //! `solana-test-validator` (one with a delegate, one frozen with a close authority, one wrapped
@@ -135,7 +137,7 @@
 //! 1. Keep a running `offset` and write one helper that returns `input.get(offset..offset + len)`
 //!    using `checked_add`; it turns every "too short" case, and every overflow, into
 //!    `Err(Truncated)`.
-//! 2. The size of a new record after the header is
+//! 2. The size of a whole new record, from its marker byte to the end of the rent epoch, is
 //!    `(88 + data_len + 10_240).next_multiple_of(8) + 8`; use the `checked_` variants
 //!    (`usize::checked_next_multiple_of` exists) and convert `data_len` with `usize::try_from`.
 //! 3. To return `&'a Pubkey` from `&self`, store the `&'a [u8]` itself in the view and slice it

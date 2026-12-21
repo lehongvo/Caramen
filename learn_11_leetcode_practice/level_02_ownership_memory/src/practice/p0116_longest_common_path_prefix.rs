@@ -22,6 +22,10 @@
 //!
 //! Implement `common_path_prefix<'a>(paths: &[&'a str]) -> &'a str`.
 //!
+//! (`'a` is a lifetime name. It says that the returned `&str` points into one of the input strings
+//! and stays valid as long as those strings do. [Book 10.3](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)
+//! explains the syntax.)
+//!
 //! - Split every path on `'/'`. Let `k` be the number of leading segments that are equal in **all**
 //!   paths.
 //! - Return the slice of the **first** path made of its first `k` segments joined by `'/'`.

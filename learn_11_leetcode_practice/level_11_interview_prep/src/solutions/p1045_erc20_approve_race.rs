@@ -14,9 +14,9 @@
 //! token, show the approve race, then implement the fixes. The same logic matters when you build
 //! a test harness for a token integration or review a wallet's approval flow.
 //!
-//! **Time box:** 35 minutes
-//!
 //! ## Problem
+//!
+//! **Time box:** 35 minutes.
 //!
 //! Implement a small ERC-20 token model, `Erc20`, and a function that measures how much a spender
 //! can take while the owner changes an allowance.

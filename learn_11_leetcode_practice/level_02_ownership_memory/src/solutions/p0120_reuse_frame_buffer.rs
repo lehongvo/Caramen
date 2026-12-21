@@ -14,13 +14,14 @@
 //!
 //! ## Problem
 //!
-//! A `FrameWriter` owns one byte buffer that it reuses for every outgoing batch of messages.
-//! Implement:
+//! A `FrameWriter` owns one byte buffer that it reuses for every outgoing batch of messages. The
+//! starter `FrameWriter` has no fields yet: add the private buffer field yourself. Implement:
 //!
 //! - `FrameWriter::with_capacity(cap: usize) -> Self`: create a writer whose buffer can hold `cap`
 //!   bytes without reallocating.
 //! - `encode(&mut self, payloads: &[&[u8]]) -> &[u8]`: clear the buffer, then write each payload as
-//!   a **`u16` big-endian length** followed by the payload bytes. Return a view of the buffer.
+//!   a **`u16` big-endian length** (two bytes, most significant byte first, so a length of 300 is
+//!   `[1, 44]`) followed by the payload bytes. Return a view of the buffer.
 //! - `capacity(&self) -> usize`: the current capacity of the buffer.
 //!
 //! Every payload is at most 65535 bytes long (guaranteed), so its length always fits in a `u16`.

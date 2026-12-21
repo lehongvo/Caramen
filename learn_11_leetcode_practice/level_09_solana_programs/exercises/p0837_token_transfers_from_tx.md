@@ -71,7 +71,9 @@ valid index for every instruction, also for the ones that are not transfers
 (`Err(ExtractError::AccountIndexOutOfRange)`); for a transfer, wrong data length or too few
 accounts is `Err(ExtractError::MalformedInstruction)`; then an index out of range
 (`AccountIndexOutOfRange`); then `UnknownMint`. The first error in execution order is
-returned.
+returned. "Too few accounts" means fewer than the lists above show: 2 for the System
+`Transfer`, 3 for the token `Transfer` and 4 for `TransferChecked`. The authority must be
+listed even though its index is never read.
 
 The given code also reuses the token program ids from problem 0834 and `pubkey` from 0823.
 The three transactions in the tests are real: they were sent to a local

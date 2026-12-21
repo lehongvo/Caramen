@@ -91,7 +91,8 @@
 //! store: write(2, "head", "b-1") Ok, write(2, "head", "b-2") Ok, write(3, "head", "c-1") Ok,
 //!        write(2, "head", "b-3") -> Err(StaleToken { highest_seen: 3 })
 //!
-//! frozen leader: "a" (token 1) writes at 0 s and 2 s, freezes at 4 s for 20 s; "b" takes over at 8 s
+//! frozen leader, ttl 6 s: "a" (token 1) writes at 0 s and 2 s (each write is followed by a renewal),
+//!   freezes at 4 s for 20 s; "b" takes over at 8 s
 //!   with token 2 and writes at 8, 10 and 12 s; "a" wakes at 24 s and writes with token 1:
 //!   Err(StaleToken { highest_seen: 2 }); the store still reads "b-2"
 //! ```

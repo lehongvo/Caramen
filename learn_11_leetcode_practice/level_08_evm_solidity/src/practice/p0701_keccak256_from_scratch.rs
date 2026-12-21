@@ -74,7 +74,7 @@
 //!    updating `A` in place.
 //! 2. `data.as_chunks::<RATE>()` returns the full blocks and the remainder. Copy the remainder into
 //!    a zeroed `[u8; RATE]` block, then XOR `0x01` after the last message byte and `0x80` into the
-//!    last byte of the block. If only one byte is left, both land in the same byte (`0x81`).
+//!    last byte of the block. If the remainder is 135 bytes long, only one free byte is left, so both land in the same byte (`0x81`).
 //! 3. `u64::from_le_bytes` reads a lane and `u64::to_le_bytes` writes one.
 
 /// Bytes absorbed per block: (1600 - 2 * 256) / 8.

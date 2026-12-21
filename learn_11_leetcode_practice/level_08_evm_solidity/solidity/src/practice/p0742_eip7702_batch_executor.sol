@@ -67,8 +67,8 @@
 //! a second EOA delegates to the same contract and receives the first EOA's signed batch
 //!                                     -> revert InvalidSigner(<recovered>): the domain binds address(this)
 //! a stranger calls execute(calls) on the EOA -> revert NotSelf(stranger)
-//! a call inside the batch calls executeSigned again with the same signature -> that inner call reverts with
-//!                                        BadNonce(1, 0), so the batch fails with CallFailed(0, <that error>)
+//! the call at index 1 of the batch calls executeSigned again with the same signature -> that inner call reverts
+//!                                        with BadNonce(1, 0), so the batch fails with CallFailed(1, <that error>)
 //! ```
 //!
 //! ## Constraints

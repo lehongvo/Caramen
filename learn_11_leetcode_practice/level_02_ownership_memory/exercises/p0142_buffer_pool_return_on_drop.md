@@ -16,7 +16,12 @@ on return so one client's data never leaks to the next.
 
 A packet reader needs a fixed set of byte buffers that it reuses instead of allocating one
 per packet. Build a `BufferPool` that hands out `PooledBuf` handles. A handle gives the buffer
-back to the pool by itself when it is dropped.
+back to the pool by itself when it is dropped. The starter structs `BufferPool` and
+`PooledBuf` have no fields yet: add the private fields (and the `use` lines for `Rc` and
+`RefCell`) yourself. `Rc` and `RefCell` are explained in
+[Book 15.4](https://doc.rust-lang.org/book/ch15-04-rc.html) and
+[15.5](https://doc.rust-lang.org/book/ch15-05-interior-mutability.html); problems 0143 and 0144
+practise them on smaller examples.
 
 ```text
 impl BufferPool {
@@ -110,7 +115,7 @@ impl PooledBuf {
 
 impl Drop for PooledBuf {
     fn drop(&mut self) {
-        let _ = self;
+        let _ = self; // placeholder: write the Drop logic here
     }
 }
 ```

@@ -18,7 +18,8 @@
 //!
 //! Problem 0607 defines the frame format (a 4-byte big-endian length, then the payload) and
 //! `decode_frame`. Here you turn it into a **stream decoder**: bytes arrive in chunks of any size,
-//! and complete frames come out. The imports, the struct and the error type are already written:
+//! and complete frames come out. The imports and the error type are already written; the struct is
+//! empty, so add a field for the buffered bytes (hint 1 calls it `buf`):
 //!
 //! ```text
 //! use crate::solutions::p0607_length_prefixed_framing::{FrameError, decode_frame};

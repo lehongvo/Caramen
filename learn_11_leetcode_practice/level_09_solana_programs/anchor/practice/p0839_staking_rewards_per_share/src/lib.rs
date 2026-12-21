@@ -46,9 +46,9 @@
 //!    `acc += amount * PRECISION / total_staked` (rounded down).
 //! 4. `stake(amount)` and `unstake(amount)`: `ZeroAmount` for 0; `unstake` then fails with
 //!    `InsufficientStake` when `amount` is above the staker's `amount`. Both first `settle` with
-//!    the current `acc`, then change `stake.amount` and `pool.total_staked` (checked), then set
-//!    `reward_debt = accrued(new amount, acc)`. Order matters: settling after the change would
-//!    pay a new staker for rewards funded before they joined.
+//!    the current `acc`, then change `stake.amount` and `pool.total_staked` (checked, so an overflow
+//!    of `u64` is `MathOverflow`), then set `reward_debt = accrued(new amount, acc)`. Order matters:
+//!    settling after the change would pay a new staker for rewards funded before they joined.
 //! 5. `claim()`: `settle`, fail with `NothingToClaim` if `pending` is 0, otherwise set `pending` to 0
 //!    and move that many lamports from the pool account to the owner by changing both lamport
 //!    balances directly (the pool is owned by this program, so the program may debit it).
@@ -70,7 +70,8 @@
 //! ## Constraints
 //!
 //! - Rewards are always rounded **down**: the pool must never pay out more than it received.
-//! - No `as` casts that can wrap; use `u128::from`, `u64::try_from` and checked operations.
+//! - No `as` casts that can wrap; use `u128::from`, `u64::try_from` and checked operations. Every
+//!   failed checked operation or conversion is `StakingError::MathOverflow`.
 //! - A failed instruction changes nothing.
 //! - Do not change the account structs, the instruction signatures or the tests.
 //!

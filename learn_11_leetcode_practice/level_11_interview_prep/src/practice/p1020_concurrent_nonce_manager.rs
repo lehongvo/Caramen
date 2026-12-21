@@ -93,9 +93,9 @@
 //! m = NonceManager::new(7)
 //! a = m.reserve() -> 7,  b = m.reserve() -> 8,  c = m.reserve() -> 9
 //! drop(b)                    // 8 is released
-//! m.reserve() -> 8           // the lowest released nonce comes first
+//! d = m.reserve() -> 8       // the lowest released nonce comes first (d is kept alive)
 //! c.commit(); drop(a)        // 9 is used for good, 7 is released
-//! m.reserve() -> 7, then 10
+//! e = m.reserve() -> 7, then f = m.reserve() -> 10
 //!
 //! m = NonceManager::new(3); a = m.reserve() -> 3
 //! m.resync(7)                // the chain is at 7

@@ -360,7 +360,8 @@ does nothing. The fix is a check of the id against a constant before the invoke.
 `Program<'info, Token>` (and `Interface<'info, TokenInterface>` when Token-2022 is allowed too) compares the
 address and the executable flag for you, and `anchor_spl::token::transfer` builds the instruction for the real
 program id. Hand-built instructions are where the check must be written out, and the check comes first, even
-before the `AlreadyPaid` rule, so that no state is read from a call that is not trusted.
+before the `AlreadyPaid` rule, so that an account that is not the Token program is rejected before any
+other logic runs.
 
 **Rust concepts:** `Instruction` and `AccountMeta`, slices and `Vec::concat`, `u64::to_le_bytes`,
 [`invoke`](https://docs.rs/solana-program/2.3.0/solana_program/program/fn.invoke.html), `require_keys_eq!`,

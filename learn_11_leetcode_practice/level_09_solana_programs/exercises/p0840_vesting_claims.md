@@ -59,12 +59,15 @@ total = 12_000, start = 1_000, cliff = 300, duration = 1_200
 now = 1_299 -> vested 0        (one second before the cliff)
 now = 1_300 -> vested 3_000    (12_000 * 300 / 1_200)
 now = 1_600 -> vested 6_000
-now = 2_199 -> vested 11_990   (rounded down)
+now = 2_199 -> vested 11_990   (one second before the end)
 now = 2_200 -> vested 12_000   (and forever after)
 
 claim at 1_300 -> beneficiary receives 3_000
 claim at 1_300 again -> error NothingToClaim (6001)
 claim at 1_600 -> receives 3_000 more (claimed = 6_000)
+
+Rounding, with another schedule: total = 1_000, start = 100, cliff = 0, duration = 3
+now = 99 -> 0, now = 100 -> 0, now = 101 -> 333, now = 102 -> 666, now = 103 -> 1_000
 ```
 
 ## Constraints
@@ -374,7 +377,7 @@ mod tests {
             "the cliff unlocks everything accrued since the start"
         );
         assert_eq!(at(1_600), 6_000);
-        assert_eq!(at(2_199), 11_990, "rounded down");
+        assert_eq!(at(2_199), 11_990, "one second before the end");
         assert_eq!(at(2_200), 12_000);
         assert_eq!(at(1_000_000), 12_000, "and forever after");
     }
