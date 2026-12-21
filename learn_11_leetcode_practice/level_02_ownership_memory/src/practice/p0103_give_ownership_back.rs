@@ -51,8 +51,13 @@
 //! 1. `buf` is owned, so you may make it mutable (`let mut buf = buf;`), push to it and return it in
 //!    the tuple.
 //! 2. `u8::wrapping_add` adds modulo 256 without panicking in debug builds.
+
+use std::io::Bytes;
 pub fn append_checksum(buf: Vec<u8>) -> (Vec<u8>, u8) {
-    todo!("Write your solution here")
+    let mut buf = buf;
+    let checksum = buf.iter().fold(0u8, |sum, &bytes| sum.wrapping_add(bytes));
+    buf.push(checksum);
+    (buf, checksum)
 }
 
 #[cfg(test)]
