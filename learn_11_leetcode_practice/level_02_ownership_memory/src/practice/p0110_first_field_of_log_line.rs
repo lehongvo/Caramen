@@ -53,7 +53,9 @@
 //! 1. `str::split_once('|')` gives `Option<(&str, &str)>`.
 //! 2. `str::trim` also returns a sub-slice, so the whole function can stay allocation-free.
 pub fn first_field(line: &str) -> &str {
-    todo!("Write your solution here")
+    line.split_once('|')
+        .map_or(line, |(first, _rest)| first)
+        .trim()
 }
 
 #[cfg(test)]

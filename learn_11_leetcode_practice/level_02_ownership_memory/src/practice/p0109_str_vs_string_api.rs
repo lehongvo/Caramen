@@ -57,7 +57,9 @@
 //! 2. `str::strip_prefix('$')` returns `Option<&str>`. `unwrap_or` with the unstripped text keeps it
 //!    when there is no `'$'`.
 pub fn normalize_ticker(raw: &str) -> String {
-    todo!("Write your solution here")
+    let trimmed = raw.trim();
+    let without_dollar = trimmed.strip_prefix('$').unwrap_or(trimmed);
+    without_dollar.trim().to_ascii_uppercase()
 }
 
 #[cfg(test)]
