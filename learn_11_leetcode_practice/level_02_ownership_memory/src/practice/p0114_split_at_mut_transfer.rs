@@ -81,7 +81,17 @@ pub enum TransferError {
 }
 
 pub fn pair_mut<T>(items: &mut [T], i: usize, j: usize) -> Option<(&mut T, &mut T)> {
-    todo!("Write your solution here")
+    if i == j || i >= items.len() || j >= items.len() {
+        return None;
+    }
+
+    if i < j {
+        let (left, right) = items.split_at_mut(j);
+        Some((&mut left[i], &mut right[0]))
+    } else {
+        let (left, right) = items.split_at_mut(i);
+        Some((&mut right[0], &mut left[j]))
+    }
 }
 
 pub fn transfer(
@@ -90,7 +100,21 @@ pub fn transfer(
     to: usize,
     amount: u64,
 ) -> Result<(), TransferError> {
-    todo!("Write your solution here")
+    if from == to {
+        return Err(TransferError::SameAccount);
+    }
+    let (sender, receiver) = pair_mut(accounts, from, to).ok_or(TransferError::OutOfRange)?;
+    let sender_balance = sender
+        .lamports
+        .checked_sub(amount)
+        .ok_or(TransferError::InsufficientFunds)?;
+    let receiver_balance = receiver
+        .lamports
+        .checked_add(amount)
+        .ok_or(TransferError::Overflow)?;
+    sender.lamports = sender_balance;
+    receiver.lamports = receiver_balance;
+    Ok(())
 }
 
 #[cfg(test)]

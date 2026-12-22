@@ -54,7 +54,10 @@
 //! 1. `items.chunks(n)` is an iterator over `&[T]` pieces of length `n`.
 //! 2. Handle `max_batch == 0` before calling `chunks`.
 pub fn batches<T>(items: &[T], max_batch: usize) -> Vec<&[T]> {
-    todo!("Write your solution here")
+    if max_batch == 0 {
+        return Vec::new();
+    }
+    items.chunks(max_batch).collect()
 }
 
 #[cfg(test)]
