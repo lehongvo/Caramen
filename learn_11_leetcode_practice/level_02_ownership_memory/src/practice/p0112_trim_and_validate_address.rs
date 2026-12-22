@@ -70,8 +70,24 @@ pub enum AddressError {
     BadLength(usize),
 }
 
+pub const BASE58: &str = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
 pub fn validate_address(input: &str) -> Result<&str, AddressError> {
-    todo!("Write your solution here")
+    let address = input.trim();
+    if address.is_empty() {
+        return Err(AddressError::Empty);
+    }
+
+    if let Some(bad) = address.chars().find(|c| !BASE58.contains(*c)) {
+        return Err(AddressError::BadChar(bad));
+    }
+
+    let len = address.chars().count();
+    if !(32..=44).contains(&len) {
+        return Err(AddressError::BadLength(len));
+    }
+
+    Ok(address)
 }
 
 #[cfg(test)]
@@ -87,7 +103,8 @@ mod tests {
 
     #[test]
     fn wrapped_sol_mint_is_valid() {
-        assert!(validate_address("So11111111111111111111111111111111111111112").is_ok()); // wrapped SOL mint
+        assert!(validate_address("So11111111111111111111111111111111111111112").is_ok());
+        // wrapped SOL mint
     }
 
     #[test]

@@ -58,7 +58,11 @@
 //!    the final `Vec`.
 //! 2. `str::split_once` returns an `Option`, so it also handles the segments without `'='`.
 pub fn parse_pairs(input: &str) -> Vec<(&str, &str)> {
-    todo!("Write your solution here")
+    input
+        .split(";")
+        .filter_map(|segment| segment.split_once('='))
+        .map(|(key, value)| (key.trim(), value.trim()))
+        .collect()
 }
 
 #[cfg(test)]
