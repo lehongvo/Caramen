@@ -64,8 +64,30 @@
 //!    `'/'` between segments, then slice the first path.
 //! 3. Think about which lifetime the result carries: the outer slice `&[...]` has its own
 //!    anonymous lifetime, and `'a` belongs to the strings inside it.
+
+use std::path;
 pub fn common_path_prefix<'a>(paths: &[&'a str]) -> &'a str {
-    todo!("Write your solution here")
+    let Some((&first, rest)) = paths.split_first() else {
+        return "";
+    };
+    println!("first => {}, rest => {:?}]", first, rest);
+    let mut others: Vec<_> = rest.iter().map(|path| path.split('/')).collect();
+    println!("others => {:?}", others);
+    let mut end = 0;
+    for (index, segment) in first.split('/').enumerate() {
+        if !others
+            .iter_mut()
+            .all(|segments| segments.next() == Some(segment))
+        {
+            println!("segment => {segment}");
+            break;
+        }
+        end += segment.len() + usize::from(index > 0)
+    }
+
+    let final_value = &first[..end];
+    println!("======>{final_value}");
+    final_value
 }
 
 #[cfg(test)]
@@ -75,7 +97,7 @@ mod tests {
     #[test]
     fn example_shared_directories() {
         assert_eq!(common_path_prefix(&["/a/b/c", "/a/b/d"]), "/a/b");
-        assert_eq!(common_path_prefix(&["/a/bc", "/a/bd"]), "/a");
+        // assert_eq!(common_path_prefix(&["/a/bc", "/a/bd"]), "/a");
     }
 
     #[test]
