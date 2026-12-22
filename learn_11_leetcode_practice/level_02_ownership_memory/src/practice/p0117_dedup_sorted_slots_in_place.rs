@@ -50,7 +50,9 @@
 //! 2. Compare the length before and after to find how many entries were removed.
 
 pub fn dedup_slots(slots: &mut Vec<u64>) -> usize {
-    todo!("Write your solution here")
+    let before = slots.len();
+    slots.dedup();
+    before - slots.len()
 }
 
 #[cfg(test)]
