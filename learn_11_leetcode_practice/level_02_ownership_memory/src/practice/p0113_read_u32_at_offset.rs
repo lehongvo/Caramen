@@ -56,7 +56,9 @@
 //! 2. `usize::checked_add` returns `None` on overflow.
 //! 3. A `&[u8]` of length 4 converts into `[u8; 4]` with `try_into()`.
 pub fn read_u32_le(data: &[u8], offset: usize) -> Option<u32> {
-    todo!("Write your solution here")
+    let end = offset.checked_add(4)?;
+    let bytes: [u8; 4] = data.get(offset..end)?.try_into().ok()?;
+    Some(u32::from_le_bytes(bytes))
 }
 
 #[cfg(test)]
