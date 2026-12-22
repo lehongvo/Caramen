@@ -57,19 +57,29 @@
 //! 2. `u16::to_be_bytes` turns a length into the two bytes to write.
 //! 3. Return `&self.buf`. Think about why the returned reference keeps `self` borrowed.
 
-pub struct FrameWriter {}
+pub struct FrameWriter {
+    buf: Vec<u8>,
+}
 
 impl FrameWriter {
     pub fn with_capacity(cap: usize) -> Self {
-        todo!("Write your solution here")
+        Self {
+            buf: Vec::with_capacity(cap),
+        }
     }
 
     pub fn encode(&mut self, payloads: &[&[u8]]) -> &[u8] {
-        todo!("Write your solution here")
+        self.buf.clear();
+        for payload in payloads {
+            let len: u16 = u16::try_from(payload.len()).expect("payloads are at most 65535 bytes");
+            self.buf.extend_from_slice(&len.to_be_bytes());
+            self.buf.extend_from_slice(payload);
+        }
+        &self.buf
     }
 
     pub fn capacity(&self) -> usize {
-        todo!("Write your solution here")
+        self.buf.capacity()
     }
 }
 
