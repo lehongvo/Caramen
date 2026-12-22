@@ -61,7 +61,16 @@ pub struct Order {
 }
 
 pub fn prune_orders(orders: &mut Vec<Order>, now: u64) -> Vec<u64> {
-    todo!("Write your solution here")
+    let mut removed = Vec::new();
+    orders.retain(|order| {
+        let keep = order.qty > 0 && order.expires_at > now;
+        println!("value => {}", keep);
+        if !keep {
+            removed.push(order.id);
+        }
+        keep
+    });
+    removed
 }
 
 #[cfg(test)]
