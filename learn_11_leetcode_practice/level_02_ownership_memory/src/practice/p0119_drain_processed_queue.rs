@@ -50,7 +50,8 @@
 //! 2. Clamp `n` to the queue length first, because an out-of-range slice index panics.
 
 pub fn take_processed(queue: &mut Vec<String>, n: usize) -> Vec<String> {
-    todo!("Write your solution here")
+    let n = n.min(queue.len());
+    queue.drain(..n).collect()
 }
 
 #[cfg(test)]
