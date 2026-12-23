@@ -88,8 +88,16 @@ impl Ledger {
         }
     }
 
+    fn add_total(total: &mut u64, updates: &mut u32, value: u64) {
+        *total += value;
+        *updates += 1;
+    }
+
     pub fn recompute(&mut self) {
-        todo!("Write your solution here")
+        self.total = 0;
+        for value in &self.entries {
+            Self::add_total(&mut self.total, &mut self.updates, *value);
+        }
     }
 }
 
