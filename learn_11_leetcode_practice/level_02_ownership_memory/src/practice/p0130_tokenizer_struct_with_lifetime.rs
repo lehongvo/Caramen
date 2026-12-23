@@ -70,11 +70,21 @@ pub struct Tokenizer<'a> {
 
 impl<'a> Tokenizer<'a> {
     pub fn new(input: &'a str) -> Self {
-        todo!("Write your solution here")
+        Self { rest: input }
     }
 
     pub fn next_token(&mut self) -> Option<&'a str> {
-        todo!("Write your solution here")
+        let rest = self.rest.trim_start();
+        let is_punctuation = |c: char| matches!(c, '(' | ')' | ',');
+        let len = match rest.chars().next()? {
+            c if is_punctuation(c) => c.len_utf8(),
+            _ => rest
+                .find(|c: char| c.is_whitespace() || is_punctuation(c))
+                .unwrap_or(rest.len()),
+        };
+        let (token, tail) = rest.split_at(len);
+        self.rest = tail;
+        Some(token)
     }
 }
 
