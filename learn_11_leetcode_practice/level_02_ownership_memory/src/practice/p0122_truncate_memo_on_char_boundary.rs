@@ -60,7 +60,14 @@
 //! 2. Start at `max_bytes` and move backwards until the cut is safe. Index `0` is always a boundary.
 
 pub fn truncate_utf8(s: &str, max_bytes: usize) -> &str {
-    todo!("Write your solution here")
+    if s.len() <= max_bytes {
+        return s;
+    }
+    let mut end = max_bytes;
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
 }
 
 #[cfg(test)]

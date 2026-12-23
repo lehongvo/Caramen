@@ -73,7 +73,12 @@
 //! 3. After your tests pass, put the broken version back for a moment and read the E0502 message:
 //!    it points at both borrows and says which one is still used later.
 pub fn add_fee_entries(entries: &mut Vec<u64>) {
-    todo!("Write your solution here")
+    let fees: Vec<u64> = entries
+        .iter()
+        .filter(|&&e| e > 100)
+        .map(|e| e / 100)
+        .collect();
+    entries.extend(fees);
 }
 
 #[cfg(test)]
