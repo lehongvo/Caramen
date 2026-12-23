@@ -72,23 +72,34 @@
 //! 3. In the test that drops the prefix `String` before using the result, the code compiles only
 //!    because `find` ties its result to `self`. Try giving `find` a single `'a` on both inputs and
 //!    see it fail.
-pub struct Registry {}
+pub struct Registry {
+    names: Vec<String>,
+}
 
 impl Registry {
     pub fn new(names: &[&str]) -> Self {
-        todo!("Write your solution here")
+        Self {
+            names: names.iter().copied().map(String::from).collect(),
+        }
     }
 
     pub fn first(&self) -> Option<&str> {
-        todo!("Write your solution here")
+        self.names.first().map(String::as_str)
     }
 
     pub fn find(&self, prefix: &str) -> Option<&str> {
-        todo!("Write your solution here")
+        self.names
+            .iter()
+            .map(String::as_str)
+            .find(|name| name.starts_with(prefix))
     }
 
     pub fn longest_or<'a>(&'a self, fallback: &'a str) -> &'a str {
-        todo!("Write your solution here")
+        self.names
+            .iter()
+            .map(String::as_str)
+            .reduce(|best, name| if name.len() > best.len() { name } else { best })
+            .unwrap_or(fallback)
     }
 }
 
