@@ -82,7 +82,18 @@ pub struct AccountView<'a> {
 }
 
 pub fn parse_account(bytes: &[u8]) -> Option<AccountView<'_>> {
-    todo!("Write your solution here")
+    let (key, rest) = bytes.split_first_chunk::<32>()?;
+    let (owner, rest) = rest.split_first_chunk::<32>()?;
+    let (lamports, rest) = rest.split_first_chunk::<8>()?;
+    let (data_len, rest) = rest.split_first_chunk::<4>()?;
+    let data = rest.get(..u32::from_le_bytes(*data_len) as usize)?;
+    let value = Some(AccountView {
+        key,
+        owner,
+        lamports: u64::from_le_bytes(*lamports),
+        data,
+    });
+    value
 }
 
 #[cfg(test)]

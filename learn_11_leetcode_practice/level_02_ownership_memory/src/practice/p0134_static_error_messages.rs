@@ -79,7 +79,7 @@ pub fn error_message(code: u32) -> &'static str {
 }
 
 pub fn describe(code: u32, account: &str) -> String {
-    format!("{:?} (account: {accoumt})", error_message(code))
+    format!("{} (account: {account})", error_message(code))
 }
 
 #[cfg(test)]
