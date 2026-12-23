@@ -86,6 +86,7 @@ pub fn replay(deltas: &[i64]) -> (i64, Option<usize>) {
             first_overdraw = Some(i)
         }
     }
+    println!("Valus : {:?}", (balance, first_overdraw));
     (balance, first_overdraw)
 }
 
