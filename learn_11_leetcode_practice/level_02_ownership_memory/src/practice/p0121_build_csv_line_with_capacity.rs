@@ -55,7 +55,28 @@
 //! 3. A good capacity guess is the sum of the field lengths plus room for commas and quotes.
 
 pub fn csv_line(fields: &[&str]) -> String {
-    todo!("Write your solution here")
+    let mut line = String::with_capacity(fields.iter().map(|f| f.len() + 3).sum());
+    println!("line ==> {:?}", line);
+
+    for (i, field) in fields.iter().enumerate() {
+        if i > 0 {
+            line.push(',');
+        }
+
+        if field.contains([',', '"', '\n', '\r']) {
+            line.push('"');
+            for c in field.chars() {
+                if c == '"' {
+                    line.push('"');
+                }
+                line.push(c);
+            }
+            line.push('"');
+        } else {
+            line.push_str(field);
+        }
+    }
+    line
 }
 
 #[cfg(test)]
