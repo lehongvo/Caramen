@@ -78,7 +78,15 @@
 //! 3. After your tests pass, read the full E0502 message of the broken version. It points at both
 //!    closures and at the later use of `apply` that keeps the mutable borrow alive.
 pub fn replay(deltas: &[i64]) -> (i64, Option<usize>) {
-    todo!("Write your solution here")
+    let mut balance = 0i64;
+    let mut first_overdraw = None;
+    for (i, d) in deltas.iter().enumerate() {
+        balance += d;
+        if balance < 0 && first_overdraw.is_none() {
+            first_overdraw = Some(i)
+        }
+    }
+    (balance, first_overdraw)
 }
 
 #[cfg(test)]
