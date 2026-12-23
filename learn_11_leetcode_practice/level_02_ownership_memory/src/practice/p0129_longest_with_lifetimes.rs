@@ -59,7 +59,7 @@
 //! 3. After your tests pass, delete the `'a` annotations and read the compiler error (E0106).
 //!    Then put them back.
 pub fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
-    todo!("Write your solution here")
+    if b.len() > a.len() { b } else { a }
 }
 
 #[cfg(test)]
