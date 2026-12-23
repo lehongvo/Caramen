@@ -67,11 +67,15 @@
 //!    the labels in the other direction or write the loop yourself.
 //! 3. `String::as_str` turns a `&String` into the `&str` you need to return.
 pub fn label(account: &str, slot: u64) -> String {
-    todo!("Write your solution here")
+    format!("{}@{}", account, slot)
 }
 
 pub fn longest_label(labels: &[String]) -> Option<&str> {
-    todo!("Write your solution here")
+    labels
+        .iter()
+        .rev()
+        .max_by_key(|x| x.len())
+        .map(String::as_str)
 }
 
 #[cfg(test)]
