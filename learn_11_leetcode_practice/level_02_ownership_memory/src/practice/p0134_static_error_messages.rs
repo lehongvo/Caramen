@@ -66,12 +66,20 @@
 //! 2. `describe` can call `error_message` and wrap the result with `format!`.
 //! 3. After your tests pass, remove `'static` from the return type of `error_message` and read the
 //!    compiler error (E0106): there is no input reference to borrow from. Then restore it.
+
+use std::fmt::format;
 pub fn error_message(code: u32) -> &'static str {
-    todo!("Write your solution here")
+    match code {
+        0 => "success",
+        1 => "insufficient funds",
+        2 => "invalid account owner",
+        3 => "missing signature",
+        _ => "unknown error",
+    }
 }
 
 pub fn describe(code: u32, account: &str) -> String {
-    todo!("Write your solution here")
+    format!("{:?} (account: {accoumt})", error_message(code))
 }
 
 #[cfg(test)]
