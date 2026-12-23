@@ -87,7 +87,18 @@ pub enum RowError {
 }
 
 pub fn parse_row(line: &str) -> Result<Row<'_>, RowError> {
-    todo!("Write your solution here")
+    let fields: Vec<&str> = line.split(',').map(str::trim).collect();
+    let (kind, client, tx, amount) = match fields[..] {
+        [kind, client, tx] => (kind, client, tx, ""),
+        [kind, client, tx, amount] => (kind, client, tx, amount),
+        _ => return Err(RowError::WrongFieldCount(fields.len())),
+    };
+    Ok(Row {
+        kind,
+        client: client.parse().map_err(|_| RowError::BadClient)?,
+        tx: tx.parse().map_err(|_| RowError::BadTx)?,
+        amount: Some(amount).filter(|a| !a.is_empty()),
+    })
 }
 
 #[cfg(test)]
