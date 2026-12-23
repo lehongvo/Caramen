@@ -67,7 +67,14 @@
 //! 2. Move `tag` only once, **outside** the loop: handle the last id separately.
 //! 3. `slice::split_last` returns `Option<(&last, &rest)>`.
 pub fn tag_all(ids: &[u64], tag: String) -> Vec<(u64, String)> {
-    todo!("Write your solution here")
+    let mut out = Vec::new();
+    if let Some((last, rest)) = ids.split_last() {
+        for id in rest {
+            out.push((*id, tag.clone()));
+        }
+        out.push((*last, tag))
+    }
+    out
 }
 
 #[cfg(test)]
