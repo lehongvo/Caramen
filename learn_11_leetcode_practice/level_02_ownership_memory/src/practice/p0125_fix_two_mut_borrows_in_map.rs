@@ -90,7 +90,31 @@ pub fn move_funds(
     to: &str,
     amount: u64,
 ) -> Result<(), MoveError> {
-    todo!("Write your solution here")
+    if from == to {
+        return Err(MoveError::SameAccount);
+    }
+
+    let from_balance = *balances
+        .get(from)
+        .ok_or_else(|| MoveError::UnknownAccount(from.to_string()))?;
+
+    if !balances.contains_key(to) {
+        return Err(MoveError::UnknownAccount(to.to_string()));
+    }
+
+    if from_balance < amount {
+        return Err(MoveError::InsufficientFunds);
+    }
+
+    if let Some(balance) = balances.get_mut(from) {
+        *balance -= amount;
+    }
+
+    if let Some(balance) = balances.get_mut(to) {
+        *balance += amount;
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]
