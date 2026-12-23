@@ -57,7 +57,12 @@
 //! 1. `str::lines` already returns an iterator of `&str`. Chain `map(str::trim)` and `filter`.
 //! 2. Do not call `collect()` anywhere: return the adaptor chain itself.
 pub fn records(log: &str) -> impl Iterator<Item = &str> {
-    std::iter::from_fn(|| todo!())
+    let value = log
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with("#"));
+    println!("Value is {:?}", value);
+    value
 }
 
 #[cfg(test)]
