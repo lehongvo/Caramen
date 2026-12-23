@@ -72,7 +72,10 @@ impl Config {
 
 #[allow(clippy::needless_lifetimes)] // both lifetimes are written out on purpose: this problem teaches them
 pub fn pick<'k, 'c>(key: &'k str, cfg: &'c Config) -> Option<&'c str> {
-    todo!("Write your solution here")
+    cfg.entries
+        .iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v.as_str())
 }
 
 #[cfg(test)]
