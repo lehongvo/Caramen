@@ -100,31 +100,57 @@ pub struct Ledger {
 
 pub struct TxGuard<'a> {
     ledger: &'a mut Ledger,
+    // @solution-start remove
+    snapshot: Vec<u64>,
+    committed: bool,
 }
 
 impl Ledger {
     pub fn begin(&mut self) -> TxGuard<'_> {
-        todo!("Write your solution here")
+        let snapshot = self.balances.clone();
+        TxGuard {
+            ledger: self,
+            snapshot,
+            committed: false,
+        }
     }
 }
 
 impl TxGuard<'_> {
     pub fn credit(&mut self, i: usize, amount: u64) -> Result<(), LedgerError> {
-        todo!("Write your solution here")
+        let balance = self
+            .ledger
+            .balances
+            .get_mut(i)
+            .ok_or(LedgerError::NoSuchAccount)?;
+        *balance = balance.checked_add(amount).ok_or(LedgerError::Overflow)?;
+        Ok(())
     }
 
     pub fn debit(&mut self, i: usize, amount: u64) -> Result<(), LedgerError> {
-        todo!("Write your solution here")
+        let balance = self
+            .ledger
+            .balances
+            .get_mut(i)
+            .ok_or(LedgerError::NoSuchAccount)?;
+
+        *balance = balance
+            .checked_sub(amount)
+            .ok_or(LedgerError::InsufficientFunds)?;
+
+        Ok(())
     }
 
     pub fn commit(mut self) {
-        todo!("Write your solution here")
+        self.committed = true;
     }
 }
 
 impl Drop for TxGuard<'_> {
     fn drop(&mut self) {
-        let _ = &self.ledger; // placeholder: write the Drop logic here
+        if !self.committed {
+            self.ledger.balances = std::mem::take(&mut self.snapshot);
+        }
     }
 }
 
@@ -134,7 +160,11 @@ pub fn transfer(
     to: usize,
     amount: u64,
 ) -> Result<(), LedgerError> {
-    todo!("Write your solution here")
+    let mut tx = ledger.begin();
+    tx.debit(from, amount)?;
+    tx.credit(to, amount)?;
+    tx.commit();
+    Ok(())
 }
 
 #[cfg(test)]
