@@ -100,16 +100,16 @@ impl Noisy {
 
 impl Drop for Noisy {
     fn drop(&mut self) {
-        let _ = (&self.name, &self.log); // placeholder: write the Drop logic here
+        self.log.borrow_mut().push(format!("drop {}", self.name));
     }
 }
 
 pub fn drop_reversed(items: Vec<Noisy>) {
-    todo!("Write your solution here")
+    items.into_iter().rev().for_each(drop);
 }
 
 pub fn keep_one(items: Vec<Noisy>, keep: &str) -> Option<Noisy> {
-    todo!("Write your solution here")
+    items.into_iter().find(|item| item.name == keep)
 }
 
 #[cfg(test)]
