@@ -89,11 +89,27 @@ pub enum Instr {
 }
 
 pub fn execute(instr: &Instr, balance: u64) -> Option<u64> {
-    todo!("Write your solution here")
+    match instr {
+        Instr::Transfer(amount) | Instr::Fee(amount) => balance.checked_sub(*amount),
+        Instr::Batch(childen) => childen
+            .iter()
+            .try_fold(balance, |current, child| execute(child, current)),
+        Instr::Conditional { min_balance, then } => {
+            if balance >= *min_balance {
+                execute(then, balance)
+            } else {
+                Some(balance)
+            }
+        }
+    }
 }
 
 pub fn depth(instr: &Instr) -> usize {
-    todo!("Write your solution here")
+    match instr {
+        Instr::Transfer(_) | Instr::Fee(_) => 1,
+        Instr::Batch(children) => 1 + children.iter().map(depth).max().unwrap_or(0),
+        Instr::Conditional { then, .. } => 1 + depth(then),
+    }
 }
 
 #[cfg(test)]
