@@ -78,7 +78,11 @@ impl Lock {
     }
 
     pub fn try_lock(&self) -> Option<LockGuard<'_>> {
-        todo!("Write your solution here")
+        if self.locked.replace(true) {
+            None
+        } else {
+            Some(LockGuard { lock: self })
+        }
     }
 }
 
@@ -88,7 +92,7 @@ pub struct LockGuard<'a> {
 
 impl Drop for LockGuard<'_> {
     fn drop(&mut self) {
-        let _ = self.lock; // placeholder: write the Drop logic here
+        self.lock.locked.set(false);
     }
 }
 
