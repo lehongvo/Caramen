@@ -63,11 +63,14 @@
 pub const PAGE_SIZE: usize = 4 * 1024 * 1024;
 
 pub fn new_page(fill: u8) -> Box<[u8; PAGE_SIZE]> {
-    todo!("Write your solution here")
+    vec![fill; PAGE_SIZE]
+        .into_boxed_slice()
+        .try_into()
+        .expect("the vector has exactly PAGE_SIZE elements")
 }
 
 pub fn checksum(page: &[u8; PAGE_SIZE]) -> u64 {
-    todo!("Write your solution here")
+    page.iter().map(|&value| u64::from(value)).sum()
 }
 
 #[cfg(test)]
