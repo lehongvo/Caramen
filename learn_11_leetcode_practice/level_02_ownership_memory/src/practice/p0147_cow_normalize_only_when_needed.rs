@@ -51,7 +51,13 @@
 use std::borrow::Cow;
 
 pub fn normalize_memo(memo: &str) -> Cow<'_, str> {
-    todo!("Write your solution here")
+    let trimmed = memo.trim();
+    let control = ['\t', '\n', '\r'];
+    if trimmed.contains(control) {
+        Cow::Owned(trimmed.replace(control, " "))
+    } else {
+        Cow::Borrowed(trimmed)
+    }
 }
 
 #[cfg(test)]

@@ -62,11 +62,15 @@ pub struct Mempool {
 
 impl Mempool {
     pub fn take_batch(&mut self) -> Vec<String> {
-        todo!("Write your solution here")
+        let batch = std::mem::take(&mut self.pending);
+        if !batch.is_empty() {
+            self.batches_taken += 1;
+        }
+        batch
     }
 
     pub fn replace_pending(&mut self, txs: Vec<String>) -> Vec<String> {
-        todo!("Write your solution here")
+        std::mem::replace(&mut self.pending, txs)
     }
 }
 
