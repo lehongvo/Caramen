@@ -66,7 +66,7 @@
 //! 1. `RefCell::try_borrow_mut()` returns `Result<RefMut<_>, BorrowMutError>`. Turn the error into
 //!    your own error type with `map_err`.
 //! 2. `slice.get(index)` and `slice.get_mut(index)` return an `Option` instead of panicking.
-use std::cell::RefCell;
+use std::{cell::RefCell, io::Bytes};
 
 #[derive(Debug, PartialEq)]
 pub enum AccessError {
@@ -86,11 +86,22 @@ impl AccountCell {
     }
 
     pub fn write_byte(&self, index: usize, value: u8) -> Result<(), AccessError> {
-        todo!("Write your solution here")
+        let mut data = self
+            .data
+            .try_borrow_mut()
+            .map_err(|_| AccessError::AlreadyBorrowed)?;
+        let bytes = data.get_mut(index).ok_or(AccessError::OutOfRange)?;
+        *bytes = value;
+        Ok(())
     }
 
     pub fn read_byte(&self, index: usize) -> Result<u8, AccessError> {
-        todo!("Write your solution here")
+        let data = self
+            .data
+            .try_borrow()
+            .map_err(|_| AccessError::AlreadyBorrowed)?;
+        let return_value = data.get(index).copied().ok_or(AccessError::OutOfRange);
+        return_value
     }
 }
 
