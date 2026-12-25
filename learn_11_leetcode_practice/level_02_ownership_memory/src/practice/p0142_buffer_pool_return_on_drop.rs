@@ -82,37 +82,54 @@
 //! 3. In `drop` you can move the buffer out of `&mut self` with `std::mem::take`. Moving a `Vec`
 //!    does not move its heap memory.
 
-pub struct BufferPool {}
+use std::cell::RefCell;
+use std::rc::Rc;
 
+type FreeList = Rc<RefCell<Vec<Vec<u8>>>>;
+
+pub struct BufferPool {
+    free: FreeList,
+}
 impl BufferPool {
     pub fn new(count: usize, buf_size: usize) -> Self {
-        todo!("Write your solution here")
+        Self {
+            free: Rc::new(RefCell::new(vec![vec![0; buf_size]; count])),
+        }
     }
 
     pub fn available(&self) -> usize {
-        todo!("Write your solution here")
+        self.free.borrow().len()
     }
 
     pub fn acquire(&self) -> Option<PooledBuf> {
-        todo!("Write your solution here")
+        let buf = self.free.borrow_mut().pop()?;
+        Some(PooledBuf {
+            buf,
+            home: Rc::clone(&self.free),
+        })
     }
 }
 
-pub struct PooledBuf {}
+pub struct PooledBuf {
+    buf: Vec<u8>,
+    home: FreeList,
+}
 
 impl PooledBuf {
     pub fn as_slice(&self) -> &[u8] {
-        todo!("Write your solution here")
+        &self.buf
     }
 
     pub fn as_mut_slice(&mut self) -> &mut [u8] {
-        todo!("Write your solution here")
+        &mut self.buf
     }
 }
 
 impl Drop for PooledBuf {
     fn drop(&mut self) {
-        let _ = self; // placeholder: write the Drop logic here
+        let mut buf = std::mem::take(&mut self.buf);
+        buf.fill(0);
+        self.home.borrow_mut().push(buf);
     }
 }
 
