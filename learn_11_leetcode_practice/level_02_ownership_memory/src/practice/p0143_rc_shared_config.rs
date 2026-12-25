@@ -81,11 +81,20 @@ pub struct Client {
 }
 
 pub fn make_clients(config: RpcConfig, names: &[&str]) -> Vec<Client> {
-    todo!("Write your solution here")
+    let shared = Rc::new(config);
+    names
+        .iter()
+        .map(|&name| Client {
+            name: name.to_owned(),
+            config: Rc::clone(&shared),
+        })
+        .collect()
 }
 
 pub fn share_count(clients: &[Client]) -> usize {
-    todo!("Write your solution here")
+    clients
+        .first()
+        .map_or(0, |client| Rc::strong_count(&client.config))
 }
 
 #[cfg(test)]
