@@ -77,23 +77,35 @@ impl Subscriber {
 }
 
 #[derive(Default)]
-pub struct Feed {}
+pub struct Feed {
+    subscribers: Vec<Weak<Subscriber>>,
+}
 
 impl Feed {
     pub fn new() -> Self {
-        todo!("Write your solution here")
+        Self::default()
     }
 
     pub fn subscribe(&mut self, sub: &Rc<Subscriber>) {
-        todo!("Write your solution here")
+        self.subscribers.push(Rc::downgrade(sub));
     }
 
     pub fn publish(&mut self, slot: u64) -> usize {
-        todo!("Write your solution here")
+        self.subscribers.retain(|weak| match weak.upgrade() {
+            Some(sub) => {
+                sub.received.borrow_mut().push(slot);
+                true
+            }
+            None => false,
+        });
+        self.subscribers.len()
     }
 
     pub fn subscriber_count(&self) -> usize {
-        todo!("Write your solution here")
+        self.subscribers
+            .iter()
+            .filter(|weak| weak.strong_count() > 0)
+            .count()
     }
 }
 
