@@ -67,19 +67,19 @@ pub struct Logger {
 
 impl Logger {
     pub fn new() -> Self {
-        todo!("Write your solution here")
+        Self::default()
     }
 
     pub fn log(&self, msg: &str) {
-        todo!("Write your solution here")
+        self.lines.borrow_mut().push(msg.to_string())
     }
 
     pub fn lines(&self) -> Vec<String> {
-        todo!("Write your solution here")
+        self.lines.borrow().clone()
     }
 
     pub fn count(&self) -> usize {
-        todo!("Write your solution here")
+        self.lines.borrow().len()
     }
 }
 
@@ -90,7 +90,9 @@ pub struct Processor<'a> {
 
 impl Processor<'_> {
     pub fn process(&self, slot: u64) -> u64 {
-        todo!("Write your solution here")
+        self.logger
+            .log(&format!("{} processed slot {slot}", self.name));
+        slot * 2
     }
 }
 
