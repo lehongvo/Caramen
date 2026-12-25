@@ -105,11 +105,49 @@ pub enum ProgramError {
 }
 
 pub fn balance_of(acc: &AccountInfo) -> Result<u64, ProgramError> {
-    todo!("Write your solution here")
+    let data = acc
+        .data
+        .try_borrow()
+        .map_err(|_| ProgramError::AccountBorrowFailed)?;
+    let bytes = data
+        .first_chunk::<8>()
+        .ok_or(ProgramError::InvalidAccountData)?;
+    Ok((u64::from_le_bytes(*bytes)))
 }
 
 pub fn transfer(from: &AccountInfo, to: &AccountInfo, amount: u64) -> Result<(), ProgramError> {
-    todo!("Write your solution here")
+    if Rc::ptr_eq(&from.data, &to.data) {
+        return Err(ProgramError::DuplicateAccount);
+    }
+
+    let mut from_data = from
+        .data
+        .try_borrow_mut()
+        .map_err(|_| ProgramError::AccountBorrowFailed)?;
+
+    let mut to_data = to
+        .data
+        .try_borrow_mut()
+        .map_err(|_| ProgramError::AccountBorrowFailed)?;
+
+    let from_bytes = from_data
+        .first_chunk_mut::<8>()
+        .ok_or(ProgramError::InvalidAccountData)?;
+
+    let to_bytes = to_data
+        .first_chunk_mut::<8>()
+        .ok_or(ProgramError::InvalidAccountData)?;
+
+    let new_from = u64::from_le_bytes(*from_bytes)
+        .checked_sub(amount)
+        .ok_or(ProgramError::InsufficientFunds)?;
+
+    let new_to = u64::from_le_bytes(*to_bytes)
+        .checked_add(amount)
+        .ok_or(ProgramError::ArithmeticOverflow)?;
+    *from_bytes = new_from.to_le_bytes();
+    *to_bytes = new_to.to_le_bytes();
+    Ok(())
 }
 
 #[cfg(test)]
