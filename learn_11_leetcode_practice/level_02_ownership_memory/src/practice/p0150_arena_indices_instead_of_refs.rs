@@ -66,35 +66,83 @@
 //!    visiting a node twice, so cycles cannot loop forever.
 //! 3. For `has_cycle`, count each node's incoming edges and repeatedly remove nodes with none.
 //!    If some nodes can never be removed, they sit on or behind a cycle.
+
+use std::io::SeekFrom;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct NodeId(pub usize);
 
 #[derive(Default)]
-pub struct AccountGraph {}
+pub struct AccountGraph {
+    names: Vec<String>,
+    edges: Vec<Vec<NodeId>>,
+}
 
 impl AccountGraph {
     pub fn new() -> Self {
-        todo!("Write your solution here")
+        Self::default()
     }
 
     pub fn add_account(&mut self, name: &str) -> NodeId {
-        todo!("Write your solution here")
+        self.names.push(name.to_string());
+        self.edges.push(Vec::new());
+        NodeId(self.names.len() - 1)
     }
 
     pub fn add_delegation(&mut self, from: NodeId, to: NodeId) {
-        todo!("Write your solution here")
+        self.edges[from.0].push(to);
     }
 
     pub fn name(&self, id: NodeId) -> &str {
-        todo!("Write your solution here")
+        &self.names[id.0]
     }
 
     pub fn reachable(&self, from: NodeId) -> Vec<NodeId> {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut seen = vec![false; self.names.len()];
+        seen[from.0] = true;
+        let mut stack = vec![from];
+        while let Some(node) = stack.pop() {
+            for &next in &self.edges[node.0] {
+                if !seen[next.0] {
+                    seen[next.0] = true;
+                    stack.push(next);
+                }
+            }
+        }
+        seen.iter()
+            .enumerate()
+            .filter(|&(index, &visited)| visited && index != from.0)
+            .map(|(index, _)| NodeId(index))
+            .collect()
+        // @solution-end
     }
 
     pub fn has_cycle(&self) -> bool {
-        todo!("Write your solution here")
+        // @solution-start
+        let mut in_degree = vec![0usize; self.names.len()];
+        for targets in &self.edges {
+            for target in targets {
+                in_degree[target.0] += 1;
+            }
+        }
+        let mut ready: Vec<usize> = in_degree
+            .iter()
+            .enumerate()
+            .filter(|&(_, &degree)| degree == 0)
+            .map(|(index, _)| index)
+            .collect();
+        let mut removed = 0;
+        while let Some(node) = ready.pop() {
+            removed += 1;
+            for target in &self.edges[node] {
+                in_degree[target.0] -= 1;
+                if in_degree[target.0] == 0 {
+                    ready.push(target.0);
+                }
+            }
+        }
+        removed < self.names.len()
+        // @solution-end
     }
 }
 
