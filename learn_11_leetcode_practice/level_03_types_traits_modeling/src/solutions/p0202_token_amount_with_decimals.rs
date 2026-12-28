@@ -112,7 +112,6 @@ pub fn format_amount(raw: u64, decimals: u8) -> String {
     } else {
         format!("{int_part}.{frac_part}")
     }
-    // @solution-end
 }
 
 pub fn parse_amount(text: &str, decimals: u8) -> Result<u64, AmountError> {
