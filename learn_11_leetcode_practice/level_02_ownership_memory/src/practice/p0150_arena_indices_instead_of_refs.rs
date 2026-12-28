@@ -97,7 +97,6 @@ impl AccountGraph {
     }
 
     pub fn reachable(&self, from: NodeId) -> Vec<NodeId> {
-        // @solution-start
         let mut seen = vec![false; self.names.len()];
         seen[from.0] = true;
         let mut stack = vec![from];
@@ -105,7 +104,7 @@ impl AccountGraph {
             for &next in &self.edges[node.0] {
                 if !seen[next.0] {
                     seen[next.0] = true;
-                    stack.push(next);
+                    stack.push(next)
                 }
             }
         }
@@ -114,35 +113,18 @@ impl AccountGraph {
             .filter(|&(index, &visited)| visited && index != from.0)
             .map(|(index, _)| NodeId(index))
             .collect()
-        // @solution-end
     }
 
     pub fn has_cycle(&self) -> bool {
-        // @solution-start
-        let mut in_degree = vec![0usize; self.names.len()];
-        for targets in &self.edges {
-            for target in targets {
-                in_degree[target.0] += 1;
-            }
-        }
-        let mut ready: Vec<usize> = in_degree
-            .iter()
-            .enumerate()
-            .filter(|&(_, &degree)| degree == 0)
-            .map(|(index, _)| index)
-            .collect();
-        let mut removed = 0;
-        while let Some(node) = ready.pop() {
-            removed += 1;
-            for target in &self.edges[node] {
-                in_degree[target.0] -= 1;
-                if in_degree[target.0] == 0 {
-                    ready.push(target.0);
+        for i in 0..self.names.len() {
+            let me = NodeId(i);
+            for &next in &self.edges[i] {
+                if next == me || self.reachable(next).contains(&me) {
+                    return true;
                 }
             }
         }
-        removed < self.names.len()
-        // @solution-end
+        false
     }
 }
 
