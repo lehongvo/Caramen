@@ -101,10 +101,35 @@ impl Pubkey {
         self.0
     }
 }
+fn convert(input: &[u8], from: u32, to: u32) -> Vec<u8> {
+    let mut out: Vec<u8> = Vec::new();
+    for &value in input {
+        let mut carry = value as u32;
+        for digit in out.iter_mut() {
+            carry += *digit as u32 * from;
+            *digit = (carry % to) as u8;
+            carry /= to;
+        }
+        while carry > 0 {
+            out.push((carry % to) as u8);
+            carry /= to;
+        }
+    }
+    out
+}
 
+// 32 byte → chữ
 impl fmt::Display for Pubkey {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!("Write your solution here")
+        // Mỗi byte 0 ở đầu → một chữ '1'
+        let zeros = self.0.iter().take_while(|&&b| b == 0).count();
+        let mut text = "1".repeat(zeros);
+
+        // Đổi sang hệ 58, tra bảng ra chữ
+        for digit in convert(&self.0, 256, 58).iter().rev() {
+            text.push(ALPHABET[*digit as usize] as char);
+        }
+        write!(f, "{text}")
     }
 }
 
@@ -112,7 +137,26 @@ impl FromStr for Pubkey {
     type Err = ParsePubkeyError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        todo!("Write your solution here")
+        // 1. Mỗi chữ → vị trí trong bảng
+        let mut digits = Vec::new();
+        for c in s.chars() {
+            match ALPHABET.iter().position(|&a| a as char == c) {
+                Some(i) => digits.push(i as u8),
+                None => return Err(ParsePubkeyError::InvalidChar(c)),
+            }
+        }
+
+        // 2. Đổi về byte
+        let zeros = digits.iter().take_while(|&&d| d == 0).count();
+        let mut bytes = vec![0u8; zeros];
+        bytes.extend(convert(&digits, 58, 256).iter().rev());
+
+        // 3. Phải đúng 32 byte
+        let len = bytes.len();
+        let array: [u8; 32] = bytes
+            .try_into()
+            .map_err(|_| ParsePubkeyError::WrongLength(len))?;
+        Ok(Pubkey(array))
     }
 }
 
