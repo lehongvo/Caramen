@@ -96,15 +96,23 @@ impl Lamports {
     }
 
     pub fn checked_add(self, rhs: Lamports) -> Result<Lamports, LamportsError> {
-        todo!("Write your solution here")
+        self.0
+            .checked_add(rhs.0)
+            .map(Lamports)
+            .ok_or(LamportsError::Overflow)
     }
 
     pub fn checked_sub(self, rhs: Lamports) -> Result<Lamports, LamportsError> {
-        todo!("Write your solution here")
+        self.0
+            .checked_sub(rhs.0)
+            .map(Lamports)
+            .ok_or(LamportsError::Underflow)
     }
 
     pub fn from_sol(sol: u64) -> Result<Lamports, LamportsError> {
-        todo!("Write your solution here")
+        sol.checked_mul(LAMPORTS_PER_SOL)
+            .map(Lamports)
+            .ok_or(LamportsError::Overflow)
     }
 }
 
@@ -113,7 +121,9 @@ pub fn transfer(
     to: Lamports,
     amount: Lamports,
 ) -> Result<(Lamports, Lamports), LamportsError> {
-    todo!("Write your solution here")
+    let from_after = from.checked_sub(amount)?;
+    let to_after = to.checked_add(amount)?;
+    Ok((from_after, to_after))
 }
 
 #[cfg(test)]
