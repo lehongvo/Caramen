@@ -179,7 +179,7 @@ impl RpcRequestBuilder {
         match self
             .headers
             .iter_mut()
-            .find(|existing, _| existing.eq_ignore_ascii_case(&name))
+            .find(|(existing, _)| existing.eq_ignore_ascii_case(&name))
         {
             Some(entry) => *entry = (name, value),
             None => self.headers.push((name, value)),
