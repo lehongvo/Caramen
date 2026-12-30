@@ -98,24 +98,38 @@ pub enum TxStatus {
 
 impl TxStatus {
     pub fn from_raw(raw: RawStatus) -> TxStatus {
-        todo!("Write your solution here")
+        match (raw.err, raw.slot) {
+            (Some(reason), __) => TxStatus::Failed { reason },
+            (None, Some(slot)) => TxStatus::Confirmed { slot: (slot) },
+            (None, None) => TxStatus::Pending,
+        }
     }
 
     pub fn is_final(&self) -> bool {
-        todo!("Write your solution here")
+        match self {
+            TxStatus::Pending => false,
+            TxStatus::Confirmed { .. } | TxStatus::Failed { .. } => true,
+        }
     }
 
     pub fn confirmed_slot(&self) -> Option<u64> {
-        todo!("Write your solution here")
+        match self {
+            TxStatus::Confirmed { slot } => Some(*slot),
+            TxStatus::Pending | TxStatus::Failed { .. } => None,
+        }
     }
 
     pub fn summary(&self) -> String {
-        todo!("Write your solution here")
+        match self {
+            TxStatus::Pending => "pending".to_string(),
+            TxStatus::Confirmed { slot } => format!("confirmed in slot {slot}"),
+            TxStatus::Failed { reason } => format!("failed: {reason}"),
+        }
     }
 }
 
 pub fn highest_confirmed_slot(statuses: &[TxStatus]) -> Option<u64> {
-    todo!("Write your solution here")
+    statuses.iter().filter_map(|s| s.confirmed_slot()).max()
 }
 
 #[cfg(test)]
