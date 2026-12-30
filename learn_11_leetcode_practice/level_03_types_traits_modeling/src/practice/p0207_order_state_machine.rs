@@ -118,31 +118,76 @@ pub enum OrderError {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Order {}
+pub struct Order {
+    qty: u64,
+    state: OrderState,
+}
 
 impl Order {
     pub fn new(qty: u64) -> Result<Order, OrderError> {
-        todo!("Write your solution here")
+        if qty == 0 {
+            return Err(OrderError::ZeroQuantity);
+        }
+        Ok(Order {
+            qty: qty,
+            state: OrderState::New,
+        })
     }
 
     pub fn state(&self) -> OrderState {
-        todo!("Write your solution here")
+        self.state
     }
 
     pub fn filled(&self) -> u64 {
-        todo!("Write your solution here")
+        match self.state {
+            OrderState::New => 0,
+            OrderState::PartiallyFilled { filled } | OrderState::Canceled { filled } => filled,
+            OrderState::Filled => self.qty,
+        }
     }
 
     pub fn remaining(&self) -> u64 {
-        todo!("Write your solution here")
+        match self.state {
+            OrderState::New | OrderState::PartiallyFilled { .. } => self.qty - self.filled(),
+            OrderState::Filled | OrderState::Canceled { .. } => 0,
+        }
     }
 
     pub fn fill(&mut self, qty: u64) -> Result<(), OrderError> {
-        todo!("Write your solution here")
+        let filled = match self.state {
+            OrderState::New => 0,
+            OrderState::PartiallyFilled { filled } => filled,
+            OrderState::Filled | OrderState::Canceled { .. } => {
+                return Err(OrderError::AlreadyFinal);
+            }
+        };
+        if qty == 0 {
+            return Err(OrderError::ZeroQuantity);
+        }
+        let remaining = self.qty - filled;
+        if qty > remaining {
+            return Err(OrderError::Overfill { remaining });
+        }
+        self.state = if qty == remaining {
+            OrderState::Filled
+        } else {
+            OrderState::PartiallyFilled {
+                filled: filled + qty,
+            }
+        };
+
+        Ok(())
     }
 
     pub fn cancel(&mut self) -> Result<(), OrderError> {
-        todo!("Write your solution here")
+        self.state = match self.state {
+            OrderState::New => OrderState::Canceled { filled: 0 },
+            OrderState::PartiallyFilled { filled } => OrderState::Canceled { filled },
+            OrderState::Filled | OrderState::Canceled { .. } => {
+                return Err(OrderError::AlreadyFinal);
+            }
+        };
+        Ok(())
     }
 }
 
