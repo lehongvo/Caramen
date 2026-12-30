@@ -82,39 +82,54 @@
 //!    first-occurrence filter one line long. A `BTreeSet` iterates its items in `Ord` order.
 //! 3. After your tests pass, delete one trait at a time from the derive list and read each
 //!    compile error. It shows which of your functions needs which trait.
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::{
+    collections::{BTreeSet, HashMap, HashSet},
+    process::id,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct OrderId {}
+pub struct OrderId {
+    slot: u64,
+    seq: u32,
+}
 
 impl OrderId {
     pub fn new(slot: u64, seq: u32) -> OrderId {
-        todo!("Write your solution here")
+        OrderId { slot, seq }
     }
 
     pub fn slot(self) -> u64 {
-        todo!("Write your solution here")
+        self.slot
     }
 
     pub fn seq(self) -> u32 {
-        todo!("Write your solution here")
+        self.seq
     }
 }
 
 pub fn dedup_keep_first(ids: &[OrderId]) -> Vec<OrderId> {
-    todo!("Write your solution here")
+    let mut seen = HashSet::new();
+    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
 }
 
 pub fn newest(ids: &[OrderId]) -> Option<OrderId> {
-    todo!("Write your solution here")
+    ids.iter().copied().max()
 }
 
 pub fn sorted_unique(ids: &[OrderId]) -> Vec<OrderId> {
-    todo!("Write your solution here")
+    ids.iter()
+        .copied()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
 }
 
 pub fn count_per_id(ids: &[OrderId]) -> HashMap<OrderId, usize> {
-    todo!("Write your solution here")
+    let mut counts = HashMap::new();
+    for &id in ids {
+        *counts.entry(id).or_insert(0) += 1;
+    }
+    counts
 }
 
 #[cfg(test)]
