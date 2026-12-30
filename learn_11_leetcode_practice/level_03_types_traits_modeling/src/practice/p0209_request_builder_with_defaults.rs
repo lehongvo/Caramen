@@ -133,23 +133,40 @@ pub enum BuildError {
 }
 
 #[derive(Debug, Clone)]
-pub struct RpcRequestBuilder {}
+pub struct RpcRequestBuilder {
+    endpoint: String,
+    method: String,
+    commitment: Option<Commitment>,
+    timeout_ms: Option<u64>,
+    max_retries: Option<u32>,
+    headers: Vec<(String, String)>,
+}
 
 impl RpcRequestBuilder {
     pub fn new(endpoint: impl Into<String>, method: impl Into<String>) -> RpcRequestBuilder {
-        todo!("Write your solution here")
+        RpcRequestBuilder {
+            endpoint: endpoint.into(),
+            method: method.into(),
+            commitment: None,
+            timeout_ms: None,
+            max_retries: None,
+            headers: Vec::new(),
+        }
     }
 
     pub fn commitment(mut self, commitment: Commitment) -> RpcRequestBuilder {
-        todo!("Write your solution here")
+        self.commitment = Some(commitment);
+        self
     }
 
     pub fn timeout_ms(mut self, timeout_ms: u64) -> RpcRequestBuilder {
-        todo!("Write your solution here")
+        self.timeout_ms = Some(timeout_ms);
+        self
     }
 
     pub fn max_retries(mut self, max_retries: u32) -> RpcRequestBuilder {
-        todo!("Write your solution here")
+        self.max_retries = Some(max_retries);
+        self
     }
 
     pub fn header(
@@ -157,11 +174,39 @@ impl RpcRequestBuilder {
         name: impl Into<String>,
         value: impl Into<String>,
     ) -> RpcRequestBuilder {
-        todo!("Write your solution here")
+        let name = name.into();
+        let value = value.into();
+        match self
+            .headers
+            .iter_mut()
+            .find(|existing, _| existing.eq_ignore_ascii_case(&name))
+        {
+            Some(entry) => *entry = (name, value),
+            None => self.headers.push((name, value)),
+        }
+        self
     }
 
     pub fn build(self) -> Result<RpcRequest, BuildError> {
-        todo!("Write your solution here")
+        if self.endpoint.trim().is_empty() {
+            return Err(BuildError::EmptyEndpoint);
+        }
+        let timeout_ms = self.timeout_ms.unwrap_or(DEFAULT_TIMEOUT_MS);
+        if timeout_ms == 0 {
+            return Err(BuildError::ZeroTimeout);
+        }
+        let max_retries = self.max_retries.unwrap_or(DEFAULT_MAX_RETRIES);
+        if max_retries > RETRY_LIMIT {
+            return Err(BuildError::TooManyRetries(max_retries));
+        }
+        Ok(RpcRequest {
+            endpoint: self.endpoint,
+            method: self.method,
+            commitment: self.commitment.unwrap_or_default(),
+            timeout_ms,
+            max_retries,
+            headers: self.headers,
+        })
     }
 }
 
