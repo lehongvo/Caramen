@@ -86,19 +86,35 @@ pub enum Side {
 
 impl Side {
     pub fn opposite(self) -> Side {
-        todo!("Write your solution here")
+        match self {
+            Side::Buy => Side::Sell,
+            Self::Sell => Side::Buy,
+        }
     }
 
     pub fn crosses(self, limit: u64, resting: u64) -> bool {
-        todo!("Write your solution here")
+        match self {
+            Self::Buy => limit >= resting,
+            Self::Sell => limit <= resting,
+        }
     }
 
     pub fn best_price(self, resting: &[u64]) -> Option<u64> {
-        todo!("Write your solution here")
+        let prices = resting.iter().copied();
+        match self {
+            Self::Buy => prices.max(),
+            Self::Sell => prices.min(),
+        }
     }
 
     pub fn would_trade(self, limit: u64, bids: &[u64], asks: &[u64]) -> bool {
-        todo!("Write your solution here")
+        let opposite_prices = match self {
+            Side::Buy => asks,
+            Side::Sell => bids,
+        };
+        self.opposite()
+            .best_price(opposite_prices)
+            .is_some_and(|best| self.crosses(limit, best))
     }
 }
 
