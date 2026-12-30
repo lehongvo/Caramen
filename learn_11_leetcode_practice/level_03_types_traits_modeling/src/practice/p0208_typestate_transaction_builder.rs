@@ -92,6 +92,8 @@
 //!    the instructions over without copying them.
 //! 3. After your tests pass, write the failing call from the statement in a scratch test and read
 //!    the compiler message. It names the type where `build` does exist.
+
+use crate::practice::p0234_match_guards_classify_tx::Tx;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Instruction {
     pub program: String,
@@ -115,15 +117,22 @@ pub struct WithPayer(String);
 
 pub struct TxBuilder<P> {
     payer: P,
+    instructions: Vec<Instruction>,
 }
 
 impl TxBuilder<NoPayer> {
     pub fn new() -> TxBuilder<NoPayer> {
-        todo!("Write your solution here")
+        TxBuilder {
+            payer: NoPayer,
+            instructions: Vec::new(),
+        }
     }
 
     pub fn payer(self, payer: impl Into<String>) -> TxBuilder<WithPayer> {
-        todo!("Write your solution here")
+        TxBuilder {
+            payer: WithPayer(payer.into()),
+            instructions: self.instructions,
+        }
     }
 }
 
@@ -135,17 +144,24 @@ impl Default for TxBuilder<NoPayer> {
 
 impl<P> TxBuilder<P> {
     pub fn instruction(mut self, instruction: Instruction) -> TxBuilder<P> {
-        todo!("Write your solution here")
+        self.instructions.push(instruction);
+        self
     }
 
     pub fn instruction_count(&self) -> usize {
-        todo!("Write your solution here")
+        self.instructions.len()
     }
 }
 
 impl TxBuilder<WithPayer> {
     pub fn build(self) -> Result<Transaction, BuildError> {
-        todo!("Write your solution here")
+        if self.instructions.is_empty() {
+            return Err(BuildError::NoInstructions);
+        };
+        Ok(Transaction {
+            payer: self.payer.0,
+            instructions: self.instructions,
+        })
     }
 }
 
